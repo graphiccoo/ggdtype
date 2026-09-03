@@ -1,0 +1,23 @@
+/* Las dos columnas del caso de estudio: texto (466px) y artefactos
+   (710px), siempre centradas. Por debajo de ~760px, ambas pasan al
+   100% del ancho con 24px de padding lateral. */
+
+.col-text {
+  width: 100%;
+  max-width: var(--width-text);
+  margin-inline: auto;
+}
+
+.col-artifact {
+  width: 100%;
+  max-width: var(--width-artifact);
+  margin-inline: auto;
+}
+
+@media (max-width: 760px) {
+  .col-text,
+  .col-artifact {
+    max-width: 100%;
+    padding-inline: var(--padding-mobile);
+  }
+}

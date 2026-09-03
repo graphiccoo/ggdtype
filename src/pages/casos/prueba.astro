@@ -1,0 +1,29 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Artefacto from '../../components/Artefacto.astro';
+import Principio from '../../components/Principio.astro';
+---
+
+<CaseLayout
+	title="[Título de caso — placeholder]"
+	subtitle="[Subtítulo de caso — una frase de contexto, placeholder]"
+	meta={['[Año]', '[Rol]', '[Duración]']}
+>
+	<p>
+		[Párrafo de prueba — contenido de relleno para revisar el ancho de la columna de texto
+		(466px), el interlineado y el color de tinta. Esto no es contenido real del caso.]
+	</p>
+
+	<Principio>[Frase-eje 1 de prueba — cita destacada tipográfica, placeholder.]</Principio>
+
+	<Artefacto label="ARTEFACTO 01 — Placeholder sin imagen" />
+
+	<p>
+		[Otro párrafo de prueba, para comprobar el espaciado vertical entre secciones dentro de
+		la columna de texto.]
+	</p>
+
+	<Artefacto label="ARTEFACTO 02 — Placeholder con alto distinto" height="240px" />
+
+	<Principio>[Frase-eje 2 de prueba — mismo estilo que la anterior, placeholder.]</Principio>
+</CaseLayout>

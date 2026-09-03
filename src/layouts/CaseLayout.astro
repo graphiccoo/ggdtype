@@ -1,0 +1,77 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	title: string;
+	subtitle: string;
+	meta: string[];
+}
+
+const { title, subtitle, meta } = Astro.props;
+---
+
+<BaseLayout title={title} description={subtitle}>
+	<article class="case">
+		<header class="case-header col-text">
+			<h1 class="case-title">{title}</h1>
+			<p class="case-subtitle lead">{subtitle}</p>
+			<ul class="case-meta body-ui">
+				{meta.map((item) => <li>{item}</li>)}
+			</ul>
+		</header>
+		<div class="case-body">
+			<slot />
+		</div>
+	</article>
+</BaseLayout>
+
+<style>
+	.case-header {
+		padding-block: 64px 48px;
+	}
+
+	.case-title {
+		font-family: var(--font-serif);
+		font-weight: 400;
+		/* Placeholder: la escala de lectura/display aún no está fijada. */
+		font-size: var(--text-xxl);
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+
+	.case-subtitle {
+		margin-top: 16px;
+		color: var(--neutral-800);
+	}
+
+	.case-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+		margin-top: 24px;
+		color: var(--neutral-500);
+	}
+
+	.case-body {
+		display: flex;
+		flex-direction: column;
+		gap: 48px;
+		padding-block: 0 96px;
+	}
+
+	/* Placeholder: la escala de lectura aún no está fijada. */
+	.case-body :global(p) {
+		max-width: var(--width-text);
+		margin-inline: auto;
+		font-family: var(--font-serif);
+		font-size: var(--text-m);
+		line-height: 1.6;
+	}
+
+	@media (max-width: 760px) {
+		.case-body :global(p) {
+			max-width: 100%;
+			padding-inline: var(--padding-mobile);
+		}
+	}
+</style>
