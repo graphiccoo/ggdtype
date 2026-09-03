@@ -1,0 +1,33 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = 'Portfolio de diseño de producto.' } = Astro.props;
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<title>{title}</title>
+	</head>
+	<body>
+		<slot />
+		<footer class="site-footer">
+			<p class="body-ui">[contacto — placeholder]</p>
+		</footer>
+	</body>
+</html>
+
+<style>
+	.site-footer {
+		padding: 24px;
+		text-align: center;
+		color: var(--neutral-500);
+	}
+</style>

@@ -1,0 +1,31 @@
+/* Estilos de chrome/UI, tal como están definidos en Figma. */
+
+.h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1rem; /* 16px */
+  line-height: 1.25rem; /* 20px */
+}
+
+.h5 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+}
+
+.body-ui {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+  letter-spacing: 0.04em; /* tracking amplio — valor aproximado, ajustar si tienes el nº exacto de Figma */
+}
+
+.lead {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1rem; /* 16px */
+  letter-spacing: -0.01em; /* tracking ligeramente negativo — valor aproximado */
+}

@@ -1,0 +1,30 @@
+:root {
+  /* color */
+  --color-accent: #FF6B35;
+  --color-ink: #1A1A1A;
+  --color-white: #FFFFFF;
+  --neutral-50: #FAFAFA;
+  --neutral-300: #D4D4D4;
+  --neutral-500: #737373;
+  --neutral-800: #262626;
+
+  /* familias tipográficas */
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+
+  /* escala tipográfica, ratio ~1.25 — placeholder para la lectura
+     (cuerpo del caso / display), todavía sin fijar. No usar para
+     h4 / h5 / body-ui / lead: esos tienen valores propios de Figma. */
+  --text-xs: 0.64rem;
+  --text-s: 0.8rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-xxl: 1.953rem;
+
+  /* layout del caso de estudio */
+  --width-text: 466px;
+  --width-artifact: 710px;
+  --breakpoint-mobile: 760px;
+  --padding-mobile: 24px;
+}
