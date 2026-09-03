@@ -1,12 +1,14 @@
 /*
- * Coloca en /public/fonts los siguientes archivos, con estos nombres exactos:
+ * Archivos esperados en /public/fonts, con estos nombres exactos:
  *   - Geist-Regular.woff2
  *   - Geist-SemiBold.woff2
- *   - SourceSerif4-Regular.woff2
+ *   - SourceSerif4-Regular.otf.woff2  (óptica por defecto, no Caption/Display/SmText)
+ *   - SourceSerif4-It.otf.woff2       (itálica, misma familia óptica)
  *
- * Son los únicos pesos que usan los estilos de texto definidos por ahora
- * (h4/h5 en SemiBold, body-ui en Regular, lead en Source Serif 4 Regular).
- * Si añades más pesos o cursivas más adelante, se suman aquí.
+ * Son los únicos pesos/estilos que usan los estilos de texto definidos por
+ * ahora (h4/h5 en SemiBold, body-ui en Regular, lead en Source Serif 4
+ * Regular). La itálica se deja lista para cuando el cuerpo de lectura la
+ * necesite.
  */
 
 @font-face {
@@ -27,9 +29,18 @@
 
 @font-face {
   font-family: 'Source Serif 4';
-  src: url('/fonts/SourceSerif4-Regular.woff2') format('woff2');
+  src: url('/fonts/SourceSerif4-Regular.otf.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
+  /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/SourceSerif4-It.otf.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
   font-display: swap;
   /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
 }
