@@ -239,7 +239,11 @@ const projects = [
 
 	/* Vista previa */
 
+	/* --preview-y alinea el borde superior del panel con el de la fila
+	   activa (pasos de 60px). Los 4px extra son solo la entrada. */
 	.home-preview {
+		--preview-y: 0px;
+
 		position: absolute;
 		top: 0;
 		left: calc(100% + 11px);
@@ -250,7 +254,7 @@ const projects = [
 		background: var(--color-white);
 		box-shadow: 8px 8px 12px 0 rgba(30, 30, 30, 0.16);
 		opacity: 0;
-		transform: translateY(4px);
+		transform: translateY(calc(var(--preview-y) + 4px));
 		transition:
 			opacity 180ms ease-out,
 			transform 180ms ease-out;
@@ -258,7 +262,7 @@ const projects = [
 
 	.home-preview.is-open {
 		opacity: 1;
-		transform: translateY(0);
+		transform: translateY(var(--preview-y));
 	}
 
 	.home-preview[hidden] {
@@ -395,13 +399,17 @@ const projects = [
 			open.href = row.getAttribute('href') ?? '#';
 		};
 
-		const openPanel = (row: HTMLAnchorElement) => {
+		const openPanel = (index: number) => {
 			window.clearTimeout(hideTimer);
-			fill(row);
+			fill(rows[index]);
 
-			/* Ya abierto: el marco no se toca. Solo se ha sustituido el contenido. */
+			/* Ya abierto: solo se traslada a la fila nueva, con la misma
+			   transición que el resaltado. La opacidad no se toca. */
+			panel.style.setProperty('--preview-y', `${index * ROW_HEIGHT}px`);
 			if (panelOpen) return;
 
+			/* Primera apertura: se coloca antes de mostrarse, así que
+			   aparece ya alineado en vez de viajar desde otra fila. */
 			panel.hidden = false;
 			panelOpen = true;
 			void panel.offsetHeight; /* fija el estado inicial antes de animar */
@@ -425,7 +433,7 @@ const projects = [
 				activeIndex = index;
 				moveHighlight(index);
 			}
-			openPanel(rows[index]);
+			openPanel(index);
 		};
 
 		const scheduleClose = () => {
