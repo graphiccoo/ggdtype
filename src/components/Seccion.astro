@@ -9,24 +9,32 @@ const { number, title } = Astro.props;
 
 <section class="seccion">
 	<div class="seccion-texto col-text">
-		<h2 class="seccion-heading">
+		<h2 class="h5 seccion-heading">
 			<span class="seccion-num">{number}.</span>
 			<span>{title}</span>
 		</h2>
-		<div class="seccion-prosa">
+		<div class="body-ui seccion-prosa">
 			<slot />
 		</div>
 	</div>
-	<slot name="artefactos" />
+	{
+		Astro.slots.has('artefactos') && (
+			<div class="seccion-artefactos">
+				<slot name="artefactos" />
+			</div>
+		)
+	}
 </section>
 
 <style>
+	/* Del último párrafo del bloque de texto a su artefacto: 24px. */
 	.seccion {
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
 	}
 
+	/* Del título de sección al primer párrafo: 11px. */
 	.seccion-texto {
 		display: flex;
 		flex-direction: column;
@@ -35,10 +43,6 @@ const { number, title } = Astro.props;
 
 	.seccion-heading {
 		display: flex;
-		font-family: var(--font-sans);
-		font-weight: 600;
-		font-size: 0.875rem; /* 14px */
-		line-height: 1.25rem; /* 20px */
 		color: var(--color-ink);
 	}
 
@@ -47,20 +51,23 @@ const { number, title } = Astro.props;
 		width: 21px;
 	}
 
+	/* Entre párrafos del cuerpo: 8px. */
 	.seccion-prosa {
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		font-family: var(--font-sans);
-		font-weight: 400;
-		font-size: 0.75rem; /* 12px */
-		line-height: 1rem; /* 16px */
-		letter-spacing: 0.02em;
 		color: var(--color-ink);
 	}
 
 	/* Geist solo tiene Regular y SemiBold: evita que el navegador sintetice un 700. */
 	.seccion-prosa :global(strong) {
 		font-weight: 600;
+	}
+
+	/* Entre dos artefactos consecutivos: 8px. */
+	.seccion-artefactos {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
 	}
 </style>

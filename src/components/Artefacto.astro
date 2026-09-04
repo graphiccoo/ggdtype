@@ -15,7 +15,7 @@ const { label, height = '400px', src, alt = label } = Astro.props;
 			<img src={src} alt={alt} />
 		) : (
 			<div class="artefacto-placeholder" style={`height: ${height}`}>
-				<span class="artefacto-label">{label}</span>
+				<span class="body-ui artefacto-label">{label}</span>
 			</div>
 		)
 	}
@@ -36,10 +36,6 @@ const { label, height = '400px', src, alt = label } = Astro.props;
 	}
 
 	.artefacto-label {
-		font-family: var(--font-sans);
-		font-weight: 600;
-		font-size: 0.8125rem; /* 13px */
-		line-height: normal;
 		text-align: center;
 		color: var(--neutral-500);
 	}

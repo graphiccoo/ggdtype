@@ -86,12 +86,8 @@ const { title, year, meta } = Astro.props;
 					</div>
 				</header>
 
-				<div class="case-body">
-					<slot name="portada" />
-					<div class="case-sections">
-						<slot />
-					</div>
-				</div>
+				<slot name="portada" />
+				<slot />
 			</div>
 
 			<a class="back-to-top" href="#top">
@@ -131,10 +127,12 @@ const { title, year, meta } = Astro.props;
 		gap: 64px;
 	}
 
+	/* Ritmo vertical del caso: 40px entre bloques mayores — cabecera,
+	   ARTEFACTO 01 y cada sección. */
 	.case-content {
 		display: flex;
 		flex-direction: column;
-		gap: 32px;
+		gap: 40px;
 		width: 100%;
 		max-width: var(--width-artifact);
 	}
@@ -198,20 +196,6 @@ const { title, year, meta } = Astro.props;
 
 	.case-meta-value {
 		color: var(--color-ink);
-	}
-
-	/* Cuerpo */
-
-	.case-body {
-		display: flex;
-		flex-direction: column;
-		gap: 22px;
-	}
-
-	.case-sections {
-		display: flex;
-		flex-direction: column;
-		gap: 40px;
 	}
 
 	/* Back to top */
