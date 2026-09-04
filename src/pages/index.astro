@@ -39,47 +39,52 @@ const projects = [
 		</nav>
 
 		<div class="home-work">
-			<ul class="home-list">
-				{
-					projects.map((project) => (
-						<li>
-							<a class="home-row" href={project.href} data-title={project.title} aria-expanded="false">
-								<span class="home-row-title">{project.title}</span>
-								<span class="home-row-meta">
-									<span>{project.label}</span>
-									<span>{project.year}</span>
-								</span>
-							</a>
-						</li>
-					))
-				}
-			</ul>
+			<div class="home-list">
+				<div class="home-highlight" aria-hidden="true"></div>
+				<ul class="home-rows">
+					{
+						projects.map((project) => (
+							<li>
+								<a class="home-row" href={project.href} data-title={project.title}>
+									<span class="home-row-title">{project.title}</span>
+									<span class="home-row-meta">
+										<span>{project.label}</span>
+										<span>{project.year}</span>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
 
 			<aside class="home-preview" hidden>
-				<div class="home-preview-bar">
-					<div class="home-preview-id">
-						<button class="home-preview-close" type="button" aria-label="Cerrar vista previa">
-							<svg
-								width="13.8029"
-								height="13.8029"
-								viewBox="0 0 13.8029 13.8029"
-								fill="none"
-								xmlns="http://www.w3.org/2000/svg"
-								aria-hidden="true"
-							>
-								<rect width="13.8029" height="13.8029" rx="6.90147" fill="#E85420"></rect>
-								<path
-									fill-rule="evenodd"
-									clip-rule="evenodd"
-									d="M9.31749 4.00005C9.31768 4.00011 9.31785 4.0002 9.31819 4.00055L9.8024 4.48475C9.80274 4.48509 9.80283 4.48525 9.80289 4.48545C9.80296 4.48564 9.80296 4.48585 9.80289 4.48603C9.80283 4.48623 9.80274 4.48639 9.8024 4.48673L7.38765 6.90147L9.8024 9.31621C9.80274 9.31655 9.80283 9.31672 9.80289 9.31691C9.80295 9.3171 9.80295 9.3173 9.80289 9.3175C9.80283 9.31768 9.80274 9.31785 9.8024 9.31819L9.31819 9.8024C9.31785 9.80274 9.31769 9.80283 9.31749 9.80289C9.3173 9.80296 9.3171 9.80296 9.31691 9.80289C9.31672 9.80283 9.31656 9.80274 9.31621 9.8024L6.90147 7.38765L4.48673 9.8024C4.48639 9.80274 4.48623 9.80283 4.48603 9.80289C4.48584 9.80295 4.48564 9.80295 4.48545 9.80289C4.48526 9.80283 4.48509 9.80274 4.48475 9.8024L4.00055 9.31819C4.0002 9.31785 4.00011 9.31769 4.00005 9.31749C3.99998 9.3173 3.99998 9.3171 4.00005 9.31691C4.00011 9.31672 4.0002 9.31656 4.00055 9.31621L6.41528 6.90147L4.00055 4.48673C4.0002 4.48639 4.00011 4.48623 4.00005 4.48603C3.99999 4.48584 3.99999 4.48564 4.00005 4.48545C4.00011 4.48526 4.0002 4.48509 4.00055 4.48475L4.48475 4.00055C4.48509 4.0002 4.48525 4.00011 4.48545 4.00005C4.48564 3.99998 4.48585 3.99998 4.48603 4.00005C4.48623 4.00011 4.48639 4.0002 4.48673 4.00055L6.90147 6.41528L9.31621 4.00055C9.31655 4.0002 9.31672 4.00011 9.31691 4.00005C9.3171 3.99999 9.3173 3.99999 9.3175 4.00005H9.31749Z"
-									fill="white"></path>
-							</svg>
-						</button>
-						<span class="body-ui home-preview-name"></span>
+				<div class="home-preview-content">
+					<div class="home-preview-bar">
+						<div class="home-preview-id">
+							<button class="home-preview-close" type="button" aria-label="Cerrar vista previa">
+								<svg
+									width="13.8029"
+									height="13.8029"
+									viewBox="0 0 13.8029 13.8029"
+									fill="none"
+									xmlns="http://www.w3.org/2000/svg"
+									aria-hidden="true"
+								>
+									<rect width="13.8029" height="13.8029" rx="6.90147" fill="#E85420"></rect>
+									<path
+										fill-rule="evenodd"
+										clip-rule="evenodd"
+										d="M9.31749 4.00005C9.31768 4.00011 9.31785 4.0002 9.31819 4.00055L9.8024 4.48475C9.80274 4.48509 9.80283 4.48525 9.80289 4.48545C9.80296 4.48564 9.80296 4.48585 9.80289 4.48603C9.80283 4.48623 9.80274 4.48639 9.8024 4.48673L7.38765 6.90147L9.8024 9.31621C9.80274 9.31655 9.80283 9.31672 9.80289 9.31691C9.80295 9.3171 9.80295 9.3173 9.80289 9.3175C9.80283 9.31768 9.80274 9.31785 9.8024 9.31819L9.31819 9.8024C9.31785 9.80274 9.31769 9.80283 9.31749 9.80289C9.3173 9.80296 9.3171 9.80296 9.31691 9.80289C9.31672 9.80283 9.31656 9.80274 9.31621 9.8024L6.90147 7.38765L4.48673 9.8024C4.48639 9.80274 4.48623 9.80283 4.48603 9.80289C4.48584 9.80295 4.48564 9.80295 4.48545 9.80289C4.48526 9.80283 4.48509 9.80274 4.48475 9.8024L4.00055 9.31819C4.0002 9.31785 4.00011 9.31769 4.00005 9.31749C3.99998 9.3173 3.99998 9.3171 4.00005 9.31691C4.00011 9.31672 4.0002 9.31656 4.00055 9.31621L6.41528 6.90147L4.00055 4.48673C4.0002 4.48639 4.00011 4.48623 4.00005 4.48603C3.99999 4.48584 3.99999 4.48564 4.00005 4.48545C4.00011 4.48526 4.0002 4.48509 4.00055 4.48475L4.48475 4.00055C4.48509 4.0002 4.48525 4.00011 4.48545 4.00005C4.48564 3.99998 4.48585 3.99998 4.48603 4.00005C4.48623 4.00011 4.48639 4.0002 4.48673 4.00055L6.90147 6.41528L9.31621 4.00055C9.31655 4.0002 9.31672 4.00011 9.31691 4.00005C9.3171 3.99999 9.3173 3.99999 9.3175 4.00005H9.31749Z"
+										fill="white"></path>
+								</svg>
+							</button>
+							<span class="body-ui home-preview-name"></span>
+						</div>
+						<a class="home-preview-open" href="#">Abrir</a>
 					</div>
-					<a class="home-preview-open" href="#">Abrir</a>
+					<div class="home-preview-image"></div>
 				</div>
-				<div class="home-preview-image"></div>
 			</aside>
 		</div>
 	</main>
@@ -170,22 +175,44 @@ const projects = [
 	/* Las tarjetas sobresalen 16px a la izquierda para que el texto siga
 	   alineado con el borde de la columna de 466px. */
 	.home-list {
+		position: relative;
 		margin-left: -16px;
+	}
+
+	/* Resaltado único que se desplaza por detrás de las filas. */
+	.home-highlight {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 60px;
+		border-radius: 16px;
+		background: var(--color-white);
+		box-shadow: 6px 6px 12px 0 rgba(30, 30, 30, 0.08);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			transform 180ms ease-out,
+			opacity 120ms ease-out;
+	}
+
+	.home-highlight.is-visible {
+		opacity: 1;
+	}
+
+	.home-rows {
+		position: relative;
+		z-index: 1;
 	}
 
 	.home-row {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
+		height: 60px;
 		padding: 12px 16px;
-		border-radius: 16px;
 		text-decoration: none;
 		white-space: nowrap;
-	}
-
-	.home-row.is-active {
-		background: var(--color-white);
-		box-shadow: 6px 6px 12px 0 rgba(30, 30, 30, 0.08);
 	}
 
 	/* PENDIENTE DE TOKEN: en Figma es la variable "body-ui bold"
@@ -213,9 +240,6 @@ const projects = [
 	/* Vista previa */
 
 	.home-preview {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
 		position: absolute;
 		top: 0;
 		left: calc(100% + 11px);
@@ -225,10 +249,32 @@ const projects = [
 		border-radius: 16px;
 		background: var(--color-white);
 		box-shadow: 8px 8px 12px 0 rgba(30, 30, 30, 0.16);
+		opacity: 0;
+		transform: translateY(4px);
+		transition:
+			opacity 180ms ease-out,
+			transform 180ms ease-out;
+	}
+
+	.home-preview.is-open {
+		opacity: 1;
+		transform: translateY(0);
 	}
 
 	.home-preview[hidden] {
 		display: none;
+	}
+
+	.home-preview-content {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		height: 100%;
+		transition: opacity 120ms ease-out;
+	}
+
+	.home-preview-content.is-swapping {
+		opacity: 0;
 	}
 
 	.home-preview-bar {
@@ -284,6 +330,14 @@ const projects = [
 		background: var(--neutral-200);
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		.home-highlight,
+		.home-preview,
+		.home-preview-content {
+			transition: none;
+		}
+	}
+
 	@media (max-width: 760px) {
 		.home-work {
 			width: auto;
@@ -293,6 +347,7 @@ const projects = [
 			margin-left: 0;
 		}
 
+		.home-highlight,
 		.home-preview {
 			display: none;
 		}
@@ -300,43 +355,123 @@ const projects = [
 </style>
 
 <script>
-	const mobile = window.matchMedia('(max-width: 760px)');
-	const preview = document.querySelector<HTMLElement>('.home-preview');
+	const ROW_HEIGHT = 60;
+	const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
+	const SWAP = 120; /* crossfade del contenido al cambiar de proyecto */
+	const FADE = 180; /* entrada/salida del panel */
+
+	const highlight = document.querySelector<HTMLElement>('.home-highlight');
+	const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.home-row'));
+	const panel = document.querySelector<HTMLElement>('.home-preview');
+	const content = document.querySelector<HTMLElement>('.home-preview-content');
 	const name = document.querySelector<HTMLElement>('.home-preview-name');
 	const open = document.querySelector<HTMLAnchorElement>('.home-preview-open');
 	const close = document.querySelector<HTMLButtonElement>('.home-preview-close');
-	const rows = document.querySelectorAll<HTMLAnchorElement>('.home-row');
+	const mobile = window.matchMedia('(max-width: 760px)');
 
-	let active: HTMLAnchorElement | null = null;
+	if (highlight && panel && content && name && open) {
+		let activeIndex = -1;
+		let visible = false;
+		let panelOpen = false;
+		let graceTimer = 0;
+		let swapTimer = 0;
+		let hideTimer = 0;
 
-	const hide = () => {
-		if (preview) preview.hidden = true;
-		active?.classList.remove('is-active');
-		active?.setAttribute('aria-expanded', 'false');
-		active = null;
-	};
+		/* Aparece con fade en su sitio; una vez visible, se desliza. */
+		const moveHighlight = (index: number) => {
+			const y = `translateY(${index * ROW_HEIGHT}px)`;
+			if (visible) {
+				highlight.style.transform = y;
+				return;
+			}
+			highlight.style.transition = 'none';
+			highlight.style.transform = y;
+			void highlight.offsetHeight; /* fuerza reflow antes de reactivar */
+			highlight.style.transition = '';
+			highlight.classList.add('is-visible');
+			visible = true;
+		};
 
-	rows.forEach((row) => {
-		row.addEventListener('click', (event) => {
-			/* Por debajo de 760px no hay panel: el toque navega al caso. */
-			if (mobile.matches || !preview || !name || !open) return;
+		/* Se desvanece donde esté: no vuelve deslizando a ninguna parte. */
+		const hideHighlight = () => {
+			highlight.classList.remove('is-visible');
+			visible = false;
+		};
 
-			event.preventDefault();
+		const fill = (row: HTMLAnchorElement) => {
+			name.textContent = row.dataset.title ?? '';
+			open.href = row.getAttribute('href') ?? '#';
+		};
 
-			if (active === row) {
-				hide();
+		const openPanel = (row: HTMLAnchorElement) => {
+			window.clearTimeout(hideTimer);
+
+			if (!panelOpen) {
+				fill(row);
+				panel.hidden = false;
+				panelOpen = true;
+				void panel.offsetHeight; /* fija el estado inicial antes de animar */
+				panel.classList.add('is-open');
 				return;
 			}
 
-			hide();
-			active = row;
-			row.classList.add('is-active');
-			row.setAttribute('aria-expanded', 'true');
-			name.textContent = row.dataset.title ?? '';
-			open.href = row.getAttribute('href') ?? '#';
-			preview.hidden = false;
-		});
-	});
+			/* Ya abierto: no se cierra, solo cambia de contenido. */
+			window.clearTimeout(swapTimer);
+			content.classList.add('is-swapping');
+			swapTimer = window.setTimeout(() => {
+				fill(row);
+				content.classList.remove('is-swapping');
+			}, SWAP);
+		};
 
-	close?.addEventListener('click', hide);
+		const closePanel = () => {
+			if (!panelOpen) return;
+			panelOpen = false;
+			panel.classList.remove('is-open');
+			hideTimer = window.setTimeout(() => {
+				panel.hidden = true;
+			}, FADE);
+		};
+
+		const activate = (index: number) => {
+			if (mobile.matches) return;
+			window.clearTimeout(graceTimer);
+			if (index === activeIndex && panelOpen) return;
+			if (index !== activeIndex) {
+				activeIndex = index;
+				moveHighlight(index);
+			}
+			openPanel(rows[index]);
+		};
+
+		const scheduleClose = () => {
+			if (mobile.matches) return;
+			window.clearTimeout(graceTimer);
+			graceTimer = window.setTimeout(() => {
+				activeIndex = -1;
+				hideHighlight();
+				closePanel();
+			}, GRACE);
+		};
+
+		rows.forEach((row, index) => {
+			row.addEventListener('mouseenter', () => activate(index));
+			row.addEventListener('mouseleave', scheduleClose);
+			row.addEventListener('focus', () => activate(index));
+			row.addEventListener('blur', scheduleClose);
+		});
+
+		/* El panel forma parte de la zona viva: entrar en él cancela la gracia. */
+		panel.addEventListener('mouseenter', () => window.clearTimeout(graceTimer));
+		panel.addEventListener('mouseleave', scheduleClose);
+		panel.addEventListener('focusin', () => window.clearTimeout(graceTimer));
+		panel.addEventListener('focusout', scheduleClose);
+
+		close?.addEventListener('click', () => {
+			window.clearTimeout(graceTimer);
+			activeIndex = -1;
+			hideHighlight();
+			closePanel();
+		});
+	}
 </script>
