@@ -4,6 +4,10 @@ import Artefacto from '../../components/Artefacto.astro';
 import Principio from '../../components/Principio.astro';
 import Seccion from '../../components/Seccion.astro';
 
+/* Caso de Panorama: pide contraseña, así que se renderiza en cada
+   petición para que el middleware pueda comprobar la cookie. */
+export const prerender = false;
+
 const meta = [
 	{ label: 'Rol', value: 'Product designer junto a la design Lead' },
 	{ label: 'Equipo', value: '9-10 personas en desarrollo, entre front y back' },

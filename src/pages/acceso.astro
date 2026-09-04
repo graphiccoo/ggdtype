@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+/* Al llegar por rewrite desde el middleware, locals trae la ruta
+   original. Si alguien entra directo a /acceso, se vuelve a la home. */
+const target = Astro.locals.loginTarget ?? Astro.url.searchParams.get('redirect') ?? '/';
+const failed = Astro.url.searchParams.get('error') === '1';
+---
+
+<BaseLayout title="Acceso — ggdtype">
+	<main class="access col-text">
+		<h1 class="h4">Este caso está protegido</h1>
+		<p class="body-ui access-note">Introduce la contraseña para verlo.</p>
+
+		<form class="access-form" method="post" action="/api/login">
+			<input type="hidden" name="redirect" value={target} />
+			<label class="body-ui access-label" for="password">Contraseña</label>
+			<input
+				class="access-input"
+				id="password"
+				name="password"
+				type="password"
+				autocomplete="current-password"
+				required
+				autofocus
+			/>
+			{failed && <p class="body-ui access-error">La contraseña no es correcta.</p>}
+			<button class="access-submit" type="submit">Entrar</button>
+		</form>
+
+		<a class="body-ui access-back" href="/">Volver a la portada</a>
+	</main>
+</BaseLayout>
+
+<style>
+	:global(body) {
+		background: var(--neutral-50);
+	}
+
+	/* Pantalla sin diseño en Figma: montada solo con los tokens
+	   existentes, a la espera de que se defina. */
+	.access {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+		padding-top: 74px;
+	}
+
+	.access-note {
+		color: var(--neutral-500);
+	}
+
+	.access-form {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+		width: 100%;
+		margin-top: 8px;
+	}
+
+	.access-label {
+		color: var(--neutral-500);
+	}
+
+	.access-input {
+		width: 100%;
+		max-width: 280px;
+		padding: 8px 12px;
+		border: 1px solid var(--neutral-300);
+		border-radius: 8px;
+		background: var(--color-white);
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		line-height: 1rem;
+		letter-spacing: 0.02em;
+		color: var(--color-ink);
+	}
+
+	.access-error {
+		color: var(--orange-700);
+	}
+
+	.access-submit {
+		padding: 8px 16px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--color-ink);
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		letter-spacing: 0.02em;
+		color: var(--color-white);
+		cursor: pointer;
+	}
+
+	.access-back {
+		color: var(--neutral-500);
+	}
+</style>
