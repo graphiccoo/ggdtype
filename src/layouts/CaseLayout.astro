@@ -1,77 +1,254 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 
-interface Props {
-	title: string;
-	subtitle: string;
-	meta: string[];
+interface MetaItem {
+	label: string;
+	value: string;
 }
 
-const { title, subtitle, meta } = Astro.props;
+interface Props {
+	title: string;
+	year: string;
+	meta: MetaItem[];
+}
+
+const { title, year, meta } = Astro.props;
 ---
 
-<BaseLayout title={title} description={subtitle}>
-	<article class="case">
-		<header class="case-header col-text">
-			<h1 class="case-title">{title}</h1>
-			<p class="case-subtitle lead">{subtitle}</p>
-			<ul class="case-meta body-ui">
-				{meta.map((item) => <li>{item}</li>)}
-			</ul>
-		</header>
-		<div class="case-body">
-			<slot />
+<BaseLayout title={title}>
+	<article class="case" id="top">
+		<div class="case-column">
+			<div class="case-content">
+				<header class="case-header col-text">
+					<a class="case-back" href="/" aria-label="Volver a la portada">
+						<svg
+							class="case-back-icon"
+							width="72"
+							height="72"
+							viewBox="0 0 72 72"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+							aria-hidden="true"
+						>
+							<g filter="url(#case-back-shadow)">
+								<rect x="16" y="16" width="40" height="40" rx="20" fill="white"></rect>
+								<path
+									d="M39.0025 29.0001L31.9998 36.0151L39.0025 43.0301L40.747 41.2855L35.4643 36.0151L40.747 30.7446L39.0025 29.0001Z"
+									fill="#FF6B35"></path>
+							</g>
+							<defs>
+								<filter
+									id="case-back-shadow"
+									x="0"
+									y="0"
+									width="72"
+									height="72"
+									filterUnits="userSpaceOnUse"
+									color-interpolation-filters="sRGB"
+								>
+									<feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood>
+									<feColorMatrix
+										in="SourceAlpha"
+										type="matrix"
+										values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+										result="hardAlpha"></feColorMatrix>
+									<feOffset></feOffset>
+									<feGaussianBlur stdDeviation="8"></feGaussianBlur>
+									<feComposite in2="hardAlpha" operator="out"></feComposite>
+									<feColorMatrix
+										type="matrix"
+										values="0 0 0 0 1 0 0 0 0 0.419608 0 0 0 0 0.207843 0 0 0 0.32 0"
+									></feColorMatrix>
+									<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"
+									></feBlend>
+									<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"
+									></feBlend>
+								</filter>
+							</defs>
+						</svg>
+					</a>
+
+					<div class="case-headings">
+						<div class="case-titles">
+							<h1 class="h4">{title}</h1>
+							<p class="lead case-year">{year}</p>
+						</div>
+						<ul class="case-meta">
+							{
+								meta.map((item) => (
+									<li>
+										<span class="h5 case-meta-label">{item.label}</span>
+										<span class="body-ui case-meta-value">{item.value}</span>
+									</li>
+								))
+							}
+						</ul>
+					</div>
+				</header>
+
+				<div class="case-body">
+					<slot name="portada" />
+					<div class="case-sections">
+						<slot />
+					</div>
+				</div>
+			</div>
+
+			<a class="back-to-top" href="#top">
+				<span class="back-to-top-icon">
+					<svg
+						width="17.8777"
+						height="22.0171"
+						viewBox="0 0 17.8777 22.0171"
+						fill="none"
+						xmlns="http://www.w3.org/2000/svg"
+						aria-hidden="true"
+					>
+						<path
+							d="M16 15.0171L16.9911 15.1499C16.9938 15.1303 16.9958 15.1107 16.9973 15.091L16 15.0171ZM16.87 3.28208L15.8736 3.19641L15.8727 3.20814L16.87 3.28208ZM16.3957 1.76253L15.625 2.39977V2.39977L16.3957 1.76253ZM14.9923 1.01119L15.0953 0.016512L14.9923 1.01119ZM13.4647 1.45898L12.841 0.677332V0.677332L13.4647 1.45898ZM12.689 2.84908L13.6803 2.98124L13.6817 2.96941L12.689 2.84908ZM11.0088 7.88493C10.9358 8.43237 11.3204 8.93532 11.8678 9.00831C12.4153 9.08129 12.9182 8.69667 12.9912 8.14923L12 8.01708L11.0088 7.88493ZM4 14.0171C4 14.5694 4.44772 15.0171 5 15.0171C5.55228 15.0171 6 14.5694 6 14.0171H5H4ZM1.58579 9.60286L2.29289 10.31H2.29289L1.58579 9.60286ZM9 12.0171L8.99999 13.0171H9L9 12.0171ZM8.99999 10.5104L7.99999 10.5137V10.5138L8.99999 10.5104ZM8.41421 9.10286L7.70711 9.80997L7.70711 9.80997L8.41421 9.10286ZM5.58579 9.10286L6.29289 9.80997L6.29289 9.80997L5.58579 9.10286ZM12 12.0171C12 12.5693 12.4477 13.0171 13 13.0171C13.5523 13.0171 14 12.5693 14 12.0171H13H12ZM8.99999 10.0171H7.99999V10.0171L8.99999 10.0171ZM10.692 17.0171C11.2443 17.0171 11.692 16.5693 11.692 16.0171C11.692 15.4648 11.2443 15.0171 10.692 15.0171V16.0171V17.0171ZM7.99999 12.0171L8 11.0171H7.99999V12.0171ZM12 12.0171V11.0171H12L12 12.0171ZM14.5513 16.7008C14.3767 17.2248 14.6598 17.7911 15.1838 17.9657C15.7077 18.1404 16.274 17.8572 16.4487 17.3333L15.5 17.0171L14.5513 16.7008ZM16 15.0171L16.9973 15.091L17.8673 3.35601L16.87 3.28208L15.8727 3.20814L15.0027 14.9431L16 15.0171ZM16.87 3.28208L17.8663 3.36774C17.936 2.55739 17.6846 1.75209 17.1663 1.12528L16.3957 1.76253L15.625 2.39977C15.8091 2.62245 15.8984 2.90853 15.8737 3.19641L16.87 3.28208ZM16.3957 1.76253L17.1663 1.12528C16.648 0.498472 15.9043 0.100296 15.0953 0.016512L14.9923 1.01119L14.8892 2.00587C15.1767 2.03564 15.4409 2.17709 15.625 2.39977L16.3957 1.76253ZM14.9923 1.01119L15.0953 0.016512C14.2863 -0.0672724 13.4767 0.170037 12.841 0.677332L13.4647 1.45898L14.0884 2.24063C14.3142 2.06041 14.6018 1.97611 14.8892 2.00587L14.9923 1.01119ZM13.4647 1.45898L12.841 0.677332C12.2052 1.18463 11.7941 1.92132 11.6963 2.72875L12.689 2.84908L13.6817 2.96941C13.7165 2.68256 13.8625 2.42085 14.0884 2.24063L13.4647 1.45898ZM12.689 2.84908L11.6978 2.71693L11.0088 7.88493L12 8.01708L12.9912 8.14923L13.6802 2.98123L12.689 2.84908ZM5 14.0171H6V11.0171H5H4V14.0171H5ZM5 11.0171H6C6 10.2214 5.68393 9.45837 5.12132 8.89576L4.41421 9.60286L3.70711 10.31C3.89464 10.4975 4 10.7519 4 11.0171H5ZM4.41421 9.60286L5.12132 8.89576C4.55871 8.33315 3.79565 8.01708 3 8.01708V9.01708V10.0171C3.26522 10.0171 3.51957 10.1224 3.70711 10.31L4.41421 9.60286ZM3 9.01708V8.01708C2.20435 8.01708 1.44129 8.33315 0.87868 8.89576L1.58579 9.60286L2.29289 10.31C2.48043 10.1224 2.73478 10.0171 3 10.0171V9.01708ZM1.58579 9.60286L0.87868 8.89576C0.31607 9.45837 0 10.2214 0 11.0171H1H2C2 10.7519 2.10536 10.4975 2.29289 10.31L1.58579 9.60286ZM1 11.0171H0V15.0171H1H2V11.0171H1ZM9 12.0171H10V10.5171H9H8V12.0171H9ZM9 10.5171H10C10 10.5139 10 10.5105 9.99998 10.507L8.99999 10.5104L7.99999 10.5138C8 10.5148 8 10.5158 8 10.5171H9ZM8.99999 10.5104L9.99998 10.5071C9.99734 9.71502 9.68157 8.956 9.12132 8.39576L8.41421 9.10286L7.70711 9.80997C7.89386 9.99672 7.99911 10.2497 7.99999 10.5137L8.99999 10.5104ZM8.41421 9.10286L9.12132 8.39576C8.55871 7.83315 7.79565 7.51708 7 7.51708V8.51708V9.51708C7.26522 9.51708 7.51957 9.62243 7.70711 9.80997L8.41421 9.10286ZM7 8.51708V7.51708C6.20435 7.51708 5.44129 7.83315 4.87868 8.39576L5.58579 9.10286L6.29289 9.80997C6.48043 9.62243 6.73478 9.51708 7 9.51708V8.51708ZM5.58579 9.10286L4.87868 8.39576C4.31607 8.95837 4 9.72143 4 10.5171H5H6C6 10.2519 6.10536 9.99751 6.29289 9.80997L5.58579 9.10286ZM5 10.5171H4V11.0171H5H6V10.5171H5ZM13 12.0171H14V10.0171H13H12V12.0171H13ZM13 10.0171H14C14 9.22141 13.6839 8.45835 13.1213 7.89574L12.4142 8.60285L11.7071 9.30996C11.8946 9.49749 12 9.75185 12 10.0171H13ZM12.4142 8.60285L13.1213 7.89574C12.5587 7.33313 11.7956 7.01706 11 7.01706V8.01706V9.01706C11.2652 9.01706 11.5196 9.12242 11.7071 9.30996L12.4142 8.60285ZM11 8.01706V7.01706C10.2043 7.01706 9.44127 7.33313 8.87866 7.89574L9.58577 8.60285L10.2929 9.30996C10.4804 9.12242 10.7348 9.01706 11 9.01706V8.01706ZM9.58577 8.60285L8.87866 7.89574C8.31606 8.45835 7.99999 9.22141 7.99999 10.0171H8.99999H9.99998C9.99998 9.75185 10.1053 9.49749 10.2929 9.30996L9.58577 8.60285ZM8.99999 10.0171L7.99999 10.0171L7.99999 10.5104L8.99999 10.5104L9.99999 10.5104L9.99998 10.0171L8.99999 10.0171ZM16 15.0171L15.0089 14.8843C14.9324 15.4551 14.8055 15.9691 14.6358 16.4296L15.5741 16.7753L16.5124 17.1211C16.7374 16.5108 16.897 15.8526 16.9911 15.1499L16 15.0171ZM15.5741 16.7753L14.6358 16.4296C13.7797 18.7527 11.6966 20.0171 8.49999 20.0171V21.0171V22.0171C12.2686 22.0171 15.2844 20.4536 16.5124 17.1211L15.5741 16.7753ZM8.49999 21.0171V20.0171C6.57376 20.0171 4.92721 19.5499 3.78991 18.712C2.6878 17.9 2 16.6985 2 15.0171H1H0C0 17.3357 0.99119 19.1342 2.60357 20.3221C4.18077 21.4842 6.28421 22.0171 8.49999 22.0171V21.0171ZM10.692 16.0171V15.0171H7.99999V16.0171V17.0171H10.692V16.0171ZM7.99999 16.0171V15.0171C7.73477 15.0171 7.48042 14.9117 7.29288 14.7242L6.58577 15.4313L5.87867 16.1384C6.44127 16.701 7.20433 17.0171 7.99999 17.0171V16.0171ZM6.58577 15.4313L7.29288 14.7242C7.10534 14.5366 6.99999 14.2823 6.99999 14.0171H5.99999H4.99999C4.99999 14.8127 5.31606 15.5758 5.87867 16.1384L6.58577 15.4313ZM5.99999 14.0171H6.99999C6.99999 13.7518 7.10534 13.4975 7.29288 13.31L6.58577 12.6029L5.87867 11.8957C5.31606 12.4584 4.99999 13.2214 4.99999 14.0171H5.99999ZM6.58577 12.6029L7.29288 13.31C7.48042 13.1224 7.73477 13.0171 7.99999 13.0171V12.0171V11.0171C7.20433 11.0171 6.44127 11.3331 5.87867 11.8957L6.58577 12.6029ZM7.99999 12.0171L7.99997 13.0171L8.99999 13.0171L9 12.0171L9.00001 11.0171L8 11.0171L7.99999 12.0171ZM9 12.0171L9 13.0171L12 13.0171L12 12.0171L12 11.0171L9 11.0171L9 12.0171ZM12 12.0171V13.0171C12.7971 13.0171 13.6123 13.3735 14.1403 13.979C14.6413 14.5535 14.9223 15.3939 14.6111 16.5058L15.5741 16.7753L16.5371 17.0448C17.0277 15.2915 16.5967 13.7528 15.6477 12.6645C14.7257 11.6071 13.353 11.0171 12 11.0171V12.0171ZM15.5741 16.7753L14.6111 16.5058C14.5932 16.5697 14.5733 16.6347 14.5513 16.7008L15.5 17.0171L16.4487 17.3333C16.4808 17.2368 16.5103 17.1406 16.5371 17.0448L15.5741 16.7753Z"
+							fill="#FF6B35"></path>
+					</svg>
+				</span>
+				<span class="h5 back-to-top-label">Back to top</span>
+			</a>
 		</div>
 	</article>
 </BaseLayout>
 
 <style>
+	:global(body) {
+		background: var(--neutral-50);
+	}
+
+	.case {
+		padding-block: 55px 88px;
+	}
+
+	.case-column {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 64px;
+	}
+
+	.case-content {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		width: 100%;
+		max-width: var(--width-artifact);
+	}
+
+	/* Cabecera */
+
 	.case-header {
-		padding-block: 64px 48px;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
 	}
 
-	.case-title {
-		font-family: var(--font-serif);
-		font-weight: 400;
-		/* Placeholder: la escala de lectura/display aún no está fijada. */
-		font-size: var(--text-xxl);
-		line-height: 1.15;
-		letter-spacing: -0.01em;
+	.case-back {
+		display: block;
+		position: relative;
+		width: 40px;
+		height: 40px;
 	}
 
-	.case-subtitle {
-		margin-top: 16px;
-		color: var(--neutral-800);
+	.case-back-icon {
+		display: block;
+		position: absolute;
+		inset: -40%;
+		width: 72px;
+		height: 72px;
+	}
+
+	.case-headings {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.case-titles {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.case-year {
+		color: var(--neutral-500);
 	}
 
 	.case-meta {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 24px;
+		padding-top: 16px;
+		border-top: 1px solid var(--neutral-300);
+	}
+
+	.case-meta li {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 16px;
-		margin-top: 24px;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.case-meta-label {
 		color: var(--neutral-500);
 	}
+
+	.case-meta-value {
+		color: var(--color-ink);
+	}
+
+	/* Cuerpo */
 
 	.case-body {
 		display: flex;
 		flex-direction: column;
-		gap: 48px;
-		padding-block: 0 96px;
+		gap: 22px;
 	}
 
-	/* Placeholder: la escala de lectura aún no está fijada. */
-	.case-body :global(p) {
-		max-width: var(--width-text);
-		margin-inline: auto;
-		font-family: var(--font-serif);
-		font-size: var(--text-m);
-		line-height: 1.6;
+	.case-sections {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+
+	/* Back to top */
+
+	.back-to-top {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 16px;
+		border-radius: 999px;
+		background: var(--color-white);
+		box-shadow: 0 0 16px 0 rgba(255, 107, 53, 0.32);
+		text-decoration: none;
+	}
+
+	.back-to-top-icon {
+		display: block;
+		position: relative;
+		width: 15.878px;
+		height: 20.017px;
+	}
+
+	.back-to-top-icon svg {
+		display: block;
+		position: absolute;
+		inset: -5% -6.3%;
+		width: 17.8777px;
+		height: 22.0171px;
+	}
+
+	.back-to-top-label {
+		color: var(--neutral-800);
 	}
 
 	@media (max-width: 760px) {
-		.case-body :global(p) {
-			max-width: 100%;
-			padding-inline: var(--padding-mobile);
+		.case-meta {
+			grid-template-columns: repeat(2, 1fr);
 		}
 	}
 </style>

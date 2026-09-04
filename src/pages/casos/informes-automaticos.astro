@@ -1,0 +1,322 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Artefacto from '../../components/Artefacto.astro';
+import Principio from '../../components/Principio.astro';
+import Seccion from '../../components/Seccion.astro';
+
+const meta = [
+	{ label: 'Rol', value: 'Product designer junto a la design Lead' },
+	{ label: 'Equipo', value: '9-10 personas en desarrollo, entre front y back' },
+	{ label: 'Duración', value: '~3 años, con despliegue por fases' },
+	{ label: 'La escala', value: '+150 empresas y +75.000 evaluaciones' },
+];
+---
+
+<CaseLayout title="Sistema de informes automáticos" year="[Año — pendiente]" meta={meta}>
+	<Artefacto slot="portada" label="ARTEFACTO 01 — Portada tipográfica" height="350px" />
+
+	<Seccion number={1} title="La escala">
+		<p>
+			La plataforma la usan más de 150 empresas, cada una con su propio modelo de competencias.
+			Por ella han pasado más de 75.000 evaluaciones y hay más de 45.000 participantes
+			registrados.
+		</p>
+		<p>
+			El informe del que va este caso es el documento que sale de todas esas evaluaciones.
+		</p>
+		<Artefacto slot="artefactos" label="ARTEFACTO 02 — Bloque de cifras" height="160px" />
+	</Seccion>
+
+	<Seccion number={2} title="Dos lectores con necesidades distintas">
+		<p>
+			El informe es el documento que se entrega cuando termina una evaluación, y lo leen dos
+			perfiles que necesitan cosas distintas.
+		</p>
+		<p>
+			El informe principal lo usa el project manager que dirige la evaluación, y lo recibe
+			también la empresa cliente a la que pertenece la persona evaluada, o a la que aspira a
+			pertenecer. Ahí hace falta el detalle en bruto: qué midió cada prueba, con qué fiabilidad,
+			dónde hay contradicciones.
+		</p>
+		<p>
+			La persona evaluada recibe otra versión. No es un resumen por comodidad: se recorta a
+			propósito, porque hay información que la empresa contratante no quiere que su empleado vea.
+		</p>
+		<Artefacto slot="artefactos" label="ARTEFACTO 03 — Las dos salidas" height="320px" />
+	</Seccion>
+
+	<Seccion number={3} title="El encargo, y lo que encontramos debajo">
+		<p>
+			El proyecto se nos encargó como una actualización gráfica: el informe se veía viejo y había
+			que darle un repaso. Antes de ponernos con eso, Inma y yo decidimos parar y entender por
+			qué el informe no estaba funcionando.
+		</p>
+		<p>Encontramos tres problemas, y solo uno era gráfico.</p>
+		<p>
+			<strong>Se podía configurar entero, proyecto a proyecto.</strong> En el setup de cada
+			proyecto se decidía qué secciones y qué elementos aparecían. Tanta opción no daba
+			flexibilidad: daba ruido. Cada setup era una batería de decisiones sin un criterio que las
+			ordenara, y el resultado dependía más de quién configuraba que de lo que el proyecto
+			necesitaba.
+		</p>
+		<p>
+			<strong>Era larguísimo.</strong> Cada variable que se medía acumulaba dentro de su sección
+			el resultado, el feedback y las herramientas con las que se había medido. Todo junto. Así
+			cada variable se convertía en un bloque enorme, el informe se disparaba y de tan largo
+			había dejado de ser útil.
+		</p>
+		<p>
+			<strong>Y a nivel gráfico estaba anticuado.</strong> Recibir aquel documento sobrio y cutre
+			no hacía ninguna ilusión, y en visualización de datos se quedaba muy corto. Hacían falta
+			gráficas que ayudaran a entender los resultados.
+		</p>
+		<p>Lo tercero era el encargo. Lo primero y lo segundo eran el trabajo.</p>
+		<Artefacto slot="artefactos" label="ARTEFACTO 04 — El ruido de configurar" height="368px" />
+	</Seccion>
+
+	<Seccion number={4} title="Por qué era difícil">
+		<p>
+			No era rediseñar un documento. Era diseñar un sistema que genera documentos, y que tiene
+			que producir uno válido con entradas que cambian en cada caso.
+		</p>
+		<p>Las fuentes de variabilidad eran cinco:</p>
+		<p>
+			Cada cliente tiene su propio modelo de competencias. La plataforma es multi-tenant: cada
+			empresa trabaja aislada, con su marco. En el setup se calibra ese marco contra el de la
+			plataforma —si el cliente mide "trabajo en equipo" del 1 al 7 y nosotros del 1 al 10, hay
+			que establecer la equivalencia—. Para el diseño esto significaba que no podía dar por hecho
+			ni el rango, ni el número de dimensiones, ni cómo se llamaban.
+		</p>
+		<p>
+			La composición cambia. Una evaluación puede tener una prueba o diez; al conjunto de pruebas
+			lo llamábamos journey. Cada prueba genera su resultado, y esos resultados se agregan en un
+			informe general del que salen conclusiones automáticas. No es apilar: es agregar.
+		</p>
+		<p>
+			Los datos llegan a trozos. Un participante puede empezar y no terminar, o hacer una prueba
+			en marzo y la siguiente en mayo.
+		</p>
+		<p>
+			Hay campos escritos por el consultor. Al principio del informe hay unos campos a modo de
+			conclusiones generales que rellena el consultor sobre el propio informe. Así que había
+			secciones que a veces están escritas y a veces no.
+		</p>
+		<p>
+			Y se imprime. Aunque sea un SaaS, en recursos humanos se sigue imprimiendo, así que el
+			informe tenía que funcionar también como PDF paginado.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 05 — El problema de la calibración"
+			height="394px"
+		/>
+	</Seccion>
+
+	<Seccion number={5} title="Separar estructura de opción">
+		<p>
+			Lo primero era decidir qué partes definen el documento y cuáles pueden variar de un
+			proyecto a otro.
+		</p>
+		<p>
+			Para eso Inma y yo dibujamos un mapa con todo lo que el informe podía contener, marcando en
+			cada elemento si era configurable y a qué nivel: había secciones que se activaban o
+			desactivaban enteras, y dentro de ellas elementos que se podían quitar por separado.
+		</p>
+		<p>
+			La dirección de la criba fue siempre la misma: quitar opciones. Cada opción que desaparecía
+			era una decisión menos en el setup y un criterio más que quedaba fijado en el producto,
+			donde debía estar. Lo resumimos en una frase que usamos mucho durante el proyecto:
+		</p>
+		<Principio>La falta de opciones aclara la mente.</Principio>
+		<p>
+			El mapa dejó por escrito, antes de diseñar nada, qué era esqueleto —lo que aparece siempre,
+			en todos los proyectos y para todos los clientes— y qué decisiones se tomaban en el setup.
+		</p>
+		<Artefacto slot="artefactos" label="ARTEFACTO 06 — Mapa de configurabilidad" height="436px" />
+		<Artefacto slot="artefactos" label="ARTEFACTO 07 — Fijo / configurable" height="260px" />
+	</Seccion>
+
+	<Seccion number={6} title="Redistribuir lo que había dentro de cada variable">
+		<p>
+			El problema de la longitud estaba en que cada variable lo acumulaba todo. Así que había que
+			decidir qué se quedaba dentro, qué salía, y en qué orden.
+		</p>
+		<p>
+			Lo que se quedó, ordenado por lo que pregunta el lector: con qué herramientas se midió, qué
+			resultado dio cada una, qué significa ese resultado —en prosa, generada automáticamente— y
+			si es una fortaleza o un área de desarrollo. Antes el feedback vivía en una sección aparte,
+			lo cual tiene sentido si eres quien construyó la plataforma, pero no si eres quien lee,
+			porque obliga a saltar entre secciones para responder a una sola pregunta.
+		</p>
+		<p>
+			Lo que salió fue el detalle de las herramientas: los resultados concretos de cada prueba y
+			sus datos propios. Eso era lo que disparaba el tamaño.
+		</p>
+		<p>
+			Pero ese detalle hacía falta. Algunas pruebas dan un índice de validez que indica si la
+			persona ha respondido de forma fiable, y sin eso no se puede interpretar nada de lo demás.
+			Así que en vez de recortarlo, lo llevamos a una sección nueva, Tools & Tests, con dos
+			cosas: una matriz que cruza competencias con herramientas, y el journey del participante
+			con los datos de cada prueba relevantes para leer la evaluación.
+		</p>
+		<p>
+			Las entrevistas con los consultores que usaban el informe a diario sirvieron para negociar
+			exactamente esto. Cada uno quería cosas distintas, y sumar todas las peticiones habría
+			dejado el informe tan extenso como ya estaba.
+		</p>
+		<p>
+			La información se mantuvo, las variables volvieron a tener una longitud manejable, y
+			apareció algo que antes no existía: una vista del proceso completo, que resultó útil sobre
+			todo para el perfil de recursos humanos.
+		</p>
+		<Artefacto slot="artefactos" label="ARTEFACTO 08 — La redistribución" height="436px" />
+		<Artefacto slot="artefactos" label="ARTEFACTO 09 — La matriz" height="320px" />
+	</Seccion>
+
+	<Seccion number={7} title="Empty states: qué enseñar mientras faltan datos">
+		<p>
+			Un informe que se genera solo, sobre datos que llegan en momentos diferentes, tiene que
+			decidir en cada sección y para cada estado posible qué se muestra y qué no. Lo abordamos
+			como una matriz: las secciones cruzadas con los grados de completitud, anotando celda a
+			celda el comportamiento esperado. Las reglas las fuimos contrastando, y muchas salieron de
+			sesiones con el equipo de backend, porque dependían de qué era posible saber en cada
+			momento.
+		</p>
+		<p>
+			Un ejemplo de las reglas que salieron. Cuando una competencia se mide con dos herramientas
+			y solo se ha completado una, se muestra el resultado de esa herramienta y el cálculo
+			ponderado si aplica, pero no el resultado general de la competencia. El criterio: un dato
+			parcial que informa se enseña; uno que induciría a error, no. En las gráficas quisimos
+			aplicar una lógica parecida, aunque no siempre fue posible.
+		</p>
+		<p>De ahí salió el principio que acabó ordenando todo lo demás:</p>
+		<Principio>El esqueleto del informe no cambia. Solo cambia lo que hay dentro.</Principio>
+		<p>
+			Si una sección no tiene datos, aparece igual, con el gráfico desactivado y un texto
+			diciendo que todavía no hay resultados. Si alguien imprime a medias, se imprime entero con
+			los huecos a la vista. Ninguna sección desaparece nunca.
+		</p>
+		<p>
+			Así el lector reconoce siempre el documento y sabe qué le falta. Ocultar lo vacío nos
+			habría devuelto al punto de partida: un documento distinto cada vez.
+		</p>
+		<p>
+			Esto movió además algunas líneas de venta importantes. El informe pasó a ser personalizable
+			en ciertos elementos de branding, pero no en su estructura ni en la forma de mostrar la
+			información. A cambio, le abrimos a negocio la puerta de vender informes ad-hoc para los
+			partners que lo necesitaran.
+		</p>
+		<p>
+			Del barrido salió también un catálogo de estados vacíos ordenado por causa, que no es lo
+			mismo que por sección: falta un dato de origen, falta que un asesor escriba un campo, el
+			participante todavía no ha llegado a esa prueba, o no hay nada que cumpla el criterio. Cada
+			causa tiene su tratamiento y su texto, en dos idiomas.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 10 — Matriz de estados (recortada)"
+			height="320px"
+		/>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 11 — El esqueleto que no cambia (el más importante)"
+			height="480px"
+		/>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 12 — Catálogo de estados vacíos, por causa"
+			height="280px"
+		/>
+	</Seccion>
+
+	<Seccion number={8} title="El informe impreso">
+		<p>
+			En recursos humanos se imprime, aunque el producto sea un SaaS. Así que además de funcionar
+			en pantalla, el informe tenía que aguantar como PDF paginado, y hubo que decidir por dónde
+			parte cada sección cuando no cabe en una página.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 13 — Cortes de página (opcional, no inflar)"
+			height="180px"
+		/>
+	</Seccion>
+
+	<Seccion number={9} title="Trabajar con desarrollo">
+		<p>
+			En diseño estaba yo, con Inma supervisando. En desarrollo eran nueve o diez personas entre
+			front y back. Así que la mayor parte del trabajo fue conversación.
+		</p>
+		<p>
+			Con backend, cuatro o cinco personas, en reuniones conjuntas para trazar de dónde venía
+			cada dato, qué dependía de qué y qué se podía saber en cada estado. Las reglas de empty
+			states se decidieron ahí, no en Figma.
+		</p>
+		<p>
+			Con frontend, cuatro personas, negociando la implementación. Varias secciones acabaron algo
+			distintas de lo diseñado por decisiones de estandarización que tenían sentido para el
+			mantenimiento.
+		</p>
+		<p>
+			No se lanzó de una vez. Primero salió la reorganización de secciones, que era el cambio con
+			más impacto en el uso, y después, en entregas sucesivas, la capa gráfica.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 14 — Modelo de flujo de información"
+			height="436px"
+		/>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 15 — Fases de despliegue (opcional)"
+			height="140px"
+		/>
+	</Seccion>
+
+	<Seccion number={10} title="Qué pasó después">
+		<p>
+			Uno de nuestros partners pidió adoptarlo como informe propio: fijo, no configurable, con
+			algunas adaptaciones.
+		</p>
+		<p>
+			El informe pasó a formar parte del discurso comercial de la plataforma, en las dos
+			versiones, la del cliente y la de feedback al participante.
+		</p>
+		<p>
+			Se adoptó rápido. Estábamos sustituyendo el documento de trabajo diario de un equipo de
+			consultores, que es de esas cosas que suelen generar bastante resistencia.
+		</p>
+		<p>
+			Y hubo un éxito que no buscábamos: por primera vez existía el informe de la plataforma. Un
+			documento reconocible, el mismo para todos los clientes salvo en lo que cada proyecto
+			configura. Salimos a arreglar el ruido y acabamos con una seña de identidad del producto.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="ARTEFACTO 16 — El informe final (decisión a/b/c pendiente)"
+			height="436px"
+		/>
+	</Seccion>
+
+	<Seccion number={11} title="Qué me llevo">
+		<p>
+			El encargo era gráfico, y habría sido fácil quedarse en el encargo. Parar a entender por
+			qué el informe no funcionaba fue la decisión más importante del proyecto: sin ella
+			habríamos maquillado un documento que seguía sin funcionar.
+		</p>
+		<p>
+			Dar control al usuario sobre todo parece generoso y muy útil, pero hay veces que hace que
+			una herramienta deje de cumplir su objetivo y acaba produciendo un producto sin identidad.
+			El trabajo estaba en distinguir qué era estructura y qué debía ser configurable.
+		</p>
+		<p>
+			Un documento que se genera solo no es un diseño, es un sistema de reglas. Lo que había que
+			definir no eran pantallas, era el comportamiento ante todas las entradas posibles, y
+			hacerlo útil y funcional para los distintos perfiles que lo iban a usar.
+		</p>
+		<p>
+			Y cuando todos quieren añadir y todos quieren quitar, normalmente el contenido está en el
+			sitio equivocado. Puede que no sobre.
+		</p>
+	</Seccion>
+</CaseLayout>

@@ -1,0 +1,66 @@
+---
+interface Props {
+	number: number;
+	title: string;
+}
+
+const { number, title } = Astro.props;
+---
+
+<section class="seccion">
+	<div class="seccion-texto col-text">
+		<h2 class="seccion-heading">
+			<span class="seccion-num">{number}.</span>
+			<span>{title}</span>
+		</h2>
+		<div class="seccion-prosa">
+			<slot />
+		</div>
+	</div>
+	<slot name="artefactos" />
+</section>
+
+<style>
+	.seccion {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	.seccion-texto {
+		display: flex;
+		flex-direction: column;
+		gap: 11px;
+	}
+
+	.seccion-heading {
+		display: flex;
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.875rem; /* 14px */
+		line-height: 1.25rem; /* 20px */
+		color: var(--color-ink);
+	}
+
+	.seccion-num {
+		flex: none;
+		width: 21px;
+	}
+
+	.seccion-prosa {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		font-family: var(--font-sans);
+		font-weight: 400;
+		font-size: 0.75rem; /* 12px */
+		line-height: 1rem; /* 16px */
+		letter-spacing: 0.02em;
+		color: var(--color-ink);
+	}
+
+	/* Geist solo tiene Regular y SemiBold: evita que el navegador sintetice un 700. */
+	.seccion-prosa :global(strong) {
+		font-weight: 600;
+	}
+</style>

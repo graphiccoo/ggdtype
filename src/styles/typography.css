@@ -19,7 +19,7 @@
   font-weight: 400;
   font-size: 0.75rem; /* 12px */
   line-height: 1rem; /* 16px */
-  letter-spacing: 0.04em; /* tracking amplio — valor aproximado, ajustar si tienes el nº exacto de Figma */
+  letter-spacing: 0.02em; /* tracking amplio = 2% (variable body-ui de Figma) */
 }
 
 .lead {
@@ -27,5 +27,5 @@
   font-weight: 400;
   font-size: 0.8125rem; /* 13px */
   line-height: 1rem; /* 16px */
-  letter-spacing: -0.01em; /* tracking ligeramente negativo — valor aproximado */
+  letter-spacing: -0.01em; /* tracking ligeramente negativo = -1% (variable lead de Figma) */
 }
