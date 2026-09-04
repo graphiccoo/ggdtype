@@ -29,6 +29,10 @@
   --text-xl: 1.5625rem;
   --text-xxl: 1.953rem;
 
+  /* Círculos de 40px: la foto de la home y el botón de volver del caso.
+     Comparten token para que no puedan divergir. */
+  --size-circle: 40px;
+
   /* layout del caso de estudio */
   --width-text: 466px;
   --width-artifact: 710px;
