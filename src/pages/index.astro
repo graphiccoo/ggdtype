@@ -265,16 +265,12 @@ const projects = [
 		display: none;
 	}
 
+	/* Sin transición: el marco es una ventana estable, solo cambia lo de dentro. */
 	.home-preview-content {
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
 		height: 100%;
-		transition: opacity 120ms ease-out;
-	}
-
-	.home-preview-content.is-swapping {
-		opacity: 0;
 	}
 
 	.home-preview-bar {
@@ -332,8 +328,7 @@ const projects = [
 
 	@media (prefers-reduced-motion: reduce) {
 		.home-highlight,
-		.home-preview,
-		.home-preview-content {
+		.home-preview {
 			transition: none;
 		}
 	}
@@ -357,24 +352,21 @@ const projects = [
 <script>
 	const ROW_HEIGHT = 60;
 	const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
-	const SWAP = 120; /* crossfade del contenido al cambiar de proyecto */
 	const FADE = 180; /* entrada/salida del panel */
 
 	const highlight = document.querySelector<HTMLElement>('.home-highlight');
 	const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.home-row'));
 	const panel = document.querySelector<HTMLElement>('.home-preview');
-	const content = document.querySelector<HTMLElement>('.home-preview-content');
 	const name = document.querySelector<HTMLElement>('.home-preview-name');
 	const open = document.querySelector<HTMLAnchorElement>('.home-preview-open');
 	const close = document.querySelector<HTMLButtonElement>('.home-preview-close');
 	const mobile = window.matchMedia('(max-width: 760px)');
 
-	if (highlight && panel && content && name && open) {
+	if (highlight && panel && name && open) {
 		let activeIndex = -1;
 		let visible = false;
 		let panelOpen = false;
 		let graceTimer = 0;
-		let swapTimer = 0;
 		let hideTimer = 0;
 
 		/* Aparece con fade en su sitio; una vez visible, se desliza. */
@@ -405,23 +397,15 @@ const projects = [
 
 		const openPanel = (row: HTMLAnchorElement) => {
 			window.clearTimeout(hideTimer);
+			fill(row);
 
-			if (!panelOpen) {
-				fill(row);
-				panel.hidden = false;
-				panelOpen = true;
-				void panel.offsetHeight; /* fija el estado inicial antes de animar */
-				panel.classList.add('is-open');
-				return;
-			}
+			/* Ya abierto: el marco no se toca. Solo se ha sustituido el contenido. */
+			if (panelOpen) return;
 
-			/* Ya abierto: no se cierra, solo cambia de contenido. */
-			window.clearTimeout(swapTimer);
-			content.classList.add('is-swapping');
-			swapTimer = window.setTimeout(() => {
-				fill(row);
-				content.classList.remove('is-swapping');
-			}, SWAP);
+			panel.hidden = false;
+			panelOpen = true;
+			void panel.offsetHeight; /* fija el estado inicial antes de animar */
+			panel.classList.add('is-open');
 		};
 
 		const closePanel = () => {
