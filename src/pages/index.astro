@@ -357,7 +357,10 @@ const projects = [
 	const ROW_HEIGHT = 60;
 	const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
 	const FADE = 180; /* entrada/salida del panel */
+	const PANEL_HEIGHT = 489; /* mismo valor que en el CSS */
+	const EDGE = 24; /* aire mínimo hasta el borde inferior del viewport */
 
+	const work = document.querySelector<HTMLElement>('.home-work');
 	const highlight = document.querySelector<HTMLElement>('.home-highlight');
 	const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.home-row'));
 	const panel = document.querySelector<HTMLElement>('.home-preview');
@@ -366,7 +369,7 @@ const projects = [
 	const close = document.querySelector<HTMLButtonElement>('.home-preview-close');
 	const mobile = window.matchMedia('(max-width: 760px)');
 
-	if (highlight && panel && name && open) {
+	if (work && highlight && panel && name && open) {
 		let activeIndex = -1;
 		let visible = false;
 		let panelOpen = false;
@@ -399,13 +402,38 @@ const projects = [
 			open.href = row.getAttribute('href') ?? '#';
 		};
 
+		/* Alinea con la fila, salvo que eso saque el panel por debajo del
+		   viewport: entonces sube solo lo justo. Nunca por encima del borde
+		   superior, así que si la ventana es más baja que el panel se
+		   prioriza que se vea la cabecera. */
+		const clampY = (desired: number) => {
+			const top = work.getBoundingClientRect().top;
+			const height = panel.offsetHeight || PANEL_HEIGHT;
+			const lowest = window.innerHeight - EDGE - height - top;
+			return Math.min(desired, Math.max(lowest, EDGE - top));
+		};
+
+		const setPanelY = (index: number, animate: boolean) => {
+			const y = `${clampY(index * ROW_HEIGHT)}px`;
+			if (animate) {
+				panel.style.setProperty('--preview-y', y);
+				return;
+			}
+			/* Al redimensionar se recoloca en seco: una transición de 180ms
+			   persiguiendo cada evento de resize se vería como un retardo. */
+			panel.style.transition = 'none';
+			panel.style.setProperty('--preview-y', y);
+			void panel.offsetHeight;
+			panel.style.transition = '';
+		};
+
 		const openPanel = (index: number) => {
 			window.clearTimeout(hideTimer);
 			fill(rows[index]);
 
 			/* Ya abierto: solo se traslada a la fila nueva, con la misma
 			   transición que el resaltado. La opacidad no se toca. */
-			panel.style.setProperty('--preview-y', `${index * ROW_HEIGHT}px`);
+			setPanelY(index, true);
 			if (panelOpen) return;
 
 			/* Primera apertura: se coloca antes de mostrarse, así que
@@ -464,6 +492,10 @@ const projects = [
 			activeIndex = -1;
 			hideHighlight();
 			closePanel();
+		});
+
+		window.addEventListener('resize', () => {
+			if (panelOpen && activeIndex >= 0) setPanelY(activeIndex, false);
 		});
 	}
 </script>
