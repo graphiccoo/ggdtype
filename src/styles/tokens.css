@@ -33,6 +33,10 @@
      Comparten token para que no puedan divergir. */
   --size-circle: 40px;
 
+  /* Offset superior del bloque de contenido. Home y caso lo comparten
+     para que el círculo quede en el mismo punto al navegar entre ambas. */
+  --page-top: 74px;
+
   /* layout del caso de estudio */
   --width-text: 466px;
   --width-artifact: 710px;
