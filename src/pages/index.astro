@@ -1,15 +1,342 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = [
+	{
+		title: 'Informes de plataforma de talento',
+		label: 'Panorama',
+		year: '2023 - 2025',
+		href: '/casos/informes-automaticos',
+	},
+	{ title: 'Perfiles', label: 'Panorama', year: '2025', href: '#' },
+	{ title: 'Type Specimen Generator plugin', label: 'Personal project', year: '2026', href: '#' },
+];
 ---
 
-<BaseLayout title="ggdtype — portfolio">
-	<main style="padding: 24px;">
-		<h1 class="h4">ggdtype</h1>
-		<p class="h5">Diseño de producto</p>
-		<p class="body-ui">BODY UI — Geist Regular 12/16, tracking amplio</p>
-		<p class="lead">
-			Lead — Source Serif 4 Regular, párrafo de prueba para revisar la tipografía, el color
-			de tinta y el espaciado.
-		</p>
+<BaseLayout title="Guillermo González Delgado — Digital product designer">
+	<main class="home col-text">
+		<div class="home-header">
+			<div class="home-intro">
+				<img
+					class="home-avatar"
+					src="/images/avatar.png"
+					alt="Guillermo González Delgado"
+					width="40"
+					height="40"
+				/>
+				<p class="home-greeting">Hi, I am</p>
+			</div>
+			<div class="home-identity">
+				<h1 class="h4">Guillermo González Delgado</h1>
+				<p class="lead home-role">Digital product designer</p>
+			</div>
+		</div>
+
+		<nav class="home-menu">
+			<a class="h5 home-menu-item is-active" href="/" aria-current="page">Work</a>
+			<a class="h5 home-menu-item" href="#">Other work</a>
+			<a class="h5 home-menu-item" href="#">About</a>
+		</nav>
+
+		<div class="home-work">
+			<ul class="home-list">
+				{
+					projects.map((project) => (
+						<li>
+							<a class="home-row" href={project.href} data-title={project.title} aria-expanded="false">
+								<span class="home-row-title">{project.title}</span>
+								<span class="home-row-meta">
+									<span>{project.label}</span>
+									<span>{project.year}</span>
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+
+			<aside class="home-preview" hidden>
+				<div class="home-preview-bar">
+					<div class="home-preview-id">
+						<button class="home-preview-close" type="button" aria-label="Cerrar vista previa">
+							<svg
+								width="13.8029"
+								height="13.8029"
+								viewBox="0 0 13.8029 13.8029"
+								fill="none"
+								xmlns="http://www.w3.org/2000/svg"
+								aria-hidden="true"
+							>
+								<rect width="13.8029" height="13.8029" rx="6.90147" fill="#E85420"></rect>
+								<path
+									fill-rule="evenodd"
+									clip-rule="evenodd"
+									d="M9.31749 4.00005C9.31768 4.00011 9.31785 4.0002 9.31819 4.00055L9.8024 4.48475C9.80274 4.48509 9.80283 4.48525 9.80289 4.48545C9.80296 4.48564 9.80296 4.48585 9.80289 4.48603C9.80283 4.48623 9.80274 4.48639 9.8024 4.48673L7.38765 6.90147L9.8024 9.31621C9.80274 9.31655 9.80283 9.31672 9.80289 9.31691C9.80295 9.3171 9.80295 9.3173 9.80289 9.3175C9.80283 9.31768 9.80274 9.31785 9.8024 9.31819L9.31819 9.8024C9.31785 9.80274 9.31769 9.80283 9.31749 9.80289C9.3173 9.80296 9.3171 9.80296 9.31691 9.80289C9.31672 9.80283 9.31656 9.80274 9.31621 9.8024L6.90147 7.38765L4.48673 9.8024C4.48639 9.80274 4.48623 9.80283 4.48603 9.80289C4.48584 9.80295 4.48564 9.80295 4.48545 9.80289C4.48526 9.80283 4.48509 9.80274 4.48475 9.8024L4.00055 9.31819C4.0002 9.31785 4.00011 9.31769 4.00005 9.31749C3.99998 9.3173 3.99998 9.3171 4.00005 9.31691C4.00011 9.31672 4.0002 9.31656 4.00055 9.31621L6.41528 6.90147L4.00055 4.48673C4.0002 4.48639 4.00011 4.48623 4.00005 4.48603C3.99999 4.48584 3.99999 4.48564 4.00005 4.48545C4.00011 4.48526 4.0002 4.48509 4.00055 4.48475L4.48475 4.00055C4.48509 4.0002 4.48525 4.00011 4.48545 4.00005C4.48564 3.99998 4.48585 3.99998 4.48603 4.00005C4.48623 4.00011 4.48639 4.0002 4.48673 4.00055L6.90147 6.41528L9.31621 4.00055C9.31655 4.0002 9.31672 4.00011 9.31691 4.00005C9.3171 3.99999 9.3173 3.99999 9.3175 4.00005H9.31749Z"
+									fill="white"></path>
+							</svg>
+						</button>
+						<span class="body-ui home-preview-name"></span>
+					</div>
+					<a class="home-preview-open" href="#">Abrir</a>
+				</div>
+				<div class="home-preview-image"></div>
+			</aside>
+		</div>
 	</main>
 </BaseLayout>
+
+<style>
+	:global(body) {
+		background: var(--neutral-50);
+	}
+
+	.home {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		padding-top: 74px;
+	}
+
+	/* Cabecera */
+
+	.home-header {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.home-intro {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+
+	.home-avatar {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+	}
+
+	/* PENDIENTE DE TOKEN: en Figma es Source Serif 4 SemiBold 20/30,
+	   tracking -2%. No corresponde a h4/h5/body-ui/lead. Valores
+	   transcritos del archivo, sin inventar nada. */
+	.home-greeting {
+		font-family: var(--font-serif);
+		font-weight: 600;
+		font-size: 1.25rem; /* 20px */
+		line-height: 1.875rem; /* 30px */
+		letter-spacing: -0.02em;
+		color: var(--color-ink);
+	}
+
+	.home-identity {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.home-role {
+		color: var(--neutral-500);
+	}
+
+	/* Menú */
+
+	.home-menu {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.home-menu-item {
+		padding-block: 4px;
+		border-bottom: 1px solid transparent;
+		color: var(--neutral-500);
+		text-decoration: none;
+	}
+
+	.home-menu-item.is-active {
+		border-bottom-color: var(--orange-200);
+		color: var(--orange-700);
+	}
+
+	/* Lista de proyectos */
+
+	.home-work {
+		position: relative;
+		width: fit-content;
+	}
+
+	/* Las tarjetas sobresalen 16px a la izquierda para que el texto siga
+	   alineado con el borde de la columna de 466px. */
+	.home-list {
+		margin-left: -16px;
+	}
+
+	.home-row {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 12px 16px;
+		border-radius: 16px;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.home-row.is-active {
+		background: var(--color-white);
+		box-shadow: 6px 6px 12px 0 rgba(30, 30, 30, 0.08);
+	}
+
+	/* PENDIENTE DE TOKEN: en Figma es la variable "body-ui bold"
+	   (Geist SemiBold 12/16, tracking 2%). */
+	.home-row-title,
+	.home-row-meta {
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.75rem; /* 12px */
+		line-height: 1rem; /* 16px */
+		letter-spacing: 0.02em;
+	}
+
+	.home-row-title {
+		color: var(--color-ink);
+	}
+
+	.home-row-meta {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: var(--neutral-500);
+	}
+
+	/* Vista previa */
+
+	.home-preview {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		position: absolute;
+		top: 0;
+		left: calc(100% + 11px);
+		width: 466px;
+		height: 489px;
+		padding: 8px;
+		border-radius: 16px;
+		background: var(--color-white);
+		box-shadow: 8px 8px 12px 0 rgba(30, 30, 30, 0.16);
+	}
+
+	.home-preview[hidden] {
+		display: none;
+	}
+
+	.home-preview-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 24px;
+	}
+
+	.home-preview-id {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding-left: 4px;
+	}
+
+	.home-preview-close {
+		display: block;
+		width: 13.8029px;
+		height: 13.8029px;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	.home-preview-close svg {
+		display: block;
+	}
+
+	.home-preview-name {
+		color: #000000;
+	}
+
+	/* PENDIENTE DE TOKEN: en Figma es la variable "Button"
+	   (Geist Medium 12/16, tracking 1%). */
+	.home-preview-open {
+		padding: 4px 16px;
+		border-radius: 999px;
+		background: var(--neutral-300);
+		font-family: var(--font-sans);
+		font-weight: 500;
+		font-size: 0.75rem; /* 12px */
+		line-height: 1rem; /* 16px */
+		letter-spacing: 0.01em;
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	.home-preview-image {
+		flex: 1;
+		border-radius: 12px;
+		background: var(--neutral-200);
+	}
+
+	@media (max-width: 760px) {
+		.home-work {
+			width: auto;
+		}
+
+		.home-list {
+			margin-left: 0;
+		}
+
+		.home-preview {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	const mobile = window.matchMedia('(max-width: 760px)');
+	const preview = document.querySelector<HTMLElement>('.home-preview');
+	const name = document.querySelector<HTMLElement>('.home-preview-name');
+	const open = document.querySelector<HTMLAnchorElement>('.home-preview-open');
+	const close = document.querySelector<HTMLButtonElement>('.home-preview-close');
+	const rows = document.querySelectorAll<HTMLAnchorElement>('.home-row');
+
+	let active: HTMLAnchorElement | null = null;
+
+	const hide = () => {
+		if (preview) preview.hidden = true;
+		active?.classList.remove('is-active');
+		active?.setAttribute('aria-expanded', 'false');
+		active = null;
+	};
+
+	rows.forEach((row) => {
+		row.addEventListener('click', (event) => {
+			/* Por debajo de 760px no hay panel: el toque navega al caso. */
+			if (mobile.matches || !preview || !name || !open) return;
+
+			event.preventDefault();
+
+			if (active === row) {
+				hide();
+				return;
+			}
+
+			hide();
+			active = row;
+			row.classList.add('is-active');
+			row.setAttribute('aria-expanded', 'true');
+			name.textContent = row.dataset.title ?? '';
+			open.href = row.getAttribute('href') ?? '#';
+			preview.hidden = false;
+		});
+	});
+
+	close?.addEventListener('click', hide);
+</script>

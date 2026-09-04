@@ -4,9 +4,16 @@
   --color-ink: #1A1A1A;
   --color-white: #FFFFFF;
   --neutral-50: #FAFAFA;
+  --neutral-200: #E5E5E5;
   --neutral-300: #D4D4D4;
   --neutral-500: #737373;
   --neutral-800: #262626;
+
+  /* Añadidos leídos de los frames de la home. En Figma --color-accent
+     es orange/500, por si quieres unificar el nombrado. */
+  --orange-200: #FFC2A8;
+  --orange-600: #E85420;
+  --orange-700: #C0410E;
 
   /* familias tipográficas */
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
