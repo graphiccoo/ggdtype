@@ -23,48 +23,16 @@ const { title, year, meta } = Astro.props;
 					<a class="case-back" href="/" aria-label="Volver a la portada">
 						<svg
 							class="case-back-icon"
-							width="72"
-							height="72"
-							viewBox="0 0 72 72"
+							width="8.7472"
+							height="14.03"
+							viewBox="31.9998 29.0001 8.7472 14.03"
 							fill="none"
 							xmlns="http://www.w3.org/2000/svg"
 							aria-hidden="true"
 						>
-							<g filter="url(#case-back-shadow)">
-								<rect x="16" y="16" width="40" height="40" rx="20" fill="white"></rect>
-								<path
-									d="M39.0025 29.0001L31.9998 36.0151L39.0025 43.0301L40.747 41.2855L35.4643 36.0151L40.747 30.7446L39.0025 29.0001Z"
-									fill="#FF6B35"></path>
-							</g>
-							<defs>
-								<filter
-									id="case-back-shadow"
-									x="0"
-									y="0"
-									width="72"
-									height="72"
-									filterUnits="userSpaceOnUse"
-									color-interpolation-filters="sRGB"
-								>
-									<feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood>
-									<feColorMatrix
-										in="SourceAlpha"
-										type="matrix"
-										values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
-										result="hardAlpha"></feColorMatrix>
-									<feOffset></feOffset>
-									<feGaussianBlur stdDeviation="8"></feGaussianBlur>
-									<feComposite in2="hardAlpha" operator="out"></feComposite>
-									<feColorMatrix
-										type="matrix"
-										values="0 0 0 0 1 0 0 0 0 0.419608 0 0 0 0 0.207843 0 0 0 0.32 0"
-									></feColorMatrix>
-									<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"
-									></feBlend>
-									<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"
-									></feBlend>
-								</filter>
-							</defs>
+							<path
+								d="M39.0025 29.0001L31.9998 36.0151L39.0025 43.0301L40.747 41.2855L35.4643 36.0151L40.747 30.7446L39.0025 29.0001Z"
+								fill="currentColor"></path>
 						</svg>
 					</a>
 
@@ -145,19 +113,24 @@ const { title, year, meta } = Astro.props;
 		gap: 24px;
 	}
 
+	/* El círculo y el resplandor los hace el CSS; el SVG solo lleva el
+	   chevron, con el path exacto del nodo BAck. */
 	.case-back {
-		display: block;
-		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		width: 40px;
 		height: 40px;
+		border-radius: 50%;
+		background: var(--color-white);
+		/* feOffset 0,0 + feGaussianBlur stdDeviation 8 -> blur 16px, acento al 32%. */
+		box-shadow: 0 0 16px 0 rgba(255, 107, 53, 0.32);
+		color: var(--color-accent);
+		cursor: pointer;
 	}
 
 	.case-back-icon {
 		display: block;
-		position: absolute;
-		inset: -40%;
-		width: 72px;
-		height: 72px;
 	}
 
 	.case-headings {
