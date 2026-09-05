@@ -5,9 +5,9 @@
  * final del bloque, sin contenido visible. El layout completo ya existe
  * (solo cambia la opacidad), así que no hay saltos ni reflow.
  *
- * Tras 120ms de espera, crossfade de 250ms: la forma se desvanece
- * mientras el contenido aparece. ~370ms percibidos por bloque.
- * Escalonado de 40ms, con tope en el octavo: del 8 en adelante, todos
+ * Tras 120ms de espera, crossfade de 350ms: la forma se desvanece
+ * mientras el contenido aparece. ~470ms percibidos por bloque.
+ * Escalonado de 60ms, con tope en el octavo: del 8 en adelante, todos
  * a la vez.
  */
 
@@ -16,13 +16,18 @@
 	   --neutral-50, así que con este valor la forma es invisible. Subir
 	   a --neutral-200 (o similar) si se quiere que se perciba. */
 	--reveal-tint: var(--neutral-50);
+	--reveal-hold: 120ms;
+	--reveal-step: 60ms;
+	--reveal-duration: 350ms;
+	/* Amortiguado: el final del fundido se posa en vez de cortar. */
+	--reveal-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
 	.reveal-stagger > * {
 		/* Por defecto el tope: cualquier bloque a partir del octavo. */
 		--reveal-index: 7;
-		--reveal-delay: calc(120ms + var(--reveal-index) * 40ms);
+		--reveal-delay: calc(var(--reveal-hold) + var(--reveal-index) * var(--reveal-step));
 
 		position: relative;
 	}
@@ -58,33 +63,48 @@
 		background: var(--reveal-tint);
 		/* No debe interceptar el hover de la lista de la home. */
 		pointer-events: none;
-		animation: reveal-shape 250ms ease-out both;
+		animation: reveal-shape var(--reveal-duration) var(--reveal-easing) both;
 		animation-delay: var(--reveal-delay);
 	}
 
 	/* El contenido del bloque. */
 	.reveal-stagger > * > * {
-		animation: reveal-content 250ms ease-out both;
+		animation: reveal-content var(--reveal-duration) var(--reveal-easing) both;
 		animation-delay: var(--reveal-delay);
 	}
 
-	/* Un artefacto ya es su propia forma neutra: el rectángulo gris está
-	   desde el frame 1 y solo hace fade la etiqueta. */
+	/*
+	 * Artefactos: el recuadro gris es el placeholder, no una fase de
+	 * carga. No anima nunca, esté al primer nivel o dentro de una
+	 * sección, y se pinta por encima de la forma neutra del bloque para
+	 * que esté visible desde el primer frame.
+	 */
 	.reveal-stagger > .artefacto::before {
 		content: none;
 	}
 
-	.reveal-stagger > .artefacto > * {
+	.reveal-stagger .seccion-artefactos,
+	.reveal-stagger .artefacto,
+	.reveal-stagger .artefacto-placeholder {
 		animation: none;
+		opacity: 1;
 	}
 
-	.reveal-stagger > .artefacto .artefacto-label {
-		animation: reveal-content 250ms ease-out both;
+	.reveal-stagger .artefacto {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* Lo único que entra en un artefacto: su etiqueta, o la imagen real
+	   cuando la haya. El recuadro que hay debajo no se toca. */
+	.reveal-stagger .artefacto-label,
+	.reveal-stagger .artefacto img {
+		animation: reveal-content var(--reveal-duration) var(--reveal-easing) both;
 		animation-delay: var(--reveal-delay);
 	}
 
-	/* Para lo que no debe heredar el fade: elementos que ya gestionan su
-	   propia opacidad (p. ej. el panel de vista previa de la home). */
+	/* Para lo que ya gestiona su propia opacidad (p. ej. el panel de
+	   vista previa de la home). */
 	.reveal-stagger .reveal-skip {
 		animation: none;
 	}
