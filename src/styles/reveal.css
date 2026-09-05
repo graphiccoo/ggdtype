@@ -1,0 +1,109 @@
+/*
+ * Entrada en dos tiempos, solo en la carga de la página.
+ *
+ * Frame 1: cada bloque de primer nivel es una forma neutra del tamaño
+ * final del bloque, sin contenido visible. El layout completo ya existe
+ * (solo cambia la opacidad), así que no hay saltos ni reflow.
+ *
+ * Tras 120ms de espera, crossfade de 250ms: la forma se desvanece
+ * mientras el contenido aparece. ~370ms percibidos por bloque.
+ * Escalonado de 40ms, con tope en el octavo: del 8 en adelante, todos
+ * a la vez.
+ */
+
+:root {
+	/* Tinte de la forma neutra. Ojo: las dos páginas tienen el fondo en
+	   --neutral-50, así que con este valor la forma es invisible. Subir
+	   a --neutral-200 (o similar) si se quiere que se perciba. */
+	--reveal-tint: var(--neutral-50);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.reveal-stagger > * {
+		/* Por defecto el tope: cualquier bloque a partir del octavo. */
+		--reveal-index: 7;
+		--reveal-delay: calc(120ms + var(--reveal-index) * 40ms);
+
+		position: relative;
+	}
+
+	.reveal-stagger > :nth-child(1) {
+		--reveal-index: 0;
+	}
+	.reveal-stagger > :nth-child(2) {
+		--reveal-index: 1;
+	}
+	.reveal-stagger > :nth-child(3) {
+		--reveal-index: 2;
+	}
+	.reveal-stagger > :nth-child(4) {
+		--reveal-index: 3;
+	}
+	.reveal-stagger > :nth-child(5) {
+		--reveal-index: 4;
+	}
+	.reveal-stagger > :nth-child(6) {
+		--reveal-index: 5;
+	}
+	.reveal-stagger > :nth-child(7) {
+		--reveal-index: 6;
+	}
+
+	/* La forma neutra. */
+	.reveal-stagger > *::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 8px;
+		background: var(--reveal-tint);
+		/* No debe interceptar el hover de la lista de la home. */
+		pointer-events: none;
+		animation: reveal-shape 250ms ease-out both;
+		animation-delay: var(--reveal-delay);
+	}
+
+	/* El contenido del bloque. */
+	.reveal-stagger > * > * {
+		animation: reveal-content 250ms ease-out both;
+		animation-delay: var(--reveal-delay);
+	}
+
+	/* Un artefacto ya es su propia forma neutra: el rectángulo gris está
+	   desde el frame 1 y solo hace fade la etiqueta. */
+	.reveal-stagger > .artefacto::before {
+		content: none;
+	}
+
+	.reveal-stagger > .artefacto > * {
+		animation: none;
+	}
+
+	.reveal-stagger > .artefacto .artefacto-label {
+		animation: reveal-content 250ms ease-out both;
+		animation-delay: var(--reveal-delay);
+	}
+
+	/* Para lo que no debe heredar el fade: elementos que ya gestionan su
+	   propia opacidad (p. ej. el panel de vista previa de la home). */
+	.reveal-stagger .reveal-skip {
+		animation: none;
+	}
+}
+
+@keyframes reveal-shape {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes reveal-content {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
