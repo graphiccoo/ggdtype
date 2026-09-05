@@ -5,9 +5,9 @@
  * final del bloque, sin contenido visible. El layout completo ya existe
  * (solo cambia la opacidad), así que no hay saltos ni reflow.
  *
- * Tras 120ms de espera, crossfade de 350ms: la forma se desvanece
- * mientras el contenido aparece. ~470ms percibidos por bloque.
- * Escalonado de 60ms, con tope en el octavo: del 8 en adelante, todos
+ * Tras 150ms de espera, crossfade de 420ms: la forma se desvanece
+ * mientras el contenido aparece. ~570ms percibidos por bloque.
+ * Escalonado de 80ms, con tope en el octavo: del 8 en adelante, todos
  * a la vez.
  */
 
@@ -16,9 +16,9 @@
 	   --neutral-50, así que con este valor la forma es invisible. Subir
 	   a --neutral-200 (o similar) si se quiere que se perciba. */
 	--reveal-tint: var(--neutral-50);
-	--reveal-hold: 120ms;
-	--reveal-step: 60ms;
-	--reveal-duration: 350ms;
+	--reveal-hold: 150ms;
+	--reveal-step: 80ms;
+	--reveal-duration: 420ms;
 	/* Amortiguado: el final del fundido se posa en vez de cortar. */
 	--reveal-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
 }

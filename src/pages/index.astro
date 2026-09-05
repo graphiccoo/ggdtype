@@ -157,6 +157,11 @@ import { projects } from '../data/projects';
 		color: var(--orange-700);
 	}
 
+	/* El de la página actual no lleva a ninguna parte. */
+	.home-menu-item[aria-current='page'] {
+		cursor: default;
+	}
+
 	/* Lista de proyectos */
 
 	.home-work {
@@ -346,6 +351,12 @@ import { projects } from '../data/projects';
 </style>
 
 <script>
+	import { disableCurrentPageLinks } from '../scripts/scroll';
+
+	/* Genérico por ruta: valdrá igual para About y Other work cuando
+	   tengan página propia. */
+	disableCurrentPageLinks('.home-menu-item');
+
 	const ROW_HEIGHT = 60;
 	const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
 	const FADE = 180; /* entrada/salida del panel */
