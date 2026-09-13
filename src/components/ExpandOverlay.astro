@@ -1,0 +1,250 @@
+---
+/*
+ * Overlay único de la página para el comportamiento "expandir artefacto".
+ * Se monta una sola vez (en CaseLayout) y lo reutilizan todos los
+ * artefactos marcados con `data-expandable`.
+ */
+---
+
+<dialog class="expand" aria-label="Artefacto ampliado">
+	<!-- La composición ampliada la inserta aquí el script, clonando el
+	     lienzo del artefacto: sirve igual con una imagen o con varias. -->
+	<button class="expand-close" type="button" aria-label="Cerrar">
+		<svg width="27" height="27" viewBox="0 0 27 27" fill="none" aria-hidden="true">
+			<path
+				d="M7 7L20 20M20 7L7 20"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"></path>
+		</svg>
+	</button>
+</dialog>
+
+<!-- Global y no scoped: el botón Expand lo inyecta el script dentro de cada
+     figure, fuera del alcance del scoping de Astro. -->
+<style is:global>
+	/* Botón Expand, sobre la imagen del artefacto */
+
+	/* Solo aporta el contexto de posicionamiento del botón y del degradado.
+	   No toca `display`: esta clase convive con `.artefacto-lienzo` en el
+	   mismo elemento, y al cargarse después le pisaría su `flex`. */
+	.expand-frame {
+		/* Separación del botón al pie de la imagen. En táctil baja, porque
+		   al estar fijo conviene que tape lo menos posible. */
+		--expand-trigger-offset: 15.77px;
+
+		position: relative;
+	}
+
+	/* Vela el pie del artefacto para que el botón se lea sobre cualquier
+	   contenido. Cubre el artefacto entero y se desvanece con el botón.
+	   Cierra en claro, a juego con el fondo del lienzo: #D4D4D4 es
+	   --neutral-300, y el extremo de arriba es alfa 0. */
+	.expand-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			to bottom,
+			rgba(38, 38, 38, 0) 0%,
+			color-mix(in srgb, var(--neutral-300) 10%, transparent) 69%,
+			var(--neutral-300) 100%
+		);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 150ms ease;
+	}
+
+	.expand-trigger {
+		display: flex;
+		position: absolute;
+		/* Dentro de la imagen: centrado y pegado al pie, por encima del
+		   degradado. Nada sobresale de la columna. */
+		bottom: var(--expand-trigger-offset);
+		left: 50%;
+		align-items: center;
+		gap: 4px;
+		transform: translateX(-50%);
+		padding: 8px 16px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		color: var(--color-ink);
+		cursor: pointer;
+		/* Oculto pero enfocable: pointer-events no afecta al teclado, así
+		   que el tabulador sigue llegando y :focus-visible lo revela. */
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 150ms ease;
+	}
+
+	/* `is-visible` la pone el script para sostener el retardo de gracia. */
+	.expand-frame:hover .expand-trigger,
+	.expand-frame.is-visible .expand-trigger,
+	.expand-trigger:focus-visible {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.expand-frame:hover .expand-scrim,
+	.expand-frame.is-visible .expand-scrim,
+	.expand-frame:has(.expand-trigger:focus-visible) .expand-scrim {
+		opacity: 1;
+	}
+
+	/* Medidas explícitas y sin encoger: como flex item, el `max-width: 100%`
+	   del reset puede colapsar el icono a cero, porque el ancho del botón
+	   depende del contenido y el del icono, del botón. */
+	.expand-trigger svg {
+		display: block;
+		flex: none;
+		width: 16px;
+		height: 16px;
+		color: var(--color-accent);
+	}
+
+	/* Overlay */
+
+	.expand {
+		/* Medidas del overlay. Laterales fluidos: 126px es el tope, y por
+		   debajo de ~1260px de viewport bajan proporcionalmente. */
+		--expand-pad-top: 41px;
+		--expand-pad-bottom: 25px;
+		--expand-pad-inline: clamp(16px, 10vw, 126px);
+		--expand-gap: 24px;
+		/* 27px de icono + 8px de padding a cada lado. */
+		--expand-close-size: 43px;
+		--expand-lens-size: 360px;
+		/* Lo que el overlay gasta en algo que no es la composición. */
+		--expand-chrome: calc(
+			var(--expand-pad-top) + var(--expand-pad-bottom) + var(--expand-gap) +
+				var(--expand-close-size)
+		);
+
+		display: flex;
+		position: fixed;
+		inset: 0;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--expand-gap);
+		width: 100%;
+		max-width: 100%;
+		height: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: var(--expand-pad-top) var(--expand-pad-inline) var(--expand-pad-bottom);
+		border: 0;
+		background: transparent;
+		opacity: 0;
+		transition: opacity 200ms ease;
+	}
+
+	/* El `display: none` del navegador es de origen UA y pierde contra el
+	   `display: flex` de arriba: hay que ocultar el dialog cerrado a mano. */
+	.expand:not([open]) {
+		display: none;
+	}
+
+	.expand::backdrop {
+		background: rgba(82, 82, 82, 0.4);
+		backdrop-filter: blur(4px);
+		opacity: 0;
+		transition: opacity 200ms ease;
+	}
+
+	.expand.is-open,
+	.expand.is-open::backdrop {
+		opacity: 1;
+	}
+
+	/* El clon del lienzo. Se acota por los dos lados a la vez: no más ancho
+	   que la caja, y no más alto que lo que queda libre —que se traduce a
+	   ancho con la proporción del original, que el script mide y pasa en
+	   `--expand-aspect`—. Así no hay que medir nada dentro del overlay. */
+	.expand-content {
+		flex: none;
+		width: min(100%, calc((100dvh - var(--expand-chrome)) * var(--expand-aspect, 1)));
+	}
+
+	.expand-close {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		padding: 8px;
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-white);
+		color: var(--color-accent);
+		cursor: pointer;
+	}
+
+	.expand-close svg {
+		display: block;
+		flex: none;
+		width: 27px;
+		height: 27px;
+	}
+
+	/* Sin hover no hay manera de descubrir el botón: se queda fijo. Se
+	   consulta la capacidad del puntero, no el ancho, para no afectar a una
+	   ventana de escritorio estrecha, que sí tiene hover. */
+	/*
+	 * Lupa. Solo con puntero fino: en táctil no hay hover y además el
+	 * usuario ya puede acercarse con los dedos. `pointer-events: none`
+	 * para no estorbar al clic que cierra por el fondo.
+	 */
+	.expand-lens {
+		display: none;
+		position: fixed;
+		width: var(--expand-lens-size);
+		height: var(--expand-lens-size);
+		border: 1px solid var(--neutral-400);
+		border-radius: 50%;
+		box-shadow: var(--shadow-accent);
+		background-repeat: no-repeat;
+		opacity: 0;
+		overflow: hidden;
+		pointer-events: none;
+		transition: opacity 120ms ease;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.expand-lens {
+			display: block;
+		}
+
+		.expand-lens.is-visible {
+			opacity: 1;
+		}
+	}
+
+	@media (hover: none) {
+		.expand-frame {
+			--expand-trigger-offset: 8px;
+		}
+
+		.expand-trigger,
+		.expand-scrim {
+			opacity: 1;
+			pointer-events: auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.expand,
+		.expand::backdrop,
+		.expand-lens,
+		.expand-scrim,
+		.expand-trigger {
+			transition-duration: 0.01ms;
+		}
+	}
+</style>
+
+<script>
+	import { initExpandableArtefactos } from '../scripts/expand';
+
+	initExpandableArtefactos();
+</script>

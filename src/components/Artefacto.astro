@@ -4,12 +4,15 @@ interface Props {
 	height?: string;
 	src?: string;
 	alt?: string;
+	/* Añade el botón Expand y abre el overlay compartido. Solo tiene
+	   sentido con imagen: un placeholder no se amplía. */
+	expandable?: boolean;
 }
 
-const { label, height = '400px', src, alt = label } = Astro.props;
+const { label, height = '400px', src, alt = label, expandable = false } = Astro.props;
 ---
 
-<figure class="artefacto col-artifact">
+<figure class="artefacto col-artifact" data-expandable={expandable && src ? '' : undefined}>
 	{
 		src ? (
 			<img src={src} alt={alt} />
