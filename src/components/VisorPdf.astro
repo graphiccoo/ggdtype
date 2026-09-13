@@ -1,0 +1,104 @@
+---
+/*
+ * Visor de PDF. Se monta una vez por página y lo abre cualquier elemento
+ * con `data-pdf="<url>"`. Ver `src/scripts/pdf-visor.ts`.
+ */
+---
+
+<dialog class="pdf" aria-label="Documento a pantalla completa">
+	<div class="pdf-paginas">
+		<p class="pdf-cargando body-ui">Cargando el documento…</p>
+	</div>
+	<button class="pdf-cerrar" type="button" aria-label="Cerrar el documento">
+		<span class="body-ui">Cerrar</span>
+		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+			<path
+				d="M3 3L13 13M13 3L3 13"
+				stroke="currentColor"
+				stroke-width="1.75"
+				stroke-linecap="round"></path>
+		</svg>
+	</button>
+</dialog>
+
+<style>
+	/* El diálogo cerrado lo oculta el navegador, pero su regla es de origen
+	   UA y pierde contra el display de abajo. */
+	.pdf:not([open]) {
+		display: none;
+	}
+
+	.pdf {
+		display: block;
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		max-width: 100%;
+		height: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--neutral-50);
+		overflow: hidden;
+	}
+
+	.pdf::backdrop {
+		background: var(--neutral-50);
+	}
+
+	/* El scroll continuo vive aquí: todas las franjas, una tras otra. */
+	.pdf-paginas {
+		width: 100%;
+		height: 100%;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		text-align: center;
+	}
+
+	/* Las franjas se apilan sin costura: sin `display: block` el hueco de
+	   línea base dejaría una raya blanca entre canvas. */
+	.pdf-paginas :global(canvas) {
+		display: block;
+		margin-inline: auto;
+	}
+
+	.pdf-cargando {
+		padding: 48px 24px;
+		color: var(--neutral-500);
+	}
+
+	/* Mismo lenguaje que el botón Expand de los artefactos. */
+	/* Fijo respecto al viewport, así que el centrado no depende del ancho
+	   del documento ni se mueve con el scroll. */
+	.pdf-cerrar {
+		display: flex;
+		position: fixed;
+		top: 24px;
+		left: 50%;
+		align-items: center;
+		transform: translateX(-50%);
+		gap: 4px;
+		padding: 8px 16px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+
+	.pdf-cerrar svg {
+		display: block;
+		flex: none;
+		width: 16px;
+		height: 16px;
+		color: var(--color-accent);
+	}
+</style>
+
+<script>
+	import { initVisorPdf } from '../scripts/pdf-visor';
+
+	initVisorPdf();
+</script>
