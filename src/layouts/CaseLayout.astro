@@ -53,6 +53,17 @@ const { title, year, meta } = Astro.props;
 								))
 							}
 						</ul>
+
+						{
+							/* Contenido extra de cabecera: hoy el bloque de cifras. La
+							   regla va aquí y no en `.case-meta` para que no quede una
+							   línea colgando cuando un caso no lo use. */
+							Astro.slots.has('cabecera') && (
+								<div class="case-cabecera">
+									<slot name="cabecera" />
+								</div>
+							)
+						}
 					</div>
 				</header>
 
@@ -157,7 +168,7 @@ const { title, year, meta } = Astro.props;
 
 	.case-meta {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(2, 1fr);
 		gap: 24px;
 		padding-top: 16px;
 		border-top: 1px solid var(--neutral-300);
@@ -167,6 +178,14 @@ const { title, year, meta } = Astro.props;
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
+	}
+
+	/* 40px medidos de la ficha de metadatos al bloque, con la regla dentro
+	   de esa distancia: 16 del gap de `.case-headings`, 1 del borde y los
+	   23 de aquí. Si cambia el gap, este es el número que hay que ajustar. */
+	.case-cabecera {
+		padding-top: 23px;
+		border-top: 1px solid var(--neutral-300);
 	}
 
 	.case-meta-label {
@@ -207,12 +226,6 @@ const { title, year, meta } = Astro.props;
 
 	.back-to-top-label {
 		color: var(--neutral-800);
-	}
-
-	@media (max-width: 760px) {
-		.case-meta {
-			grid-template-columns: repeat(2, 1fr);
-		}
 	}
 </style>
 
