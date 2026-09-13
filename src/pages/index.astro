@@ -37,8 +37,8 @@ import { projects } from '../data/projects';
 						projects.map((project) => (
 							<li>
 								<a class="home-row" href={project.href} data-title={project.title}>
-									<span class="home-row-title">{project.title}</span>
-									<span class="home-row-meta">
+									<span class="h5 home-row-title">{project.title}</span>
+									<span class="h5 home-row-meta">
 										<span>{project.label}</span>
 										<span>{project.year}</span>
 									</span>
@@ -176,13 +176,14 @@ import { projects } from '../data/projects';
 		margin-left: -16px;
 	}
 
-	/* Resaltado único que se desplaza por detrás de las filas. */
+	/* Resaltado único que se desplaza por detrás de las filas. El alto y la
+	   posición los mide el script sobre la fila real: así no hay ningún
+	   valor replicado que se pueda descuadrar. */
 	.home-highlight {
 		position: absolute;
 		top: 0;
 		left: 0;
 		width: 100%;
-		height: 60px;
 		border-radius: 16px;
 		background: var(--color-white);
 		box-shadow: 6px 6px 12px 0 rgba(30, 30, 30, 0.08);
@@ -202,27 +203,19 @@ import { projects } from '../data/projects';
 		z-index: 1;
 	}
 
+	/* Sin alto fijo: lo dan el contenido y el padding, así que sigue a la
+	   tipografía sin que haya que tocar nada. */
 	.home-row {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		height: 60px;
 		padding: 12px 16px;
 		text-decoration: none;
 		white-space: nowrap;
 	}
 
-	/* PENDIENTE DE TOKEN: en Figma es la variable "body-ui bold"
-	   (Geist SemiBold 12/16, tracking 2%). */
-	.home-row-title,
-	.home-row-meta {
-		font-family: var(--font-sans);
-		font-weight: 600;
-		font-size: 0.75rem; /* 12px */
-		line-height: 1rem; /* 16px */
-		letter-spacing: 0.02em;
-	}
-
+	/* La tipografía de las dos líneas la pone `h5`. Aquí solo el color,
+	   que es lo que las distingue entre sí. */
 	.home-row-title {
 		color: var(--color-ink);
 	}
@@ -237,7 +230,7 @@ import { projects } from '../data/projects';
 	/* Vista previa */
 
 	/* --preview-y alinea el borde superior del panel con el de la fila
-	   activa (pasos de 60px). Los 4px extra son solo la entrada. */
+	   activa, medida por el script. Los 4px extra son solo la entrada. */
 	.home-preview {
 		--preview-y: 0px;
 
@@ -357,7 +350,6 @@ import { projects } from '../data/projects';
 	   tengan página propia. */
 	disableCurrentPageLinks('.home-menu-item');
 
-	const ROW_HEIGHT = 60;
 	const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
 	const FADE = 180; /* entrada/salida del panel */
 	const PANEL_HEIGHT = 489; /* mismo valor que en el CSS */
@@ -365,6 +357,7 @@ import { projects } from '../data/projects';
 
 	const work = document.querySelector<HTMLElement>('.home-work');
 	const highlight = document.querySelector<HTMLElement>('.home-highlight');
+	const list = document.querySelector<HTMLElement>('.home-list');
 	const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('.home-row'));
 	const panel = document.querySelector<HTMLElement>('.home-preview');
 	const name = document.querySelector<HTMLElement>('.home-preview-name');
@@ -372,16 +365,27 @@ import { projects } from '../data/projects';
 	const close = document.querySelector<HTMLButtonElement>('.home-preview-close');
 	const mobile = window.matchMedia('(max-width: 760px)');
 
-	if (work && highlight && panel && name && open) {
+	if (work && list && highlight && panel && name && open) {
 		let activeIndex = -1;
 		let visible = false;
 		let panelOpen = false;
 		let graceTimer = 0;
 		let hideTimer = 0;
 
+		/* Geometría real de la fila, medida en el momento. Sigue a la
+		   tipografía —incluido el cambio de métricas al cargar la fuente— y
+		   admite filas de altos distintos, cosa que un paso fijo no hacía. */
+		const rowBox = (index: number) => {
+			const box = rows[index].getBoundingClientRect();
+			return { y: box.top - list.getBoundingClientRect().top, height: box.height };
+		};
+
 		/* Aparece con fade en su sitio; una vez visible, se desliza. */
 		const moveHighlight = (index: number) => {
-			const y = `translateY(${index * ROW_HEIGHT}px)`;
+			const box = rowBox(index);
+			/* El alto no está en la transición, así que no anima: cambia en seco. */
+			highlight.style.height = `${box.height}px`;
+			const y = `translateY(${box.y}px)`;
 			if (visible) {
 				highlight.style.transform = y;
 				return;
@@ -417,7 +421,7 @@ import { projects } from '../data/projects';
 		};
 
 		const setPanelY = (index: number, animate: boolean) => {
-			const y = `${clampY(index * ROW_HEIGHT)}px`;
+			const y = `${clampY(rowBox(index).y)}px`;
 			if (animate) {
 				panel.style.setProperty('--preview-y', y);
 				return;
