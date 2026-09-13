@@ -7,19 +7,57 @@
   line-height: 1.25rem; /* 20px */
 }
 
+/* Mismo cuerpo que `body-read`: la jerarquía la sostienen el peso y el
+   cambio de familia, no el tamaño. Es intencional. */
 .h5 {
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 0.875rem; /* 14px */
+  font-size: 0.9375rem; /* 15px */
   line-height: 1.25rem; /* 20px */
+  letter-spacing: 0;
 }
 
 .body-ui {
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: 0.75rem; /* 12px */
-  line-height: 1rem; /* 16px */
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.15625rem; /* 18.5px */
   letter-spacing: 0.02em; /* tracking amplio = 2% (variable body-ui de Figma) */
+}
+
+/* Negrita dentro del cuerpo. Al marcar algo en negrita se cambia de
+   familia: dentro de un párrafo de Source Serif, el <strong> pasa a Geist.
+   Es intencional, y por eso el selector va aquí y no en el componente:
+   cualquier prosa en `body-read` hereda el tratamiento. */
+.body-ui-bold,
+.body-read :is(strong, b) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.25rem; /* 20px */
+  letter-spacing: 0;
+}
+
+/* Cuerpo de lectura del caso. La variable de Figma marca 19.2px de
+   interlineado; aquí van 22px, porque a 14px sobre una columna de 608px
+   19.2 queda apretado para lectura seguida. La variable se actualizará.
+   Sin font-optical-sizing, como el resto de Source Serif 4 del proyecto. */
+.body-read {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.375rem; /* 22px */
+  letter-spacing: 0;
+}
+
+/* Notas al pie y anotaciones. */
+.caption {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.625rem; /* 10px */
+  line-height: 0.875rem; /* 14px */
+  /* Explícito: el letter-spacing se hereda, y dentro de body-ui arrastraría 0.02em. */
+  letter-spacing: 0;
 }
 
 .lead {
@@ -28,4 +66,19 @@
   font-size: 0.8125rem; /* 13px */
   line-height: 1rem; /* 16px */
   letter-spacing: -0.01em; /* tracking ligeramente negativo = -1% (variable lead de Figma) */
+}
+
+/* Geist Medium, como el botón "Abrir" de la home, que ya usaba 500. */
+.button {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+}
+
+.overline {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.5625rem; /* 9px */
+  line-height: 0.75rem; /* 12px */
 }

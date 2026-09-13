@@ -1,17 +1,12 @@
 ---
 ---
 
-<p class="principio"><slot /></p>
+<p class="body-ui-bold principio"><slot /></p>
 
 <style>
-	/* Las dos frases-eje del caso. Mismo estilo siempre: en el diseño son
-	   un párrafo del cuerpo en Geist SemiBold, dentro del flujo del texto. */
+	/* Las dos frases-eje del caso. La tipografía la pone `body-ui-bold`,
+	   la misma que las negritas del cuerpo; aquí solo queda el color. */
 	.principio {
-		font-family: var(--font-sans);
-		font-weight: 600;
-		font-size: 0.75rem; /* 12px */
-		line-height: 1rem; /* 16px */
-		letter-spacing: 0.02em;
 		color: var(--color-ink);
 	}
 </style>

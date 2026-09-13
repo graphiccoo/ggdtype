@@ -13,7 +13,7 @@ const { number, title } = Astro.props;
 			<span class="seccion-num">{number}.</span>
 			<span>{title}</span>
 		</h2>
-		<div class="body-ui seccion-prosa">
+		<div class="body-read seccion-prosa">
 			<slot />
 		</div>
 	</div>
@@ -51,17 +51,20 @@ const { number, title } = Astro.props;
 		width: 21px;
 	}
 
-	/* Entre párrafos del cuerpo: 8px. */
+	/* Cuerpo de lectura del caso. El color va aquí y no en `body-read`
+	   porque en este proyecto las clases tipográficas llevan métricas y el
+	   color lo pone quien las usa. */
 	.seccion-prosa {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		color: var(--color-ink);
+		color: var(--neutral-700);
 	}
 
-	/* Geist solo tiene Regular y SemiBold: evita que el navegador sintetice un 700. */
-	.seccion-prosa :global(strong) {
-		font-weight: 600;
+	/* Entre párrafos del cuerpo: 8px. Va en el que sigue, no en todos con
+	   `margin-bottom`, para no dejar margen colgando tras el último. Y sin
+	   `gap` en el contenedor: los dos mecanismos se sumarían a 16px. */
+	.seccion-prosa :global(p + p) {
+		margin-top: 8px;
 	}
 
 	/* Entre dos artefactos consecutivos: 16px. */
