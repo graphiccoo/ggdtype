@@ -44,6 +44,11 @@
      para que el círculo quede en el mismo punto al navegar entre ambas. */
   --page-top: 74px;
 
+  /* Espaciado interno de los artefactos. Variable de Figma:
+     `Lateral artefactos` = 16. La separación entre artefactos la pone el
+     `gap` de `.seccion-artefactos`. */
+  --space-artefacto-lateral: 16px;
+
   /* layout del caso de estudio */
   --width-text: 608px;
   --width-artifact: 710px;
