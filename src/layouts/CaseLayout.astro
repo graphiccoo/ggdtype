@@ -1,5 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import ExpandOverlay from '../components/ExpandOverlay.astro';
+import VisorPdf from '../components/VisorPdf.astro';
 
 interface MetaItem {
 	label: string;
@@ -77,6 +79,10 @@ const { title, year, meta } = Astro.props;
 			</a>
 		</div>
 	</article>
+
+	<!-- Uno solo por página: lo comparten todos los artefactos ampliables. -->
+	<ExpandOverlay />
+	<VisorPdf />
 </BaseLayout>
 
 <style>
