@@ -8,17 +8,71 @@ import Seccion from '../../components/Seccion.astro';
    petición para que el middleware pueda comprobar la cookie. */
 export const prerender = false;
 
+
+
+
+
+
+
+
+/* Artefacto 02. Texto, no imagen: la grafía de cada cifra es la del diseño
+   —el espacio de "75 k" y su ausencia en "45k" son intencionados—. */
+const artefacto1Alt =
+	'Comparación de una misma variable en las dos salidas del sistema. El informe principal, dirigido a recursos humanos, incluye el resultado bruto, refinado y ponderado, la distribución de pesos, la validez de los resultados y la valoración escrita del consultor. El feedback report, dirigido al participante, no incluye ninguno de esos elementos y en cambio añade recomendaciones sobre cómo mejorar. Ambos comparten la definición de la variable, el nivel obtenido y las herramientas con las que se midió.';
+
+const artefacto2Alt =
+	'Diagrama de las cinco entradas que podían cambiar de un proyecto a otro: el modelo de competencias de cada cliente, con escalas de 1 a 5, de 1 a 7 o de 1 a 10; la composición del journey, de una a diez pruebas; la llegada de los datos a lo largo del tiempo, incluyendo evaluaciones sin terminar; los campos escritos por el consultor, que podían estar rellenos o vacíos; y el soporte de salida, pantalla o PDF paginado. El sistema tenía que producir un informe válido en cualquier combinación.';
+
+const artefacto3Alt =
+	'Mapa de todo lo que podía contener el informe, sección por sección, marcando con interruptores qué elementos eran configurables y a qué nivel: los que se activaban o desactivaban por sección entera y los que se podían quitar por separado. Los elementos sin interruptor son los que quedaron fijos. Al margen derecho, el nombre que tenía cada sección en la versión anterior del informe.';
+
+const artefacto41Alt =
+	'Sección Tools & Tests del informe. A la izquierda, el recorrido del participante prueba por prueba, con las variables medidas en cada una, sus resultados y pesos, y un bloque de validez de resultados que advierte cuándo conviene repetir la prueba y por qué causas posibles. A la derecha, una matriz que cruza las competencias, habilidades y conocimientos evaluados con las herramientas que los midieron, mostrando en cada celda la puntuación obtenida y su peso.';
+
+const artefacto5Alt =
+	'Catálogo de los estados vacíos del informe agrupados por causa, no por sección. Para cada causa se indica qué se muestra al lector y en qué secciones aparece: falta un dato de origen, falta que un asesor escriba un campo, el participante todavía no ha llegado a esa prueba, no hay nada que cumpla el criterio, y los casos sin estado vacío en los que el gráfico se muestra igualmente sin datos.';
+
+const artefacto6Alt =
+	'Comparación de una misma sección de variable del informe en dos estados. A la izquierda, con todos los datos completos: puntuación, herramientas usadas, valoración del evaluador, feedback y consejos de desarrollo. A la derecha, la misma sección con datos pendientes, donde cada bloque se sustituye por un mensaje de estado vacío. La estructura, las secciones y sus posiciones son idénticas en ambos; solo cambia el contenido.';
+
+const artefacto7Alt =
+	'Compendio de los componentes de estado vacío del informe, agrupados por el tipo de situación que los provoca: metadatos incompletos del participante, campos pendientes de que los rellene un asesor, secciones sin nada que mostrar según los resultados, perfiles sin datos suficientes, y fases del recorrido aún sin completar. Cada caso tiene su mensaje propio, en español y en inglés.';
+
+
+
+const artefacto8Alt =
+	'Versión impresa del informe: el documento completo desplegado en sus páginas, tal como se genera para imprimir.';
+
+const artefacto9Alt =
+	'Modelo del flujo de información del informe: de dónde viene cada dato, de qué depende y qué se puede saber en cada momento del proceso.';
+
+const cifras = [
+	{ cifra: '+150', descriptor: 'empresas cliente, cada una con su propio modelo de competencias' },
+	{ cifra: '45 k', descriptor: 'participantes registrados' },
+	{ cifra: '75 k', descriptor: 'evaluaciones realizadas en la plataforma' },
+	{ cifra: '3 años', descriptor: 'de la definición inicial a la versión completa' },
+];
+
+/* Duración y escala salieron de aquí: las cubre el bloque de cifras. */
 const meta = [
 	{ label: 'Rol', value: 'Product designer junto a la design Lead' },
-	{ label: 'Equipo', value: '9-10 personas en desarrollo, entre front y back' },
-	{ label: 'Duración', value: '~3 años, con despliegue por fases' },
-	{ label: 'La escala', value: '+150 empresas y +75.000 evaluaciones' },
+	{ label: 'Equipo', value: '9-10 personas en desarrollo, front y back' },
 ];
 ---
 
 <CaseLayout title="Sistema de informes automáticos" year="[Año — pendiente]" meta={meta}>
-	<Artefacto slot="portada" label="ARTEFACTO 01 — Portada tipográfica" height="350px" />
-
+	<div class="cifras" slot="cabecera">
+		<ul class="cifras-fila">
+			{
+				cifras.map((dato) => (
+					<li>
+						<span class="cifra">{dato.cifra}</span>
+						<span class="caption cifra-descriptor">{dato.descriptor}</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
 	<Seccion number={1} title="La escala">
 		<p>
 			La plataforma la usan más de 150 empresas, cada una con su propio modelo de competencias.
@@ -28,7 +82,7 @@ const meta = [
 		<p>
 			El informe del que va este caso es el documento que sale de todas esas evaluaciones.
 		</p>
-		<Artefacto slot="artefactos" label="ARTEFACTO 02 — Bloque de cifras" height="160px" />
+
 	</Seccion>
 
 	<Seccion number={2} title="Dos lectores con necesidades distintas">
@@ -46,7 +100,17 @@ const meta = [
 			La persona evaluada recibe otra versión. No es un resumen por comodidad: se recorta a
 			propósito, porque hay información que la empresa contratante no quiere que su empleado vea.
 		</p>
-		<Artefacto slot="artefactos" label="ARTEFACTO 03 — Las dos salidas" height="320px" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos">
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_1.svg"
+					alt={artefacto1Alt}
+					width="874"
+					height="732"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={3} title="El encargo, y lo que encontramos debajo">
@@ -75,7 +139,6 @@ const meta = [
 			gráficas que ayudaran a entender los resultados.
 		</p>
 		<p>Lo tercero era el encargo. Lo primero y lo segundo eran el trabajo.</p>
-		<Artefacto slot="artefactos" label="ARTEFACTO 04 — El ruido de configurar" height="368px" />
 	</Seccion>
 
 	<Seccion number={4} title="Por qué era difícil">
@@ -109,11 +172,17 @@ const meta = [
 			Y se imprime. Aunque sea un SaaS, en recursos humanos se sigue imprimiendo, así que el
 			informe tenía que funcionar también como PDF paginado.
 		</p>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 05 — El problema de la calibración"
-			height="394px"
-		/>
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_2.svg"
+					alt={artefacto2Alt}
+					width="700"
+					height="471"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={5} title="Separar estructura de opción">
@@ -136,8 +205,17 @@ const meta = [
 			El mapa dejó por escrito, antes de diseñar nada, qué era esqueleto —lo que aparece siempre,
 			en todos los proyectos y para todos los clientes— y qué decisiones se tomaban en el setup.
 		</p>
-		<Artefacto slot="artefactos" label="ARTEFACTO 06 — Mapa de configurabilidad" height="436px" />
-		<Artefacto slot="artefactos" label="ARTEFACTO 07 — Fijo / configurable" height="260px" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_3.svg"
+					alt={artefacto3Alt}
+					width="694"
+					height="412"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={6} title="Redistribuir lo que había dentro de cada variable">
@@ -173,8 +251,21 @@ const meta = [
 			apareció algo que antes no existía: una vista del proceso completo, que resultó útil sobre
 			todo para el perfil de recursos humanos.
 		</p>
-		<Artefacto slot="artefactos" label="ARTEFACTO 08 — La redistribución" height="436px" />
-		<Artefacto slot="artefactos" label="ARTEFACTO 09 — La matriz" height="320px" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-zoom="1.25">
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_4.1.svg"
+					alt={artefacto41Alt}
+					width="694"
+					height="509"
+					loading="lazy"
+				/>
+			</div>
+			<figcaption class="caption">
+				Nueva sección que imitaba el recorrido del participante y donde se contenían los datos
+				propios de cada tool necesarios para la interpretación del informe
+			</figcaption>
+		</figure>
 	</Seccion>
 
 	<Seccion number={7} title="Empty states: qué enseñar mientras faltan datos">
@@ -216,21 +307,38 @@ const meta = [
 			participante todavía no ha llegado a esa prueba, o no hay nada que cumpla el criterio. Cada
 			causa tiene su tratamiento y su texto, en dos idiomas.
 		</p>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 10 — Matriz de estados (recortada)"
-			height="320px"
-		/>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 11 — El esqueleto que no cambia (el más importante)"
-			height="480px"
-		/>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 12 — Catálogo de estados vacíos, por causa"
-			height="280px"
-		/>
+		<figure class="artefacto-figura col-artifact" slot="artefactos">
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/artefacto_5.svg"
+					alt={artefacto5Alt}
+					width="694"
+					height="325"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
+			<!-- La descripción va en el grupo: con role="img" el lector de
+			     pantalla lo anuncia como una sola imagen y no lee dos
+			     descripciones parciales. -->
+			<div class="artefacto-lienzo" role="img" aria-label={artefacto6Alt}>
+				<img src="/api/media/Artefacto6_1.svg" alt="" width="340" height="520" loading="lazy" />
+				<span class="artefacto-separador"></span>
+				<img src="/api/media/Artefacto6_2.svg" alt="" width="340" height="520" loading="lazy" />
+			</div>
+		</figure>
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_7.svg"
+					alt={artefacto7Alt}
+					width="700"
+					height="599"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={8} title="El informe impreso">
@@ -239,11 +347,17 @@ const meta = [
 			en pantalla, el informe tenía que aguantar como PDF paginado, y hubo que decidir por dónde
 			parte cada sección cuando no cabe en una página.
 		</p>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 13 — Cortes de página (opcional, no inflar)"
-			height="180px"
-		/>
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_8.svg"
+					alt={artefacto8Alt}
+					width="694"
+					height="330"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={9} title="Trabajar con desarrollo">
@@ -265,16 +379,17 @@ const meta = [
 			No se lanzó de una vez. Primero salió la reorganización de secciones, que era el cambio con
 			más impacto en el uso, y después, en entregas sucesivas, la capa gráfica.
 		</p>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 14 — Modelo de flujo de información"
-			height="436px"
-		/>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 15 — Fases de despliegue (opcional)"
-			height="140px"
-		/>
+		<figure class="artefacto-figura col-artifact" slot="artefactos">
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_9.svg"
+					alt={artefacto9Alt}
+					width="767"
+					height="450"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={10} title="Qué pasó después">
@@ -295,11 +410,24 @@ const meta = [
 			documento reconocible, el mismo para todos los clientes salvo en lo que cada proyecto
 			configura. Salimos a arreglar el ruido y acabamos con una seña de identidad del producto.
 		</p>
-		<Artefacto
-			slot="artefactos"
-			label="ARTEFACTO 16 — El informe final (decisión a/b/c pendiente)"
-			height="436px"
-		/>
+		<!-- La portada abre el visor propio; el documento no se renderiza
+		     en la página. `data-pdf` es todo lo que hace falta. -->
+		<figure class="artefacto-figura col-artifact" slot="artefactos">
+			<button
+				class="informe-portada"
+				type="button"
+				data-pdf="/api/media/Informe_final.pdf"
+				aria-label="Abrir el informe completo"
+			>
+				<span class="informe-portada-texto">
+					<span class="h5">Informe final</span>
+					<span class="caption informe-portada-nota">
+						Documento completo del informe, tal y como se entrega al terminar una evaluación.
+					</span>
+				</span>
+				<span class="informe-portada-accion body-ui">Abrir</span>
+			</button>
+		</figure>
 	</Seccion>
 
 	<Seccion number={11} title="Qué me llevo">
@@ -324,3 +452,78 @@ const meta = [
 		</p>
 	</Seccion>
 </CaseLayout>
+
+<style>
+	/* ARTEFACTO 02 — bloque de cifras. Vive en la cabecera, dentro de
+	   `col-text`, así que los 51px laterales los pone esa columna al
+	   centrar sus 608px. La regla de encima la pone `.case-cabecera`. */
+	.cifras-fila {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+	}
+
+	.cifras-fila li {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 4px;
+		align-items: flex-start;
+	}
+
+	.cifra {
+		font-family: var(--font-serif);
+		font-weight: 300; /* Light, con su propio @font-face */
+		font-size: 3rem; /* 48px */
+		line-height: 3.6875rem; /* 59px */
+		color: var(--neutral-800);
+		white-space: nowrap;
+	}
+
+	/* La tipografía la pone `caption`; aquí solo el color. */
+	.cifra-descriptor {
+		color: var(--neutral-600);
+	}
+
+	/* Portada del informe. No es el documento: es la puerta al visor, y
+	   toda su superficie es pulsable. Mismo tratamiento que el lienzo de
+	   los artefactos. */
+	.informe-portada {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		width: 100%;
+		padding: 32px;
+		border: 0;
+		border-radius: 8px;
+		background: var(--artefacto-lienzo-fondo, #d9d9d9);
+		color: var(--color-ink);
+		text-align: left;
+		cursor: pointer;
+		transition: background-color 150ms ease;
+	}
+
+	.informe-portada:hover,
+	.informe-portada:focus-visible {
+		background: var(--neutral-300);
+	}
+
+	.informe-portada-texto {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.informe-portada-nota {
+		color: var(--neutral-600);
+	}
+
+	/* Píldora blanca y limpia: sin icono y sin resplandor. */
+	.informe-portada-accion {
+		flex: none;
+		padding: 8px 16px;
+		border-radius: 999px;
+		background: var(--color-white);
+	}
+</style>
