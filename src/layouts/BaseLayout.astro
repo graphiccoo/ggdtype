@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
 	title: string;
@@ -88,6 +89,13 @@ const imagen = new URL('/images/og-image.png', Astro.site).href;
 
 		{/* El avatar de la cabecera: 11 KB, y se ve en el primer pintado. */}
 		<link rel="preload" as="image" type="image/png" href="/images/avatar.png" fetchpriority="high" />
+
+		{/*
+			Navegación sin recarga. Sin esto, cada navegación destruye el árbol
+			de render entero y la cabecera se vuelve a pintar desde cero, por
+			mucho que sus recursos estén en caché.
+		*/}
+		<ClientRouter />
 
 		<title>{title}</title>
 	</head>

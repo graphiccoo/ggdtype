@@ -246,5 +246,8 @@
 <script>
 	import { initExpandableArtefactos } from '../scripts/expand';
 
-	initExpandableArtefactos();
+	/* Monta el botón y el scrim sobre cada artefacto, así que tiene que
+	   correr con el DOM de cada página, no una sola vez por sesión.
+	   `astro:page-load` se dispara también en la carga inicial. */
+	document.addEventListener('astro:page-load', initExpandableArtefactos);
 </script>

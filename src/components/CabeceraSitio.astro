@@ -14,7 +14,7 @@ const menu = [
 ];
 ---
 
-<div class="home-header">
+<div class="home-header" transition:persist="cabecera">
 	<div class="home-intro">
 		<a class="home-avatar-enlace" href="/" aria-label="Ir a la página de inicio">
 			<!-- Va en lo alto de la página: carga inmediata y prioridad alta.
@@ -37,9 +37,11 @@ const menu = [
 	</div>
 </div>
 
-<nav class="home-menu">
+<nav class="home-menu" transition:persist="menu">
 	{
 		menu.map((item) => {
+			/* El marcado inicial evita que la primera pintada salga sin
+			   activo; a partir de ahí lo mantiene el script. */
 			const activo = item.href !== '#' && item.href.replace(/\/+$/, '') === (aqui === '/' ? '' : aqui);
 			return (
 				<a
@@ -148,3 +150,63 @@ const menu = [
 		cursor: default;
 	}
 </style>
+
+<script>
+	import { animateScrollToTop, prefersReducedMotion } from '../scripts/scroll';
+
+	/*
+	 * El <nav> sobrevive a la navegación por `transition:persist`, así que
+	 * el nodo que queda en pantalla es el de la página anterior: su
+	 * `is-active` viene del servidor y se queda obsoleto. Aquí se
+	 * recalcula en cada navegación, y el clic se delega una sola vez.
+	 */
+
+	const normalizar = (ruta: string) => ruta.replace(/\/+$/, '') || '/';
+
+	/* Solo cuenta como "página actual" un enlace interno a esta misma ruta;
+	   los placeholders (#) y las anclas quedan fuera. */
+	function esAqui(enlace: HTMLAnchorElement) {
+		const href = enlace.getAttribute('href');
+		if (!href || href.startsWith('#')) return false;
+		const destino = new URL(href, window.location.href);
+		return (
+			destino.origin === window.location.origin &&
+			normalizar(destino.pathname) === normalizar(window.location.pathname)
+		);
+	}
+
+	function marcarActivo() {
+		document.querySelectorAll<HTMLAnchorElement>('.home-menu-item').forEach((enlace) => {
+			const activo = esAqui(enlace);
+			enlace.classList.toggle('is-active', activo);
+			if (activo) enlace.setAttribute('aria-current', 'page');
+			else enlace.removeAttribute('aria-current');
+		});
+	}
+
+	/*
+	 * Delegado en `document`, que nunca se sustituye, y con la
+	 * comprobación hecha en el momento del clic. Un listener por enlace
+	 * capturaría la ruta vigente al montarlo y, como el nodo persiste, se
+	 * quedaría pegado a ella: volver a "Trabajo" desde /about dejaría de
+	 * navegar. En fase de captura para adelantarse al router de Astro,
+	 * que respeta `defaultPrevented`.
+	 */
+	document.addEventListener(
+		'click',
+		(evento) => {
+			const destino = evento.target as Element | null;
+			const enlace = destino?.closest?.('.home-menu-item');
+			if (!(enlace instanceof HTMLAnchorElement) || !esAqui(enlace)) return;
+
+			/* Ya estamos aquí: no se navega, solo se sube. */
+			evento.preventDefault();
+			if (prefersReducedMotion()) window.scrollTo(0, 0);
+			else animateScrollToTop();
+		},
+		{ capture: true },
+	);
+
+	/* Se dispara también en la carga inicial, así que cubre los dos casos. */
+	document.addEventListener('astro:page-load', marcarActivo);
+</script>
