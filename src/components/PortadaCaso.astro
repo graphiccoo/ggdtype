@@ -1,0 +1,103 @@
+---
+/*
+ * Portada de un caso, para el panel de vista previa de la home. Tres
+ * capas: el aura en CSS, la abstracción arriba y el título abajo.
+ *
+ * El título va en HTML y no dentro del SVG, así que es texto real: se
+ * puede seleccionar, traducir y leer con un lector de pantalla.
+ */
+interface Props {
+	/* SVG importado de src/assets/portadas, con fondo transparente. */
+	imagen: ImageMetadata;
+	titulo: string;
+}
+
+const { imagen, titulo } = Astro.props;
+---
+
+<div class="portada">
+	<img class="portada-abstraccion" src={imagen.src} alt="" width={imagen.width} height={imagen.height} />
+	<p class="portada-titulo">{titulo}</p>
+</div>
+
+<style>
+	/* Sin `space-between`: el hueco entre la abstracción y el título sería
+	   el sobrante del cuadrado, no una medida. Con `gap` es exacto y es el
+	   único mecanismo en juego, porque ni la imagen ni el párrafo llevan
+	   márgenes propios. */
+	.portada {
+		/* Lo fija quien la usa: si la portada aparece dentro de algo que a
+		   su vez se funde, la entrada tiene que esperar a ese fundido. */
+		--portada-retardo: 0ms;
+
+		display: flex;
+		flex-direction: column;
+		gap: 42px;
+		aspect-ratio: 1;
+		overflow: hidden;
+		padding: 32px 26px 34px;
+		border-radius: 8px;
+		background-color: var(--neutral-50);
+		background-image: var(--aura-calida);
+	}
+
+	/* El SVG no lleva fondo, así que el aura se ve a través. */
+	.portada-abstraccion {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.portada-titulo {
+		font-family: var(--font-serif);
+		font-weight: 300; /* Light, con su propio @font-face */
+		font-size: 2.25rem; /* 36px */
+		line-height: 1.15;
+		color: var(--orange-800);
+	}
+
+	/*
+	 * Entrada escalonada. La abstracción primero y el título 90ms después:
+	 * es el fondo sobre el que se apoya el texto, y al revés el título
+	 * flotaría un instante sobre un degradado vacío.
+	 *
+	 * El desenfoque es lo que da la sensación de enfoque progresivo; sin
+	 * él, el desplazamiento se queda plano.
+	 */
+	@keyframes portada-entra {
+		from {
+			opacity: 0;
+			filter: blur(6px);
+			transform: translateY(8px);
+		}
+	}
+
+	@keyframes portada-fundido {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.portada.is-visible .portada-abstraccion,
+		.portada.is-visible .portada-titulo {
+			/* Arranca rápido y frena largo: se percibe con peso, no lineal. */
+			animation: portada-entra 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+			animation-delay: var(--portada-retardo);
+			/* El script lo retira al acabar: `filter` es caro de componer. */
+			will-change: filter, opacity, transform;
+		}
+
+		.portada.is-visible .portada-titulo {
+			animation-delay: calc(var(--portada-retardo) + 90ms);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.portada.is-visible .portada-abstraccion,
+		.portada.is-visible .portada-titulo {
+			animation: portada-fundido 120ms linear both;
+			animation-delay: var(--portada-retardo);
+		}
+	}
+</style>

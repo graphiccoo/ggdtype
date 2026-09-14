@@ -1,35 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { projects } from '../data/projects';
+import CabeceraSitio from '../components/CabeceraSitio.astro';
+import PortadaCaso from '../components/PortadaCaso.astro';
+import portadaInformes from '../assets/portadas/Portada_informes.svg';
 
 ---
 
-<BaseLayout title="Guillermo González Delgado — Digital product designer">
-	<main class="home col-text reveal-stagger">
-		<div class="home-header">
-			<div class="home-intro">
-				<img
-					class="home-avatar"
-					src="/images/avatar.png"
-					alt="Guillermo González Delgado"
-					width="40"
-					height="40"
-				/>
-				<p class="home-greeting">Hi, I am</p>
-			</div>
-			<div class="home-identity">
-				<h1 class="h4">Guillermo González Delgado</h1>
-				<p class="lead home-role">Digital product designer</p>
-			</div>
-		</div>
+<BaseLayout
+	title="Guillermo González Delgado — Digital product designer"
+	description="Diseñador de producto digital. Seis años diseñando SaaS B2B y producto interno para grandes empresas, con la tipografía como forma de entender los sistemas."
+>
+	<main class="home col-text">
+		<CabeceraSitio />
 
-		<nav class="home-menu">
-			<a class="h5 home-menu-item is-active" href="/" aria-current="page">Work</a>
-			<a class="h5 home-menu-item" href="#">Other work</a>
-			<a class="h5 home-menu-item" href="#">About</a>
-		</nav>
-
-		<div class="home-work">
+		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
+		     vistas y replayear su entrada en cada navegación se ve como un
+		     parpadeo. Solo anima lo que cambia. -->
+		<div class="reveal-stagger">
+			<div class="home-work">
 			<div class="home-list">
 				<div class="home-highlight" aria-hidden="true"></div>
 				<ul class="home-rows">
@@ -74,9 +63,15 @@ import { projects } from '../data/projects';
 						</div>
 						<a class="home-preview-open" href="#">Abrir</a>
 					</div>
-					<div class="home-preview-image"></div>
+					<div class="home-preview-portada">
+						<PortadaCaso
+							imagen={portadaInformes}
+							titulo="Sistema de Informes para una plataforma de talento"
+						/>
+					</div>
 				</div>
 			</aside>
+			</div>
 		</div>
 	</main>
 </BaseLayout>
@@ -91,75 +86,6 @@ import { projects } from '../data/projects';
 		flex-direction: column;
 		gap: 40px;
 		padding-top: var(--page-top);
-	}
-
-	/* Cabecera */
-
-	.home-header {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.home-intro {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 16px;
-	}
-
-	.home-avatar {
-		width: var(--size-circle);
-		height: var(--size-circle);
-		border-radius: 50%;
-		object-fit: cover;
-	}
-
-	/* PENDIENTE DE TOKEN: en Figma es Source Serif 4 SemiBold 20/30,
-	   tracking -2%. No corresponde a h4/h5/body-ui/lead. Valores
-	   transcritos del archivo, sin inventar nada. */
-	.home-greeting {
-		font-family: var(--font-serif);
-		font-weight: 600;
-		font-size: 1.25rem; /* 20px */
-		line-height: 1.875rem; /* 30px */
-		letter-spacing: -0.02em;
-		color: var(--color-ink);
-	}
-
-	.home-identity {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.home-role {
-		color: var(--neutral-500);
-	}
-
-	/* Menú */
-
-	.home-menu {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-	}
-
-	.home-menu-item {
-		padding-block: 4px;
-		border-bottom: 1px solid transparent;
-		color: var(--neutral-500);
-		text-decoration: none;
-	}
-
-	.home-menu-item.is-active {
-		border-bottom-color: var(--orange-200);
-		color: var(--orange-700);
-	}
-
-	/* El de la página actual no lleva a ninguna parte. */
-	.home-menu-item[aria-current='page'] {
-		cursor: default;
 	}
 
 	/* Lista de proyectos */
@@ -233,6 +159,11 @@ import { projects } from '../data/projects';
 	   activa, medida por el script. Los 4px extra son solo la entrada. */
 	.home-preview {
 		--preview-y: 0px;
+		/* La entrada de la portada espera al fundido del panel: si arranca
+		   antes, su primer tercio transcurre con el panel casi invisible.
+		   El fundido son 180ms —la transición de abajo y FADE en el
+		   script—, y estos 60 de más dejan que el panel se asiente. */
+		--portada-retardo: 240ms;
 
 		position: absolute;
 		top: 0;
@@ -314,10 +245,15 @@ import { projects } from '../data/projects';
 		text-decoration: none;
 	}
 
-	.home-preview-image {
+	/* La portada ocupa lo que queda del panel bajo la barra. */
+	.home-preview-portada {
+		display: flex;
 		flex: 1;
-		border-radius: 12px;
-		background: var(--neutral-200);
+		min-height: 0;
+	}
+
+	.home-preview-portada > :global(*) {
+		width: 100%;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -434,6 +370,20 @@ import { projects } from '../data/projects';
 			panel.style.transition = '';
 		};
 
+		/* La entrada se dispara al mostrarse el panel, no al cargar. Quitar
+		   y poner la clase reinicia la animación, así que puede repetirse
+		   tantas veces como se abra. */
+		const portada = panel.querySelector<HTMLElement>('.portada');
+		const capas = portada
+			? Array.from(portada.querySelectorAll<HTMLElement>('.portada-abstraccion, .portada-titulo'))
+			: [];
+
+		/* `filter` obliga al navegador a mantener una capa de composición:
+		   se suelta en cuanto termina la animación. */
+		portada?.addEventListener('animationend', (evento) => {
+			(evento.target as HTMLElement).style.willChange = 'auto';
+		});
+
 		const openPanel = (index: number) => {
 			window.clearTimeout(hideTimer);
 			fill(rows[index]);
@@ -447,6 +397,8 @@ import { projects } from '../data/projects';
 			   aparece ya alineado en vez de viajar desde otra fila. */
 			panel.hidden = false;
 			panelOpen = true;
+			capas.forEach((capa) => (capa.style.willChange = ''));
+			portada?.classList.add('is-visible');
 			void panel.offsetHeight; /* fija el estado inicial antes de animar */
 			panel.classList.add('is-open');
 		};
@@ -455,6 +407,7 @@ import { projects } from '../data/projects';
 			if (!panelOpen) return;
 			panelOpen = false;
 			panel.classList.remove('is-open');
+			portada?.classList.remove('is-visible');
 			hideTimer = window.setTimeout(() => {
 				panel.hidden = true;
 			}, FADE);
