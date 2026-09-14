@@ -12,12 +12,13 @@ interface Props {
 	title: string;
 	year: string;
 	meta: MetaItem[];
+	description: string;
 }
 
-const { title, year, meta } = Astro.props;
+const { title, year, meta, description } = Astro.props;
 ---
 
-<BaseLayout title={title}>
+<BaseLayout title={title} description={description} tipo="article" noindex>
 	<article class="case" id="top">
 		<div class="case-column">
 			<div class="case-content reveal-stagger">

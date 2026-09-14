@@ -26,6 +26,9 @@ const artefacto2Alt =
 const artefacto3Alt =
 	'Mapa de todo lo que podía contener el informe, sección por sección, marcando con interruptores qué elementos eran configurables y a qué nivel: los que se activaban o desactivaban por sección entera y los que se podían quitar por separado. Los elementos sin interruptor son los que quedaron fijos. Al margen derecho, el nombre que tenía cada sección en la versión anterior del informe.';
 
+const artefacto4Alt =
+	'Comparación de una variable del informe antes y después de la redistribución. Antes, la variable contenía el resultado, el feedback y el detalle completo de las herramientas con los resultados de cada prueba y sus datos propios, lo que la hacía desproporcionadamente larga. Después, la variable conserva el resultado, el feedback y los detalles importantes de la herramienta, mientras que el detalle completo se traslada a una sección nueva, Tools and tests, que contiene la matriz de competencias por herramientas y el journey con los datos de cada prueba.';
+
 const artefacto41Alt =
 	'Sección Tools & Tests del informe. A la izquierda, el recorrido del participante prueba por prueba, con las variables medidas en cada una, sus resultados y pesos, y un bloque de validez de resultados que advierte cuándo conviene repetir la prueba y por qué causas posibles. A la derecha, una matriz que cruza las competencias, habilidades y conocimientos evaluados con las herramientas que los midieron, mostrando en cada celda la puntuación obtenida y su peso.';
 
@@ -47,10 +50,10 @@ const artefacto9Alt =
 	'Modelo del flujo de información del informe: de dónde viene cada dato, de qué depende y qué se puede saber en cada momento del proceso.';
 
 const cifras = [
-	{ cifra: '+150', descriptor: 'empresas cliente, cada una con su propio modelo de competencias' },
-	{ cifra: '45 k', descriptor: 'participantes registrados' },
-	{ cifra: '75 k', descriptor: 'evaluaciones realizadas en la plataforma' },
-	{ cifra: '3 años', descriptor: 'de la definición inicial a la versión completa' },
+	{ cifra: '+150', descriptor: 'Empresas cliente' },
+	{ cifra: '75 k', descriptor: 'Evaluaciones realizadas en la plataforma' },
+	{ cifra: '45 k', descriptor: 'Participantes registrados' },
+	{ cifra: '3 años', descriptor: 'Desde el inicio hasta el despliegue' },
 ];
 
 /* Duración y escala salieron de aquí: las cubre el bloque de cifras. */
@@ -60,7 +63,12 @@ const meta = [
 ];
 ---
 
-<CaseLayout title="Sistema de informes automáticos" year="[Año — pendiente]" meta={meta}>
+<CaseLayout
+	title="Sistema de informes automáticos"
+	year="[Año — pendiente]"
+	meta={meta}
+	description="Cómo rediseñamos el sistema que genera los informes de una plataforma de evaluación de talento usada por más de 150 empresas."
+>
 	<div class="cifras" slot="cabecera">
 		<ul class="cifras-fila">
 			{
@@ -87,18 +95,18 @@ const meta = [
 
 	<Seccion number={2} title="Dos lectores con necesidades distintas">
 		<p>
-			El informe es el documento que se entrega cuando termina una evaluación, y lo leen dos
-			perfiles que necesitan cosas distintas.
+			El informe es el documento que se entrega cuando termina una evaluación, y lo leen <strong>dos
+			perfiles que necesitan cosas distintas</strong>.
 		</p>
 		<p>
 			El informe principal lo usa el project manager que dirige la evaluación, y lo recibe
 			también la empresa cliente a la que pertenece la persona evaluada, o a la que aspira a
-			pertenecer. Ahí hace falta el detalle en bruto: qué midió cada prueba, con qué fiabilidad,
+			pertenecer. Ahí hace falta <strong>el detalle en bruto</strong>: qué midió cada prueba, con qué fiabilidad,
 			dónde hay contradicciones.
 		</p>
 		<p>
-			La persona evaluada recibe otra versión. No es un resumen por comodidad: se recorta a
-			propósito, porque hay información que la empresa contratante no quiere que su empleado vea.
+			La persona evaluada recibe otra versión. No es un resumen por comodidad: <strong>se recorta a
+			propósito</strong>, porque hay información que la empresa contratante no quiere que su empleado vea.
 		</p>
 		<figure class="artefacto-figura col-artifact" slot="artefactos">
 			<div class="artefacto-lienzo">
@@ -116,8 +124,8 @@ const meta = [
 	<Seccion number={3} title="El encargo, y lo que encontramos debajo">
 		<p>
 			El proyecto se nos encargó como una actualización gráfica: el informe se veía viejo y había
-			que darle un repaso. Antes de ponernos con eso, Inma y yo decidimos parar y entender por
-			qué el informe no estaba funcionando.
+			que darle un repaso. Antes de ponernos con eso, Inma y yo decidimos <strong>parar y entender por
+			qué el informe no estaba funcionando</strong>.
 		</p>
 		<p>Encontramos tres problemas, y solo uno era gráfico.</p>
 		<p>
@@ -143,7 +151,7 @@ const meta = [
 
 	<Seccion number={4} title="Por qué era difícil">
 		<p>
-			No era rediseñar un documento. Era diseñar un sistema que genera documentos, y que tiene
+			No era rediseñar un documento. Era <strong>diseñar un sistema que genera documentos</strong>, y que tiene
 			que producir uno válido con entradas que cambian en cada caso.
 		</p>
 		<p>Las fuentes de variabilidad eran cinco:</p>
@@ -196,7 +204,7 @@ const meta = [
 			desactivaban enteras, y dentro de ellas elementos que se podían quitar por separado.
 		</p>
 		<p>
-			La dirección de la criba fue siempre la misma: quitar opciones. Cada opción que desaparecía
+			La dirección de la criba fue siempre la misma: <strong>quitar opciones</strong>. Cada opción que desaparecía
 			era una decisión menos en el setup y un criterio más que quedaba fijado en el producto,
 			donde debía estar. Lo resumimos en una frase que usamos mucho durante el proyecto:
 		</p>
@@ -220,11 +228,11 @@ const meta = [
 
 	<Seccion number={6} title="Redistribuir lo que había dentro de cada variable">
 		<p>
-			El problema de la longitud estaba en que cada variable lo acumulaba todo. Así que había que
-			decidir qué se quedaba dentro, qué salía, y en qué orden.
+			El problema de la longitud estaba en que <strong>cada variable lo acumulaba demasiada información</strong>.
+			Así que había que decidir qué se quedaba dentro, qué salía, y en qué orden.
 		</p>
 		<p>
-			Lo que se quedó, ordenado por lo que pregunta el lector: con qué herramientas se midió, qué
+			Lo que se quedó, <strong>ordenado por lo que pregunta el lector</strong>: con qué herramientas se midió, qué
 			resultado dio cada una, qué significa ese resultado —en prosa, generada automáticamente— y
 			si es una fortaleza o un área de desarrollo. Antes el feedback vivía en una sección aparte,
 			lo cual tiene sentido si eres quien construyó la plataforma, pero no si eres quien lee,
@@ -237,18 +245,29 @@ const meta = [
 		<p>
 			Pero ese detalle hacía falta. Algunas pruebas dan un índice de validez que indica si la
 			persona ha respondido de forma fiable, y sin eso no se puede interpretar nada de lo demás.
-			Así que en vez de recortarlo, lo llevamos a una sección nueva, Tools & Tests, con dos
-			cosas: una matriz que cruza competencias con herramientas, y el journey del participante
-			con los datos de cada prueba relevantes para leer la evaluación.
+			Así que <strong>en vez de recortarlo, creamos una sección nueva</strong>, Tools & Tests, con dos cosas: una
+			matriz que cruza competencias con herramientas, y el journey del participante con los
+			datos de cada prueba relevantes para leer la evaluación.
 		</p>
+		<figure class="artefacto-figura artefacto-en-prosa" data-expandable data-no-zoom>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/Artefacto_4.svg"
+					alt={artefacto4Alt}
+					width="694"
+					height="532"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 		<p>
-			Las entrevistas con los consultores que usaban el informe a diario sirvieron para negociar
-			exactamente esto. Cada uno quería cosas distintas, y sumar todas las peticiones habría
+			Las entrevistas con los consultores que usaban el informe a diario sirvieron para encontrar
+			esta necesidad. Cada uno quería cosas distintas, y sumar todas las peticiones habría
 			dejado el informe tan extenso como ya estaba.
 		</p>
 		<p>
-			La información se mantuvo, las variables volvieron a tener una longitud manejable, y
-			apareció algo que antes no existía: una vista del proceso completo, que resultó útil sobre
+			La información no se perdió, las variables volvieron a tener una longitud manejable, y
+			apareció <strong>algo que antes no existía</strong>: una vista del proceso completo, que resultó útil sobre
 			todo para el perfil de recursos humanos.
 		</p>
 		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-zoom="1.25">
@@ -280,16 +299,27 @@ const meta = [
 		<p>
 			Un ejemplo de las reglas que salieron. Cuando una competencia se mide con dos herramientas
 			y solo se ha completado una, se muestra el resultado de esa herramienta y el cálculo
-			ponderado si aplica, pero no el resultado general de la competencia. El criterio: un dato
-			parcial que informa se enseña; uno que induciría a error, no. En las gráficas quisimos
+			ponderado si aplica, pero no el resultado general de la competencia. El criterio: <strong>un dato
+			parcial que informa se enseña; uno que induciría a error, no</strong>. En las gráficas quisimos
 			aplicar una lógica parecida, aunque no siempre fue posible.
 		</p>
+		<figure class="artefacto-figura artefacto-en-prosa">
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/artefacto_5.svg"
+					alt={artefacto5Alt}
+					width="694"
+					height="325"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 		<p>De ahí salió el principio que acabó ordenando todo lo demás:</p>
 		<Principio>El esqueleto del informe no cambia. Solo cambia lo que hay dentro.</Principio>
 		<p>
 			Si una sección no tiene datos, aparece igual, con el gráfico desactivado y un texto
 			diciendo que todavía no hay resultados. Si alguien imprime a medias, se imprime entero con
-			los huecos a la vista. Ninguna sección desaparece nunca.
+			los huecos a la vista. <strong>Ninguna sección desaparece nunca</strong>.
 		</p>
 		<p>
 			Así el lector reconoce siempre el documento y sabe qué le falta. Ocultar lo vacío nos
@@ -307,17 +337,6 @@ const meta = [
 			participante todavía no ha llegado a esa prueba, o no hay nada que cumpla el criterio. Cada
 			causa tiene su tratamiento y su texto, en dos idiomas.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos">
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/artefacto_5.svg"
-					alt={artefacto5Alt}
-					width="694"
-					height="325"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
 		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
 			<!-- La descripción va en el grupo: con role="img" el lector de
 			     pantalla lo anuncia como una sola imagen y no lee dos
@@ -368,7 +387,7 @@ const meta = [
 		<p>
 			Con backend, cuatro o cinco personas, en reuniones conjuntas para trazar de dónde venía
 			cada dato, qué dependía de qué y qué se podía saber en cada estado. Las reglas de empty
-			states se decidieron ahí, no en Figma.
+			states <strong>se decidieron ahí, no en Figma</strong>.
 		</p>
 		<p>
 			Con frontend, cuatro personas, negociando la implementación. Varias secciones acabaron algo
@@ -394,7 +413,7 @@ const meta = [
 
 	<Seccion number={10} title="Qué pasó después">
 		<p>
-			Uno de nuestros partners pidió adoptarlo como informe propio: fijo, no configurable, con
+			Uno de nuestros partners pidió <strong>adoptarlo como informe propio</strong>: fijo, no configurable, con
 			algunas adaptaciones.
 		</p>
 		<p>
@@ -461,6 +480,26 @@ const meta = [
 		display: flex;
 		align-items: flex-start;
 		gap: 10px;
+	}
+
+	/* Cuatro cifras en fila no caben por debajo del breakpoint: con
+	   `white-space: nowrap` comprimirlas significa cortarlas. Pasan a dos
+	   filas de dos, atadas a los 760px del proyecto. */
+	@media (max-width: 760px) {
+		/* Rejilla en vez de flex con base calculada: `flex: 1 1 calc(…)` se
+		   minifica a `flex: calc(…)`, que el navegador descarta, y los
+		   elementos vuelven a repartirse por su contenido. Con grid el
+		   reparto es explícito y no hay atajo que lo rompa. */
+		.cifras-fila {
+			display: grid;
+			/* Se ciñen al contenido en vez de repartir el ancho: con `1fr`
+			   cada celda ocupaba la mitad y la cifra dejaba un hueco enorme
+			   a su derecha. El tope de 170px conserva el salto de línea de
+			   los descriptores largos. */
+			grid-template-columns: repeat(2, fit-content(170px));
+			justify-content: center;
+			column-gap: 24px;
+		}
 	}
 
 	.cifras-fila li {

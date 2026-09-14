@@ -294,7 +294,7 @@ export function initExpandableArtefactos() {
 		button.type = 'button';
 		button.className = 'expand-trigger';
 		button.setAttribute('aria-label', 'Ampliar imagen del artefacto');
-		button.innerHTML = `<span class="body-ui">Expand</span>${EXPAND_ICON}`;
+		button.innerHTML = `<span class="body-ui">Expandir</span>${EXPAND_ICON}`;
 		button.addEventListener('click', () => open(button, frame));
 
 		frame.appendChild(button);
