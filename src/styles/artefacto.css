@@ -67,3 +67,27 @@
   width: 1px;
   background: var(--artefacto-divisoria);
 }
+
+/*
+ * Artefacto intercalado entre párrafos. Sale de la columna de texto para
+ * ocupar el ancho de los artefactos, centrado en el mismo eje que ellos:
+ * el desborde se deriva de los dos tokens, no se escribe a mano.
+ *
+ * Los 24px verticales son los mismos que el `gap` de `.seccion` pone entre
+ * la prosa y el slot de artefactos. Es el único mecanismo en juego, porque
+ * `.seccion-prosa` no tiene `gap` y su `p + p` no alcanza a una figura.
+ */
+.artefacto-en-prosa {
+  width: var(--width-artifact);
+  margin-block: 24px;
+  margin-inline: calc((var(--width-text) - var(--width-artifact)) / 2);
+}
+
+/* Por debajo del breakpoint la columna de texto ya ocupa todo el ancho:
+   desbordarla sacaría el artefacto fuera del viewport. */
+@media (max-width: 760px) {
+  .artefacto-en-prosa {
+    width: auto;
+    margin-inline: 0;
+  }
+}

@@ -21,3 +21,10 @@
     padding-inline: var(--padding-mobile);
   }
 }
+
+/* Aire al pie, en el body para que valga en todas las vistas y no solo en
+   la que lo destapó. El valor lo decide `--page-bottom`, que es 0 en
+   escritorio, así que aquí no hace falta media query. */
+body {
+  padding-bottom: var(--page-bottom);
+}

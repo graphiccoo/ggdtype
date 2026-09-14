@@ -17,10 +17,22 @@
   --orange-200: #FFC2A8;
   --orange-600: #E85420;
   --orange-700: #C0410E;
+  --orange-800: #97340D;
 
   /* Resplandor de marca. Estilo de efecto "Sombra resaltada" de Figma:
      0 0 16px del acento al 32%. */
   --shadow-accent: 0 0 16px color-mix(in srgb, var(--color-accent) 32%, transparent);
+
+  /* Fondo de aura cálida. Cuatro manchas radiales sobre base clara con
+     una capa de grano encima, que evita el banding de los degradados.
+     El grano va el primero de la lista: en background-image, la primera
+     capa es la de arriba. No reordenar. */
+  --aura-calida:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 24%, rgba(255, 107, 53, 0.45) 0%, rgba(255, 107, 53, 0) 70%),
+    radial-gradient(circle at 82% 18%, rgba(250, 199, 117, 0.32) 0%, rgba(250, 199, 117, 0) 62%),
+    radial-gradient(circle at 46% 88%, rgba(212, 212, 212, 0.26) 0%, rgba(212, 212, 212, 0) 90%),
+    radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
 
   /* familias tipográficas */
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -43,6 +55,9 @@
   /* Offset superior del bloque de contenido. Home y caso lo comparten
      para que el círculo quede en el mismo punto al navegar entre ambas. */
   --page-top: 74px;
+  /* Aire al pie de la página. Solo hace falta en móvil: en escritorio el
+     contenido nunca llega al borde. */
+  --page-bottom: 0px;
 
   /* Espaciado interno de los artefactos. Variable de Figma:
      `Lateral artefactos` = 16. La separación entre artefactos la pone el
@@ -54,4 +69,15 @@
   --width-artifact: 710px;
   --breakpoint-mobile: 760px;
   --padding-mobile: 24px;
+}
+
+/* En móvil 74px de aire superior se comen demasiada pantalla. Se redefine
+   el token, no cada página: así el círculo del avatar y el del botón de
+   volver siguen cayendo en el mismo punto, que es para lo que existe.
+   El breakpoint es el mismo que usa el resto del proyecto. */
+@media (max-width: 760px) {
+  :root {
+    --page-top: 48px;
+    --page-bottom: 74px;
+  }
 }
