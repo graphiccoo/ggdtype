@@ -1,0 +1,10 @@
+# Los casos protegidos y la página de acceso NO se bloquean aquí a
+# propósito: llevan <meta name="robots" content="noindex, nofollow">, y
+# un Disallow impediría rastrearlos y, por tanto, leer ese noindex.
+# Quedan fuera del sitemap, que es lo que corresponde.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://ggdtype.design/sitemap-index.xml
