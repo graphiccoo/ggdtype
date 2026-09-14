@@ -1,0 +1,150 @@
+---
+/*
+ * Cabecera y menú, compartidos por las vistas de primer nivel: Work,
+ * About y, cuando exista, Other work. El activo sale de la ruta, así que
+ * no hay que marcarlo a mano en cada página.
+ */
+const aqui = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+const menu = [
+	{ texto: 'Trabajo', href: '/' },
+	/* Sin página propia todavía. */
+	{ texto: 'Otros trabajos', href: '#' },
+	{ texto: 'Sobre mí', href: '/about' },
+];
+---
+
+<div class="home-header">
+	<div class="home-intro">
+		<a class="home-avatar-enlace" href="/" aria-label="Ir a la página de inicio">
+			<!-- Va en lo alto de la página: carga inmediata y prioridad alta.
+			     Sin `loading="lazy"`, que aquí sería contraproducente. -->
+			<img
+				class="home-avatar"
+				src="/images/avatar.png"
+				alt="Guillermo González Delgado"
+				width="40"
+				height="40"
+				fetchpriority="high"
+				decoding="sync"
+			/>
+		</a>
+		<p class="home-greeting">Hi, I am</p>
+	</div>
+	<div class="home-identity">
+		<h1 class="h4">Guillermo González Delgado</h1>
+		<p class="lead home-role">Digital product designer</p>
+	</div>
+</div>
+
+<nav class="home-menu">
+	{
+		menu.map((item) => {
+			const activo = item.href !== '#' && item.href.replace(/\/+$/, '') === (aqui === '/' ? '' : aqui);
+			return (
+				<a
+					class:list={['h5', 'home-menu-item', activo && 'is-active']}
+					href={item.href}
+					aria-current={activo ? 'page' : undefined}
+				>
+					{item.texto}
+				</a>
+			);
+		})
+	}
+</nav>
+
+<style>
+	.home-header {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.home-intro {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+
+	/* El enlace calca la caja del avatar: sin padding ni márgenes, para
+	   que envolverlo no mueva nada. El resplandor de marca al señalarlo es
+	   el mismo que llevan el botón de volver y el de expandir. */
+	.home-avatar-enlace {
+		display: block;
+		width: var(--size-circle);
+		height: var(--size-circle);
+		border-radius: 50%;
+		cursor: pointer;
+		transition: box-shadow 150ms ease;
+	}
+
+	.home-avatar-enlace:hover,
+	.home-avatar-enlace:focus-visible {
+		box-shadow: var(--shadow-accent);
+	}
+
+	.home-avatar-enlace:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.home-avatar-enlace {
+			transition: none;
+		}
+	}
+
+	.home-avatar {
+		width: var(--size-circle);
+		height: var(--size-circle);
+		border-radius: 50%;
+		object-fit: cover;
+	}
+
+	/* PENDIENTE DE TOKEN: en Figma es Source Serif 4 SemiBold 20/30,
+	   tracking -2%. No corresponde a h4/h5/body-ui/lead. Valores
+	   transcritos del archivo, sin inventar nada. */
+	.home-greeting {
+		font-family: var(--font-serif);
+		font-weight: 600;
+		font-size: 1.25rem; /* 20px */
+		line-height: 1.875rem; /* 30px */
+		letter-spacing: -0.02em;
+		color: var(--color-ink);
+	}
+
+	.home-identity {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.home-role {
+		color: var(--neutral-500);
+	}
+
+	.home-menu {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.home-menu-item {
+		padding-block: 4px;
+		border-bottom: 1px solid transparent;
+		color: var(--neutral-500);
+		text-decoration: none;
+	}
+
+	.home-menu-item.is-active {
+		border-bottom-color: var(--orange-200);
+		color: var(--orange-700);
+	}
+
+	/* El de la página actual no lleva a ninguna parte. */
+	.home-menu-item[aria-current='page'] {
+		cursor: default;
+	}
+</style>

@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CabeceraSitio from '../components/CabeceraSitio.astro';
+
+const contacto = [
+	/* Sin `externo`: un mailto abriría una pestaña vacía antes de lanzar
+	   el cliente de correo. */
+	{ texto: 'Email', href: 'mailto:graphiccoo@gmail.com', externo: false },
+	{
+		texto: 'LinkedIn',
+		href: 'https://www.linkedin.com/in/guillermo-gonzalez-delgado-ggdtype/',
+		externo: true,
+	},
+];
+---
+
+<BaseLayout
+	title="Sobre mí — Guillermo González Delgado"
+	description="Quién soy, de dónde vengo y cómo trabajo. Diseñador de producto digital con base en la tipografía y el diseño de sistemas."
+>
+	<main class="about col-text">
+		<CabeceraSitio />
+
+		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
+		     vistas y replayear su entrada en cada navegación se ve como un
+		     parpadeo. Solo anima lo que cambia. -->
+		<div class="about-contenido reveal-stagger">
+			<div class="about-cuerpo body-ui">
+			<p>Soy un diseñador de producto digital, actualmente trabajando por cuenta propia.</p>
+			<p>
+				Me centro en fabricar buenos sistemas que funcionan tanto a nivel visual como a nivel
+				práctico y disfruto especialmente de descubrir soluciones concretas de diseño para
+				problemas aparentemente abstractos.
+			</p>
+			<p>
+				Soy una persona con pasión por la tipografía, que fue mi primer ámbito de especialidad.
+				Disfruto del diseño con fundamento: con un objetivo en mente y tomando decisiones que lo
+				respeten.
+			</p>
+			<p>
+				He pasado los últimos 6 años de mi vida diseñando producto, primero in-house para un SaaS
+				de evaluación de talento y actualmente en proyectos de producto interno para una gran
+				compañía energética española.
+			</p>
+			<p>
+				Me mueve el colaborar con personas en un equipo, con un objetivo común. Necesito trabajar
+				con gente a la que admirar y de la que aprender.
+			</p>
+		</div>
+
+		<div class="about-contacto">
+			<p class="caption about-contacto-etiqueta">Contáctame</p>
+			<ul class="about-enlaces">
+				{
+					contacto.map((enlace) => (
+						<li>
+							<a
+								class="body-ui about-enlace"
+								href={enlace.href}
+								target={enlace.externo ? '_blank' : undefined}
+								rel={enlace.externo ? 'noopener noreferrer' : undefined}
+							>
+								{enlace.texto}
+								<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+									<path
+										d="M5 2H2v10h10V9M8.5 1.5H12.5V5.5M12.5 1.5L6.5 7.5"
+										stroke="currentColor"
+										stroke-width="1.4"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									/>
+								</svg>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+			</div>
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	:global(body) {
+		background: var(--neutral-50);
+	}
+
+	.about {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		padding-top: var(--page-top);
+	}
+
+	/* Entre párrafos, la misma separación que en el cuerpo del caso. */
+	.about-cuerpo {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		color: var(--color-ink);
+	}
+
+	/* El contenido que sí anima. Conserva el ritmo de 40px que antes daba
+	   el <main>, ahora que la cabecera vive fuera de este contenedor. */
+	.about-contenido {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+
+	.about-contacto {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.about-contacto-etiqueta {
+		color: var(--neutral-500);
+	}
+
+	.about-enlaces {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+	}
+
+	.about-enlace {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	.about-enlace:hover,
+	.about-enlace:focus-visible {
+		text-decoration: underline;
+	}
+
+	.about-enlace svg {
+		display: block;
+		flex: none;
+		width: 14px;
+		height: 14px;
+	}
+</style>
+
+<script>
+	import { disableCurrentPageLinks } from '../scripts/scroll';
+
+	disableCurrentPageLinks('.home-menu-item');
+</script>
