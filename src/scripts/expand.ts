@@ -13,8 +13,9 @@ import { prefersReducedMotion } from './scroll';
 const FADE = 200; /* apertura y cierre del overlay */
 const HOVER_GRACE = 180; /* margen para cruzar el hueco hasta el botón */
 /* Aumento por defecto de la lupa. Un artefacto puede pedir otro con
-   `data-zoom` en su <figure>; ver `zoomDe`. */
-const LENS_ZOOM = 1.6;
+   `data-zoom` en su <figure>; ver `zoomDe`. El informe impreso es el
+   único que lo sube, porque su dibujo va a una escala mucho menor. */
+const LENS_ZOOM = 1.25;
 /*
  * Acotar el encuadre evita que asome fondo vacío junto a los bordes, pero a
  * cambio deja una franja —la mitad de la ventana— donde el contenido deja de

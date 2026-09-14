@@ -10,6 +10,8 @@
  * nada en la carga inicial de la página.
  */
 
+import { crearAnimacionHederas } from './hederas';
+
 const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build';
 
 /* Alto máximo de cada canvas, en px CSS. Este documento es una sola
@@ -38,8 +40,17 @@ export function initVisorPdf() {
 	const dialogo = document.querySelector<HTMLDialogElement>('.pdf');
 	const paginas = dialogo?.querySelector<HTMLElement>('.pdf-paginas');
 	const cargando = dialogo?.querySelector<HTMLElement>('.pdf-cargando');
+	const fallo = dialogo?.querySelector<HTMLElement>('.pdf-error');
 	const cerrar = dialogo?.querySelector<HTMLButtonElement>('.pdf-cerrar');
-	if (!dialogo || !paginas || !cargando || !cerrar) return;
+	if (!dialogo || !paginas || !cargando || !fallo || !cerrar) return;
+
+	const hederas = crearAnimacionHederas(cargando);
+
+	function mostrarCargando(visible: boolean) {
+		cargando!.hidden = !visible;
+		if (visible) hederas.arrancar();
+		else hederas.parar();
+	}
 
 	let origen: HTMLElement | null = null;
 	let pintado = '';
@@ -62,7 +73,8 @@ export function initVisorPdf() {
 	/* Una franja por canvas: se renderiza la misma página desplazando el
 	   origen, en vez de pedir un canvas de 8.000px que el navegador
 	   rechazaría o serviría recortado. */
-	async function pintar(url: string, ancho: number) {
+	async function pintar(url: string, ancho: number, alPrimerLienzo: () => void) {
+		let primero = true;
 		const pdfjs = await cargarPdfJs();
 		const doc = await pdfjs.getDocument(url).promise;
 		const dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
@@ -86,6 +98,13 @@ export function initVisorPdf() {
 					viewport: vista,
 					transform: [dpr, 0, 0, dpr, 0, -y * dpr],
 				}).promise;
+
+				/* El indicador se retira con la primera franja, no al final:
+				   las otras cuatro siguen pintándose por debajo. */
+				if (primero) {
+					primero = false;
+					alPrimerLienzo();
+				}
 			}
 		}
 	}
@@ -105,19 +124,25 @@ export function initVisorPdf() {
 		if (pintado === clave) return;
 
 		paginas!.replaceChildren();
-		cargando!.hidden = false;
+		fallo!.hidden = true;
+		mostrarCargando(true);
 		try {
-			await pintar(url, ancho);
+			await pintar(url, ancho, () => mostrarCargando(false));
 			pintado = clave;
 		} catch {
-			cargando!.textContent = 'No se ha podido cargar el documento.';
+			mostrarCargando(false);
+			fallo!.hidden = false;
 			return;
 		}
-		cargando!.hidden = true;
+		/* Por si el documento no tuviera ni una franja que pintar. */
+		mostrarCargando(false);
 	}
 
 	function cerrarVisor() {
 		if (!dialogo!.open) return;
+		/* Cerrar a media carga no debe dejar el bucle corriendo de fondo.
+		   El render en vuelo termina solo y repuebla `.pdf-paginas`. */
+		hederas.parar();
 		dialogo!.close();
 		liberarScroll();
 		paginas!.scrollTop = 0;

@@ -3,12 +3,22 @@
  * Visor de PDF. Se monta una vez por página y lo abre cualquier elemento
  * con `data-pdf="<url>"`. Ver `src/scripts/pdf-visor.ts`.
  */
+import CargandoHederas from './CargandoHederas.astro';
 ---
 
 <dialog class="pdf" aria-label="Documento a pantalla completa">
-	<div class="pdf-paginas">
-		<p class="pdf-cargando body-ui">Cargando el documento…</p>
+	{/*
+		Los dos avisos son HERMANOS de `.pdf-paginas`, no hijos: antes de
+		pintar, el visor vacía ese contenedor, y lo que viva dentro se va
+		con él. El mensaje de error se escribía justo ahí, así que un fallo
+		de carga no mostraba nada.
+	*/}
+	<div class="pdf-cargando" hidden>
+		<CargandoHederas />
 	</div>
+	<p class="pdf-error body-ui" role="alert" hidden>No se ha podido cargar el documento.</p>
+
+	<div class="pdf-paginas"></div>
 	<button class="pdf-cerrar" type="button" aria-label="Cerrar el documento">
 		<span class="body-ui">Cerrar</span>
 		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -63,9 +73,30 @@
 		margin-inline: auto;
 	}
 
+	/* Sobre el fondo del visor mientras carga. `inset: 0` y no un hueco en
+	   el flujo, para que al desaparecer no se mueva nada de sitio. */
 	.pdf-cargando {
-		padding: 48px 24px;
-		color: var(--neutral-500);
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+
+	.pdf-cargando[hidden] {
+		display: none;
+	}
+
+	.pdf-error {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		z-index: 1;
+		transform: translate(-50%, -50%);
+		text-align: center;
+		color: var(--neutral-600);
+	}
+
+	.pdf-error[hidden] {
+		display: none;
 	}
 
 	/* Mismo lenguaje que el botón Expand de los artefactos. */
