@@ -13,6 +13,12 @@
  * cifras del artefacto 02 en Light y el
  * saludo de la home en Source Serif 4 SemiBold. La itálica se deja lista
  * para cuando el cuerpo de lectura la necesite.
+ *
+ * font-display: fallback, no swap. `swap` deja el periodo de intercambio
+ * abierto para siempre: la fuente entra cuando llegue, y en una segunda
+ * visita eso se ve como un salto tipográfico. `fallback` bloquea ~100 ms
+ * y cierra la ventana a los 3 s, así que con la fuente ya en caché se
+ * pinta directamente con la definitiva.
  */
 
 @font-face {
@@ -20,7 +26,7 @@
   src: url('/fonts/Geist-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: fallback;
 }
 
 @font-face {
@@ -28,7 +34,7 @@
   src: url('/fonts/Geist-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
-  font-display: swap;
+  font-display: fallback;
 }
 
 @font-face {
@@ -36,7 +42,7 @@
   src: url('/fonts/Geist-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
-  font-display: swap;
+  font-display: fallback;
 }
 
 @font-face {
@@ -44,7 +50,7 @@
   src: url('/fonts/SourceSerif4-Light.otf.woff2') format('woff2');
   font-weight: 300;
   font-style: normal;
-  font-display: swap;
+  font-display: fallback;
   /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
 }
 
@@ -53,7 +59,7 @@
   src: url('/fonts/SourceSerif4-Regular.otf.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: fallback;
   /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
 }
 
@@ -62,7 +68,7 @@
   src: url('/fonts/SourceSerif4-It.otf.woff2') format('woff2');
   font-weight: 400;
   font-style: italic;
-  font-display: swap;
+  font-display: fallback;
   /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
 }
 
@@ -71,6 +77,6 @@
   src: url('/fonts/SourceSerif4-Semibold.otf.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
-  font-display: swap;
+  font-display: fallback;
   /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
 }
