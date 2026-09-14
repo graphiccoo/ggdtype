@@ -9,96 +9,166 @@ const target = Astro.locals.loginTarget ?? Astro.url.searchParams.get('redirect'
 const failed = Astro.url.searchParams.get('error') === '1';
 ---
 
-<BaseLayout title="Acceso — ggdtype">
-	<main class="access col-text">
-		<h1 class="h4">Este caso está protegido</h1>
-		<p class="body-ui access-note">Introduce la contraseña para verlo.</p>
+<BaseLayout
+	title="Acceso — ggdtype"
+	description="Este contenido está protegido."
+	noindex
+>
+	<main class="acceso">
+		<div class="acceso-tarjeta">
+			<div class="acceso-encabezado">
+				<h1 class="h3">Este proyecto está protegido</h1>
+				<p class="body-ui acceso-nota">Introduce la contraseña para verlo.</p>
+			</div>
 
-		<form class="access-form" method="post" action="/api/login">
-			<input type="hidden" name="redirect" value={target} />
-			<label class="body-ui access-label" for="password">Contraseña</label>
-			<input
-				class="access-input"
-				id="password"
-				name="password"
-				type="password"
-				autocomplete="current-password"
-				required
-				autofocus
-			/>
-			{failed && <p class="body-ui access-error">La contraseña no es correcta.</p>}
-			<button class="access-submit" type="submit">Entrar</button>
-		</form>
+			<form class="acceso-form" method="post" action="/api/login">
+				<input type="hidden" name="redirect" value={target} />
 
-		<a class="body-ui access-back" href="/">Volver a la portada</a>
+				<div class="acceso-campo">
+					<label class="h5" for="password">Contraseña</label>
+					<input
+						class="acceso-input"
+						id="password"
+						name="password"
+						type="password"
+						autocomplete="current-password"
+						required
+						autofocus
+					/>
+				</div>
+
+				{
+					failed && (
+						<p class="body-ui acceso-error" role="alert">
+							La contraseña no es correcta.
+						</p>
+					)
+				}
+
+				<button class="naked-button acceso-entrar" type="submit">
+					Entrar
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+						<path
+							d="M2 8h11M9 4l4 4-4 4"
+							stroke="currentColor"
+							stroke-width="1.75"
+							stroke-linecap="round"
+							stroke-linejoin="round"></path>
+					</svg>
+				</button>
+			</form>
+
+			<a class="naked-button acceso-volver" href="/">Volver atrás</a>
+		</div>
 	</main>
 </BaseLayout>
 
 <style>
+	/* El aura va en el body para cubrir la página entera, no solo la
+	   tarjeta. El flex deja el pie abajo sin generar scroll de más. */
 	:global(body) {
-		background: var(--neutral-50);
-	}
-
-	/* Pantalla sin diseño en Figma: montada solo con los tokens
-	   existentes, a la espera de que se defina. */
-	.access {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
-		gap: 16px;
-		padding-top: 74px;
+		min-height: 100dvh;
+		background-color: var(--neutral-50);
+		background-image: var(--aura-calida);
+		background-attachment: fixed;
 	}
 
-	.access-note {
-		color: var(--neutral-500);
+	.acceso {
+		display: grid;
+		flex: 1;
+		place-items: center;
+		padding: 24px;
 	}
 
-	.access-form {
+	.acceso-tarjeta {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
+		gap: 24px;
+		width: 100%;
+		max-width: 380px;
+		padding: 40px;
+		border-radius: 16px;
+		background: var(--color-white);
+		box-shadow: 0 12px 32px 0 rgba(30, 30, 30, 0.12);
+	}
+
+	.acceso-encabezado {
+		display: flex;
+		flex-direction: column;
 		gap: 8px;
-		width: 100%;
-		margin-top: 8px;
 	}
 
-	.access-label {
+	.acceso-nota {
 		color: var(--neutral-500);
 	}
 
-	.access-input {
+	.acceso-form {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.acceso-campo {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.acceso-input {
 		width: 100%;
-		max-width: 280px;
-		padding: 8px 12px;
+		padding: 12px;
 		border: 1px solid var(--neutral-300);
 		border-radius: 8px;
 		background: var(--color-white);
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		line-height: 1rem;
+		font-size: 0.9375rem; /* 15px */
+		line-height: 1.25rem; /* 20px */
 		letter-spacing: 0.02em;
 		color: var(--color-ink);
 	}
 
-	.access-error {
+	/* Solo al recibir el foco, no al pasar por encima. Sin anillo: el
+	   propio borde del campo se tiñe de acento. */
+	.acceso-input:focus-visible {
+		outline: none;
+		border-color: var(--color-accent);
+	}
+
+	.acceso-error {
 		color: var(--orange-700);
 	}
 
-	.access-submit {
-		padding: 8px 16px;
+	.acceso-entrar {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		padding: 12px 24px;
 		border: 0;
 		border-radius: 999px;
-		background: var(--color-ink);
-		font-family: var(--font-sans);
-		font-weight: 600;
-		font-size: 0.75rem;
-		line-height: 1rem;
-		letter-spacing: 0.02em;
+		background: var(--orange-600);
 		color: var(--color-white);
 		cursor: pointer;
 	}
 
-	.access-back {
+	.acceso-entrar svg {
+		display: block;
+		flex: none;
+		width: 16px;
+		height: 16px;
+	}
+
+	.acceso-entrar:focus-visible,
+	.acceso-volver:focus-visible {
+		outline: 2px solid var(--color-ink);
+		outline-offset: 2px;
+	}
+
+	.acceso-volver {
 		color: var(--neutral-500);
+		text-align: center;
+		text-decoration: underline;
 	}
 </style>
