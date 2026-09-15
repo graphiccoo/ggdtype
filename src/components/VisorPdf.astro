@@ -57,6 +57,18 @@ import CargandoHederas from './CargandoHederas.astro';
 		background: var(--neutral-50);
 	}
 
+	/*
+	 * Mientras el indicador está en pantalla el documento no se ve, aunque
+	 * por debajo ya se esté pintando. Con `visibility` y no con `opacity`
+	 * a propósito: opacidad sobre este contenedor promocionaría a capa de
+	 * composición cinco lienzos de 11 megapíxeles, y el relevo se vería a
+	 * tirones. `visibility` no cuesta capa y el canvas se sigue pintando
+	 * igual de invisible.
+	 */
+	.pdf.esta-cargando .pdf-paginas {
+		visibility: hidden;
+	}
+
 	/* El scroll continuo vive aquí: todas las franjas, una tras otra. */
 	.pdf-paginas {
 		width: 100%;

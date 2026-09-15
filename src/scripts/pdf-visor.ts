@@ -31,7 +31,7 @@ const DPR_MAX = 2;
  * Vive aquí y no en `hederas.ts` a propósito: el mínimo es de este
  * visor, no de la animación, que no sabe qué está cargando.
  */
-const MIN_CICLOS = 2;
+const MIN_CICLOS = 1;
 const MIN_EN_PANTALLA = MIN_CICLOS * DURACION_CICLO;
 
 /* Relevo entre el indicador y el documento. */
@@ -64,13 +64,19 @@ export function initVisorPdf() {
 	function mostrarCargando() {
 		cargando!.classList.remove('se-va');
 		cargando!.hidden = false;
+		/* Tapa el documento mientras dure: las hederas no se pintan nunca
+		   sobre las páginas. */
+		dialogo!.classList.add('esta-cargando');
 		hederas.arrancar();
 	}
 
-	/* Se desvanece en vez de desaparecer en seco; la animación sigue viva
-	   durante el fundido, que si no la palabra se congelaría al irse. */
+	/* El relevo: en el mismo instante se destapa el documento y arranca el
+	   fundido de las hederas, así que los 200ms son el único momento en
+	   que conviven. La animación sigue viva durante el fundido, que si no
+	   la palabra se congelaría al irse. */
 	async function retirarCargando() {
 		if (cargando!.hidden) return;
+		dialogo!.classList.remove('esta-cargando');
 		cargando!.classList.add('se-va');
 		await new Promise((listo) => window.setTimeout(listo, FUNDIDO));
 		cargando!.hidden = true;
@@ -83,6 +89,7 @@ export function initVisorPdf() {
 		hederas.parar();
 		cargando!.hidden = true;
 		cargando!.classList.remove('se-va');
+		dialogo!.classList.remove('esta-cargando');
 	}
 
 	let origen: HTMLElement | null = null;
