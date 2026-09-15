@@ -1,5 +1,4 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { restrictedPaths } from '../data/projects';
 
 export const COOKIE = 'ggdtype_access';
 export const MAX_AGE = 60 * 60 * 24 * 30; /* 30 días */
@@ -41,7 +40,29 @@ export function hasAccess(cookie: string | undefined): boolean {
 	return sameDigest(Buffer.from(cookie), Buffer.from(accessToken()));
 }
 
+/*
+ * Superficie protegida, declarada por prefijo y no caso por caso, para
+ * que el olvido juegue a favor: un caso nuevo nace pidiendo contraseña,
+ * y publicarlo obliga a escribirlo abajo a propósito. Con la lista al
+ * revés —enumerar lo protegido— bastaba con no dar de alta una página
+ * para publicar material de cliente sin darse cuenta.
+ */
+const PREFIJOS_PROTEGIDOS = ['/casos'];
+
+/*
+ * Excepciones públicas dentro de un prefijo protegido. Hoy no hay
+ * ninguna; añadir aquí es una decisión deliberada, no un descuido.
+ */
+const RUTAS_PUBLICAS: string[] = [];
+
+const normalizar = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
+
+const cuelgaDe = (path: string, prefijo: string) =>
+	path === prefijo || path.startsWith(`${prefijo}/`);
+
 export function isRestricted(pathname: string): boolean {
-	const path = pathname.replace(/\/+$/, '') || '/';
-	return restrictedPaths.some((route) => path === route || path.startsWith(`${route}/`));
+	const path = normalizar(pathname);
+	/* La excepción manda sobre el prefijo. */
+	if (RUTAS_PUBLICAS.some((ruta) => cuelgaDe(path, ruta))) return false;
+	return PREFIJOS_PROTEGIDOS.some((prefijo) => cuelgaDe(path, prefijo));
 }
