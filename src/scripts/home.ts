@@ -79,9 +79,16 @@ export function montarHome() {
 		visible = false;
 	};
 
+	/* Una portada por caso, todas en el DOM; aquí se elige cuál se ve. */
+	const portadas = Array.from(panel.querySelectorAll<HTMLElement>('.home-preview-caso'));
+
 	const fill = (row: HTMLAnchorElement) => {
 		name.textContent = row.dataset.title ?? '';
-		open.href = row.getAttribute('href') ?? '#';
+		const href = row.getAttribute('href') ?? '#';
+		open.href = href;
+		portadas.forEach((caso) => {
+			caso.hidden = caso.dataset.para !== href;
+		});
 	};
 
 	/* Alinea con la fila, salvo que eso saque el panel por debajo del
@@ -112,14 +119,14 @@ export function montarHome() {
 	/* La entrada se dispara al mostrarse el panel, no al cargar. Quitar
 	   y poner la clase reinicia la animación, así que puede repetirse
 	   tantas veces como se abra. */
-	const portada = panel.querySelector<HTMLElement>('.portada');
-	const capas = portada
-		? Array.from(portada.querySelectorAll<HTMLElement>('.portada-abstraccion, .portada-titulo'))
-		: [];
+	/* La que esté visible en ese momento: el panel tiene una por caso. */
+	const portadaActiva = () =>
+		portadas.find((caso) => !caso.hidden)?.querySelector<HTMLElement>('.portada') ?? null;
 
-	/* `filter` obliga al navegador a mantener una capa de composición:
-	   se suelta en cuanto termina la animación. */
-	portada?.addEventListener(
+	/* `filter` obliga al navegador a mantener una capa de composición: se
+	   suelta en cuanto termina la animación. Delegado en el panel, que no
+	   cambia, en vez de en una portada concreta, que sí. */
+	panel.addEventListener(
 		'animationend',
 		(evento) => {
 			(evento.target as HTMLElement).style.willChange = 'auto';
@@ -140,7 +147,10 @@ export function montarHome() {
 		   aparece ya alineado en vez de viajar desde otra fila. */
 		panel.hidden = false;
 		panelOpen = true;
-		capas.forEach((capa) => (capa.style.willChange = ''));
+		const portada = portadaActiva();
+		portada
+			?.querySelectorAll<HTMLElement>('.portada-abstraccion, .portada-titulo')
+			.forEach((capa) => (capa.style.willChange = ''));
 		portada?.classList.add('is-visible');
 		void panel.offsetHeight; /* fija el estado inicial antes de animar */
 		panel.classList.add('is-open');
@@ -150,7 +160,7 @@ export function montarHome() {
 		if (!panelOpen) return;
 		panelOpen = false;
 		panel.classList.remove('is-open');
-		portada?.classList.remove('is-visible');
+		portadaActiva()?.classList.remove('is-visible');
 		hideTimer = window.setTimeout(() => {
 			panel.hidden = true;
 		}, FADE);

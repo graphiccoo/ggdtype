@@ -1,0 +1,318 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Artefacto from '../../components/Artefacto.astro';
+import Seccion from '../../components/Seccion.astro';
+
+/* Caso de Panorama: pide contraseña, así que se renderiza en cada
+   petición para que el middleware pueda comprobar la cookie. */
+export const prerender = false;
+
+const meta = [
+	{ label: 'Rol', value: 'Product Designer, único diseñador del proyecto' },
+	{ label: 'Equipo', value: 'Design lead en las decisiones de modelo, backend en el cálculo' },
+];
+---
+
+<CaseLayout
+	title="Cómo rediseñamos la búsqueda de perfiles precisos de una plataforma que evalúa a miles de participantes"
+	year="2025"
+	meta={meta}
+	description="Cómo convertimos la configuración de perfiles de Panorama en algo que el cliente podía usar sin acompañamiento."
+>
+	<p class="caption case-nota" slot="cabecera">
+		Los nombres, marcas y datos de las capturas son ficticios y los materiales están
+		anonimizados; las decisiones que se cuentan son las reales.
+	</p>
+
+	<Seccion number={1} title="El contexto">
+		<p>
+			Panorama es una plataforma de assessment que The Key Talent ofrecía a sus clientes. Los
+			clientes pueden crear proyectos en los que se van a evaluar una serie de variables con
+			diferentes tools.
+		</p>
+		<p>
+			Dentro del panel de configuración de un proyecto hay una sección dedicada a encontrar o a
+			definir una conjunción de resultados concretos que la empresa que monta el proyecto quiere
+			que sus personas evaluadas tengan, es decir, evalúa lo cerca o lejos que están las personas
+			evaluadas de un perfil concreto. Este caso va de esa parte de la configuración: de cómo
+			hicimos que pasase de ser una feature que había que explicar o que debía ser configurada por
+			un asistente, a una que se podía usar sin ayuda.
+		</p>
+		<p>
+			Trabajé como único diseñador de producto, con la supervisión de la design lead: las
+			decisiones de modelo las tomamos entre los dos, y todo lo que tocaba al cálculo lo
+			trabajamos con el equipo de backend.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 01 — Profile Workspace poblado" />
+	</Seccion>
+
+	<Seccion number={2} title="Qué es un perfil">
+		<p>
+			Un proyecto de assessment mide variables de los participantes: competencias, conocimientos,
+			habilidades. Con eso ya se puede evaluar y generar informes.
+		</p>
+		<p>
+			El perfil es una capa que se añade encima, y es opcional: un proyecto podía funcionar sin
+			ninguno. Cuando se crea un perfil, se está definiendo qué se busca —qué variables importan,
+			cuánto importa cada una y qué resultados se esperan— y esa definición se refleja después en
+			el informe de cada participante: si esa persona encaja en el perfil o no.
+		</p>
+		<p>
+			Por ejemplo: en un proceso de selección comercial, un perfil "Sales" puede combinar
+			comunicación, resolución de problemas y orientación al cliente, cada una con su rango
+			esperado y su peso. El informe de cada candidato muestra su encaje con ese perfil.
+		</p>
+		<p>
+			El problema inicial era que, en un principio, estos perfiles mostraban resultados muy
+			generosos. Es decir, mucha gente entraba dentro del perfil y eso se debía a una serie de
+			redondeos que se hacían por detrás.
+		</p>
+		<p>
+			(El segundo problema estaba en configurarlo: montar bien un perfil exigía entender cómo
+			calculaba la plataforma por dentro, y eso hacía que el setup necesitara acompañamiento de
+			alguien de The Key Talent.)
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 02 — Proyecto → perfil → informe" />
+	</Seccion>
+
+	<Seccion number={3} title="El encargo">
+		<p>
+			El encargo era acotado: que los perfiles midieran bien —había problemas conocidos con los
+			umbrales— y darles una capa visual mejor ya de paso.
+		</p>
+		<p>
+			El contexto era más grande. La plataforma no nació como SaaS y estaba migrando hacia que el
+			cliente configurase sus propios proyectos sin acompañamiento. Nos dimos cuenta de que el
+			setup de un proyecto y en concreto de los perfiles era uno de los puntos donde esa
+			transición se atascaba. Así que decidimos no quedarnos en el encargo y darle una vuelta al
+			modelo entero: cómo se define un perfil, cómo se construye, qué contiene y cuántos caben en
+			un proyecto.
+		</p>
+	</Seccion>
+
+	<Seccion number={4} title="Lo que había">
+		<p>
+			Por lo pronto, esta sección tenía otro nombre, se llamaba Fórmulas. Esto no tenía sentido a
+			nivel usuario, ya que no describe un objetivo con el que el usuario tenga relación. Así que
+			decidimos cambiar el nombre a Perfiles.
+		</p>
+		<p>
+			Había una única forma de calcular. Se definían niveles del 1 al 5 por variable y se
+			comprobaba si la persona estaba dentro o fuera del baremo en cada una de las variables
+			definidas. Funcionaba, pero tenía dos problemas: los umbrales de redondeo eran demasiado
+			gruesos y el proceso de configuración era confuso, hasta el punto de que lo habitual era que
+			alguien de The Key Talent lo montara por el cliente.
+		</p>
+	</Seccion>
+
+	<Seccion number={5} title="El problema del redondeo">
+		<p>
+			Los niveles del 1 al 5 son un redondeo de una puntuación. Un 4,45 se convierte en nivel 4 y
+			un 4,50 en nivel 5: cinco centésimas los separan en niveles distintos. Un 4,50 y un 5,00, en
+			cambio, caen en el mismo.
+		</p>
+		<p>
+			Con un corte tan grueso, entraba demasiada gente en cada perfil. Un instrumento cuyo
+			objetivo era discriminar candidatos dejaba de discriminar.
+		</p>
+		<p>
+			La solución fue definir el perfil sobre la puntuación real en lugar de sobre el nivel. Lo
+			trabajamos largo y tendido con backend: era un cambio de paradigma y tenía más trabajo del
+			que parecía.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 03 — El redondeo: niveles vs. puntuación" />
+	</Seccion>
+
+	<Seccion number={6} title="Los rangos que no filtraban">
+		<p>
+			Al mirar cómo se configuraban los perfiles reales, aparecía un patrón: había quien ponía
+			rangos de 1 a 5 en todas las variables. Es decir, definían rangos que no filtraban nada.
+		</p>
+		<p>
+			No era un error de uso. Era gente que no buscaba un perfil estricto: buscaba una media del
+			conjunto (que era el resultado último que surgía del cálculo de perfil, ya que estos
+			arrojaban una puntuación dentro de una escala), y el sistema no tenía forma de expresar eso.
+			Así que lo expresaban como podían.
+		</p>
+	</Seccion>
+
+	<Seccion number={7} title="Dos tipos de módulo">
+		<p>
+			La primera discriminación que teníamos que hacer era crear una unidad primaria de cálculo y
+			un lugar donde esta se alojara. Definimos los tipos de variables como "lugares":
+			competencias, habilidades y conocimientos.
+		</p>
+		<p>
+			Una vez tuvimos los recipientes, introdujimos la unidad mínima que compone la fórmula que
+			calcula el perfil: los módulos. Un perfil se compone de módulos, y cada módulo tiene un tipo
+			de cálculo:
+		</p>
+		<ul class="lista">
+			<li>
+				<strong>Specific profile</strong> — cada variable tiene que caer dentro de un rango concreto.
+			</li>
+			<li>
+				<strong>Open average</strong> — importa el conjunto: se calcula la media de las variables del
+				módulo, sin rangos.
+			</li>
+		</ul>
+		<p>
+			El primero es lo que la plataforma ya hacía, ahora con nombre. El segundo es nuevo, y recoge
+			exactamente lo que la gente de los rangos abiertos estaba intentando hacer.
+		</p>
+		<p>
+			Como el tipo se elige por módulo, un mismo perfil puede combinar los dos: las competencias
+			evaluadas con rangos estrictos y los conocimientos con una media.
+		</p>
+		<p>
+			Esto le dio mucha más potencia a los perfiles. Antes, un perfil era una única combinación de
+			variables con rangos definidos. Ahora podía componerse de varias combinaciones —los módulos,
+			cada uno con su forma de calcular—, lo que abría la puerta a perfiles más complejos y
+			específicos.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 04 — La cadena de decisión" />
+	</Seccion>
+
+	<Seccion number={8} title="El recorrido de configuración">
+		<p>
+			Con el modelo definido, el setup se reorganizó como un proceso guiado de cuatro pasos:
+			Módulos, Variables, Pesos y Review. El orden no era decorativo: es el orden en que las
+			decisiones se han de tomar, porque dependen unas de otras. No se pueden elegir variables sin
+			haber decidido cómo se calculan (el tipo de módulo), y no se pueden repartir pesos sin saber
+			cuántos módulos hay.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 05 — Paso 1: Módulos" />
+		<Artefacto slot="artefactos" label="Artefacto 06 — Paso 2: Variables" />
+		<Artefacto slot="artefactos" label="Artefacto 07 — Paso 3: Pesos" />
+		<Artefacto slot="artefactos" label="Artefacto 08 — Paso 4: Review" />
+	</Seccion>
+
+	<Seccion number={9} title="Las variables y la araña">
+		<p>
+			Configurar rangos es, en el fondo, rellenar una tabla de números, y una tabla de números no
+			se puede juzgar de un vistazo. Por eso la araña del módulo se recalcula en tiempo real
+			mientras se mueven los mínimos y máximos: la forma del perfil aparece a la vez que se define.
+		</p>
+		<p>Las reglas alrededor:</p>
+		<ul class="lista">
+			<li>Los mínimos y máximos solo se editan si la variable está seleccionada.</li>
+			<li>
+				Por defecto arrancan en el mínimo y el máximo de la escala del proyecto — la escala varía
+				entre proyectos.
+			</li>
+			<li>
+				En los módulos de tipo Open average la araña muestra solo las variables, sin rangos, porque
+				ahí los rangos no aplican.
+			</li>
+		</ul>
+		<Artefacto slot="artefactos" label="Artefacto 09 — Variables: rangos por defecto / ajustados" />
+	</Seccion>
+
+	<Seccion number={10} title="Los pesos">
+		<p>
+			Cada módulo tiene un peso en el perfil, y los pesos tienen que sumar 100%. Al llegar a este
+			paso, vienen repartidos a partes iguales.
+		</p>
+		<p>
+			Durante el setup es normal ir jugando con los pesos. Y después de tocar mucho, cuadrar el
+			100% a mano se puede volver incómodo. Por eso decidimos incluir un "Reset weights": devuelve
+			el reparto al estado inicial equitativo y se empieza de nuevo. Mientras la suma no sea 100%,
+			el total se marca en rojo y no se puede avanzar.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 10 — Pesos: válido / inválido" />
+	</Seccion>
+
+	<Seccion number={11} title="Cambiar el tipo de módulo">
+		<p>
+			El tipo de módulo se puede cambiar mientras el módulo está vacío. Si el módulo ya tiene
+			rangos definidos y se cambia a Open average, la información de rangos definidos se pierde
+			—los dos tipos guardan cosas distintas—, consecuentemente, definimos un sistema de
+			validación de decisiones destructivas. A partir del paso de Pesos, el tipo de módulo ya no se
+			puede cambiar a no ser que retrocedas.
+		</p>
+		<p>
+			El paso de Review va en la misma línea: ahí no se edita nada. Muestra el perfil completo
+			—cada módulo desplegado con su araña, su tipo y su peso— para revisarlo antes de terminar,
+			pero cualquier cambio obliga a volver al paso correspondiente. Cada decisión se toma en su
+			sitio, y solo en su sitio.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 11 — Tooltips de cambio de tipo de módulo" />
+	</Seccion>
+
+	<Seccion number={12} title="Cuándo un perfil está listo">
+		<p>
+			Un perfil incompleto no se descubre al final, se marca desde el principio. Marcamos con una
+			alerta los módulos con configuración pendiente, con las causas explicitadas (no hay
+			variables seleccionadas, o hay variables sin puntuación objetivo), y con una marca verde
+			cuando todo está ready. El estado se ve en el módulo, en el paso y en el workspace.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 12 — Sistema de estados del perfil" />
+	</Seccion>
+
+	<Seccion number={13} title="Varios perfiles en un proyecto">
+		<p>
+			Aquí nos dimos cuenta de que necesitábamos crear un lugar donde vivieran esos perfiles, por
+			lo que creamos el "Profile Workspace". Un lugar donde podría ver físicamente, como entes,
+			los perfiles de proyecto y sus estados de configuración.
+		</p>
+		<p>
+			Antes cabían uno o dos perfiles por proyecto. Los clientes buscaban más de un perfil en el
+			mismo proceso, así que el perfil pasó a ser una entidad del proyecto: se crea, se duplica, se
+			oculta, se borra, y se puede previsualizar desde el workspace sin entrar a editar.
+		</p>
+		<Artefacto slot="artefactos" label="Artefacto 13 — Workspace con dos perfiles" />
+	</Seccion>
+
+	<Seccion number={14} title="Qué llegó a producción">
+		<p>
+			Casi todo llegó a producción. El workspace de perfiles quedó pendiente de despliegue cuando
+			salí de la empresa.
+		</p>
+	</Seccion>
+
+	<Seccion number={15} title="Qué me llevo">
+		<ul class="lista">
+			<li>
+				Ponerle nombre a las cosas es parte del diseño. Mientras la plataforma solo tuvo una forma
+				de calcular, esa forma no tenía nombre, y sin nombre no se podía explicar en la interfaz ni
+				ofrecer una alternativa. "Fórmulas" pasó a llamarse "perfiles" porque eso era lo que la
+				gente venía a buscar.
+			</li>
+			<li>
+				Un workaround repetido es una petición sin formular. La gente que abría los rangos de par en
+				par no estaba usando mal la herramienta: estaba, sin saberlo, pidiendo una media con los
+				medios que tenía.
+			</li>
+			<li>
+				Nunca quedarse solo en el encargo, preguntarse si puede haber una capa inferior (aunque sea
+				conceptual) que está fallando. El encargo pedía arreglar la medición y mejorar lo visual.
+				Para hacer las dos cosas bien hubo que bajar una capa: a qué se estaba midiendo y cómo.
+			</li>
+		</ul>
+	</Seccion>
+</CaseLayout>
+
+<style>
+	/* La nota de confidencialidad ocupa el mismo hueco que el bloque de
+	   cifras del informe: dentro del slot de cabecera, sobre la línea. */
+	.case-nota {
+		max-width: var(--width-text);
+		color: var(--neutral-500);
+	}
+
+	/*
+	 * El reset deja las listas sin viñeta ni sangría, y el caso del
+	 * informe no tiene ninguna en prosa, así que no había estilo que
+	 * reutilizar. Esto es lo mínimo para que se lean como lista: hereda
+	 * el cuerpo de `body-read` y solo añade la marca y la separación.
+	 */
+	.lista {
+		margin-top: 8px;
+		padding-left: 18px;
+		list-style: disc;
+	}
+
+	.lista li + li {
+		margin-top: 4px;
+	}
+</style>

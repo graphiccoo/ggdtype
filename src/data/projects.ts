@@ -17,7 +17,12 @@ export const projects: Project[] = [
 		year: '2023 - 2025',
 		href: '/casos/informes-automaticos',
 	},
-	{ title: 'Perfiles', label: 'Panorama', year: '2025', href: '#' },
+	{
+		title: 'Perfiles',
+		label: 'Panorama',
+		year: '2025',
+		href: '/casos/perfiles',
+	},
 	{
 		title: 'Type Specimen Generator plugin',
 		label: 'Personal project',
