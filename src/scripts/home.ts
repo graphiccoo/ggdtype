@@ -1,3 +1,5 @@
+import { createGracePeriod } from './hover';
+
 /*
  * Lista de proyectos de la home: resaltado que sigue a la fila y panel de
  * vista previa. Vive en un módulo y no en un <script> inline porque el
@@ -43,7 +45,6 @@ export function montarHome() {
 	let activeIndex = -1;
 	let visible = false;
 	let panelOpen = false;
-	let graceTimer = 0;
 	let hideTimer = 0;
 
 	/* Geometría real de la fila, medida en el momento. Sigue a la
@@ -155,9 +156,17 @@ export function montarHome() {
 		}, FADE);
 	};
 
+	/* Cruzar los 11px entre la fila y el panel no debe cerrar la zona: la
+	   misma gracia que usa el botón Expand de los artefactos. */
+	const gracia = createGracePeriod(GRACE, () => {
+		activeIndex = -1;
+		hideHighlight();
+		closePanel();
+	});
+
 	const activate = (index: number) => {
 		if (mobile.matches) return;
-		window.clearTimeout(graceTimer);
+		gracia.hold();
 		if (index === activeIndex && panelOpen) return;
 		if (index !== activeIndex) {
 			activeIndex = index;
@@ -168,12 +177,7 @@ export function montarHome() {
 
 	const scheduleClose = () => {
 		if (mobile.matches) return;
-		window.clearTimeout(graceTimer);
-		graceTimer = window.setTimeout(() => {
-			activeIndex = -1;
-			hideHighlight();
-			closePanel();
-		}, GRACE);
+		gracia.release();
 	};
 
 	rows.forEach((row, index) => {
@@ -184,15 +188,15 @@ export function montarHome() {
 	});
 
 	/* El panel forma parte de la zona viva: entrar en él cancela la gracia. */
-	panel.addEventListener('mouseenter', () => window.clearTimeout(graceTimer), { signal });
+	panel.addEventListener('mouseenter', () => gracia.hold(), { signal });
 	panel.addEventListener('mouseleave', scheduleClose, { signal });
-	panel.addEventListener('focusin', () => window.clearTimeout(graceTimer), { signal });
+	panel.addEventListener('focusin', () => gracia.hold(), { signal });
 	panel.addEventListener('focusout', scheduleClose, { signal });
 
 	close?.addEventListener(
 		'click',
 		() => {
-			window.clearTimeout(graceTimer);
+			gracia.hold();
 			activeIndex = -1;
 			hideHighlight();
 			closePanel();
@@ -210,7 +214,7 @@ export function montarHome() {
 
 	/* Los temporizadores en vuelo tocarían nodos ya desechados. */
 	signal.addEventListener('abort', () => {
-		window.clearTimeout(graceTimer);
+		gracia.hold();
 		window.clearTimeout(hideTimer);
 	});
 }

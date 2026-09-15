@@ -1,4 +1,5 @@
 import { createGracePeriod } from './hover';
+import { createScrollLock } from './scroll-lock';
 import { prefersReducedMotion } from './scroll';
 
 /*
@@ -36,25 +37,10 @@ export function initExpandableArtefactos() {
 	if (!dialog || !closeButton) return;
 
 	let trigger: HTMLButtonElement | null = null;
-	let previousOverflow = '';
-	let previousPadding = '';
 	let closingTimer = 0;
 	let isClosing = false;
 
-	/* Se compensa el ancho de la barra de scroll para que bloquearla no
-	   desplace la página por debajo del overlay. */
-	function lockScroll() {
-		const gutter = window.innerWidth - document.documentElement.clientWidth;
-		previousOverflow = document.body.style.overflow;
-		previousPadding = document.body.style.paddingRight;
-		document.body.style.overflow = 'hidden';
-		if (gutter > 0) document.body.style.paddingRight = `${gutter}px`;
-	}
-
-	function unlockScroll() {
-		document.body.style.overflow = previousOverflow;
-		document.body.style.paddingRight = previousPadding;
-	}
+	const scroll = createScrollLock();
 
 	/* Copia de la composición para el overlay: se le quitan el degradado y
 	   el botón, que son del estado hover y no de la imagen. Clonar el
@@ -87,7 +73,7 @@ export function initExpandableArtefactos() {
 		trigger = source;
 
 		if (!wasOpen) {
-			lockScroll();
+			scroll.lock();
 			/* showModal() da capa superior, Escape y trampa de foco nativas. */
 			dialog.showModal();
 		}
@@ -107,7 +93,7 @@ export function initExpandableArtefactos() {
 		const finish = () => {
 			isClosing = false;
 			dialog!.close();
-			unlockScroll();
+			scroll.unlock();
 			dialog!.querySelector('.expand-content')?.remove();
 			hideLens();
 			trigger?.focus();

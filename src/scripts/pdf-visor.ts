@@ -11,6 +11,7 @@
  */
 
 import { crearAnimacionHederas, DURACION_CICLO } from './hederas';
+import { createScrollLock } from './scroll-lock';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build';
 
@@ -94,21 +95,7 @@ export function initVisorPdf() {
 
 	let origen: HTMLElement | null = null;
 	let pintado = '';
-	let overflowPrevio = '';
-	let paddingPrevio = '';
-
-	function bloquearScroll() {
-		const hueco = window.innerWidth - document.documentElement.clientWidth;
-		overflowPrevio = document.body.style.overflow;
-		paddingPrevio = document.body.style.paddingRight;
-		document.body.style.overflow = 'hidden';
-		if (hueco > 0) document.body.style.paddingRight = `${hueco}px`;
-	}
-
-	function liberarScroll() {
-		document.body.style.overflow = overflowPrevio;
-		document.body.style.paddingRight = paddingPrevio;
-	}
+	const scroll = createScrollLock();
 
 	/* Una franja por canvas: se renderiza la misma página desplazando el
 	   origen, en vez de pedir un canvas de 8.000px que el navegador
@@ -159,7 +146,7 @@ export function initVisorPdf() {
 		if (!url) return;
 
 		origen = disparador;
-		bloquearScroll();
+		scroll.lock();
 		dialogo!.showModal();
 		cerrar!.focus();
 
@@ -199,7 +186,7 @@ export function initVisorPdf() {
 		   `.pdf-paginas`. */
 		cortarCargando();
 		dialogo!.close();
-		liberarScroll();
+		scroll.unlock();
 		paginas!.scrollTop = 0;
 		origen?.focus();
 		origen = null;
