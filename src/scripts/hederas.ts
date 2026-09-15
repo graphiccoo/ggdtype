@@ -13,6 +13,10 @@ const APAGADO = 900;
 const PAUSA = 500;
 const CICLO = ENCENDIDO + SOSTENIDO + APAGADO + PAUSA;
 
+/* Lo expone quien decida un mínimo de permanencia en ciclos. Aquí no se
+   fija ninguno: esta animación no sabe para qué carga se está usando. */
+export const DURACION_CICLO = CICLO;
+
 /* Cuánto manda la diagonal frente al azar. Con todo diagonal el frente
    avanza como un barrido limpio; el 28% de ruido lo deshilacha y se lee
    como partículas. */
@@ -24,6 +28,17 @@ const PESO_FILA = 1.6;
 export interface AnimacionHederas {
 	arrancar(): void;
 	parar(): void;
+	/*
+	 * Resuelve cuando se cumple `minimoMs` desde el arranque y, además, la
+	 * palabra no está a medio encender: si el instante cae dentro del
+	 * barrido, se empuja al final de éste. El mínimo es un suelo, no un
+	 * sumando —si ya se ha superado, no espera—, y el redondeo al final
+	 * del barrido añade 1400ms como mucho.
+	 *
+	 * Sin animación en curso (reduced-motion, o ya parada) resuelve en el
+	 * acto: quien pidió no moverse no espera a nada.
+	 */
+	esperarSuelo(minimoMs: number): Promise<void>;
 }
 
 export function crearAnimacionHederas(raiz: ParentNode): AnimacionHederas {
@@ -51,6 +66,18 @@ export function crearAnimacionHederas(raiz: ParentNode): AnimacionHederas {
 	const estado = new Array<boolean>(total).fill(false);
 	let frame = 0;
 	let inicio = 0;
+	let temporizador = 0;
+	let resolverEspera: (() => void) | null = null;
+
+	/* Cerrar o parar a media espera no debe dejarla colgada. */
+	function cancelarEspera() {
+		if (temporizador) {
+			window.clearTimeout(temporizador);
+			temporizador = 0;
+		}
+		resolverEspera?.();
+		resolverEspera = null;
+	}
 
 	function aplicar(encendidasHasta: number, apagadasHasta: number) {
 		for (let i = 0; i < total; i += 1) {
@@ -87,9 +114,34 @@ export function crearAnimacionHederas(raiz: ParentNode): AnimacionHederas {
 			inicio = performance.now();
 			frame = requestAnimationFrame(paso);
 		},
+		esperarSuelo(minimoMs: number) {
+			if (!frame) return Promise.resolve();
+
+			const ahora = performance.now();
+			let objetivo = Math.max(ahora, inicio + minimoMs);
+
+			/* Si cae dentro del encendido, se espera a que la palabra esté
+			   entera: nunca se corta a medio construir. */
+			const fase = (objetivo - inicio) % CICLO;
+			if (fase < ENCENDIDO) objetivo += ENCENDIDO - fase;
+
+			const espera = objetivo - ahora;
+			if (espera <= 0) return Promise.resolve();
+
+			cancelarEspera();
+			return new Promise<void>((resolver) => {
+				resolverEspera = resolver;
+				temporizador = window.setTimeout(() => {
+					temporizador = 0;
+					resolverEspera = null;
+					resolver();
+				}, espera);
+			});
+		},
 		parar() {
 			/* Pintar cinco lienzos de 11 megapíxeles y mantener un bucle vivo
 			   se pelean por el mismo hilo. */
+			cancelarEspera();
 			if (!frame) return;
 			cancelAnimationFrame(frame);
 			frame = 0;

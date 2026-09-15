@@ -79,6 +79,16 @@ import CargandoHederas from './CargandoHederas.astro';
 		position: absolute;
 		inset: 0;
 		z-index: 1;
+		opacity: 1;
+		/* El relevo al documento se funde; el valor lo replica `FUNDIDO`
+		   en pdf-visor.ts, que es quien decide cuándo ocultarlo. */
+		transition: opacity 200ms ease-out;
+	}
+
+	/* Un fundido de opacidad es justo lo que se recomienda en lugar de
+	   movimiento, así que no se desactiva con reduced-motion. */
+	.pdf-cargando.se-va {
+		opacity: 0;
 	}
 
 	.pdf-cargando[hidden] {

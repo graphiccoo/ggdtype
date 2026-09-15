@@ -10,7 +10,7 @@
  * nada en la carga inicial de la página.
  */
 
-import { crearAnimacionHederas } from './hederas';
+import { crearAnimacionHederas, DURACION_CICLO } from './hederas';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build';
 
@@ -21,6 +21,21 @@ const FRANJA = 2000;
 
 /* Más de 2x no aporta nitidez visible y multiplica el área por cuatro. */
 const DPR_MAX = 2;
+
+/*
+ * Ciclos completos que el indicador permanece como mínimo. En una
+ * conexión rápida el PDF llega en menos de un segundo y sin este suelo
+ * la palabra asomaría y se iría en un parpadeo. Es un suelo, no un
+ * sumando: una carga lenta no espera nada de más.
+ *
+ * Vive aquí y no en `hederas.ts` a propósito: el mínimo es de este
+ * visor, no de la animación, que no sabe qué está cargando.
+ */
+const MIN_CICLOS = 2;
+const MIN_EN_PANTALLA = MIN_CICLOS * DURACION_CICLO;
+
+/* Relevo entre el indicador y el documento. */
+const FUNDIDO = 200;
 
 let libreria: Promise<any> | null = null;
 
@@ -46,10 +61,28 @@ export function initVisorPdf() {
 
 	const hederas = crearAnimacionHederas(cargando);
 
-	function mostrarCargando(visible: boolean) {
-		cargando!.hidden = !visible;
-		if (visible) hederas.arrancar();
-		else hederas.parar();
+	function mostrarCargando() {
+		cargando!.classList.remove('se-va');
+		cargando!.hidden = false;
+		hederas.arrancar();
+	}
+
+	/* Se desvanece en vez de desaparecer en seco; la animación sigue viva
+	   durante el fundido, que si no la palabra se congelaría al irse. */
+	async function retirarCargando() {
+		if (cargando!.hidden) return;
+		cargando!.classList.add('se-va');
+		await new Promise((listo) => window.setTimeout(listo, FUNDIDO));
+		cargando!.hidden = true;
+		cargando!.classList.remove('se-va');
+		hederas.parar();
+	}
+
+	/* Sin fundido ni esperas: se cierra el visor y no hay relevo que hacer. */
+	function cortarCargando() {
+		hederas.parar();
+		cargando!.hidden = true;
+		cargando!.classList.remove('se-va');
 	}
 
 	let origen: HTMLElement | null = null;
@@ -73,7 +106,7 @@ export function initVisorPdf() {
 	/* Una franja por canvas: se renderiza la misma página desplazando el
 	   origen, en vez de pedir un canvas de 8.000px que el navegador
 	   rechazaría o serviría recortado. */
-	async function pintar(url: string, ancho: number, alPrimerLienzo: () => void) {
+	async function pintar(url: string, ancho: number, alPrimerLienzo: () => void | Promise<void>) {
 		let primero = true;
 		const pdfjs = await cargarPdfJs();
 		const doc = await pdfjs.getDocument(url).promise;
@@ -99,14 +132,19 @@ export function initVisorPdf() {
 					transform: [dpr, 0, 0, dpr, 0, -y * dpr],
 				}).promise;
 
-				/* El indicador se retira con la primera franja, no al final:
-				   las otras cuatro siguen pintándose por debajo. */
+				/* El relevo arranca con la primera franja, no al final: las
+				   otras cuatro siguen pintándose por debajo. Sin `await`,
+				   que si no el suelo del indicador frenaría el pintado. */
 				if (primero) {
 					primero = false;
-					alPrimerLienzo();
+					void alPrimerLienzo();
 				}
 			}
 		}
+
+		/* Si pintó algo, el relevo ya está en marcha y es quien retira el
+		   indicador cuando toque. */
+		return !primero;
 	}
 
 	async function abrir(disparador: HTMLElement) {
@@ -125,27 +163,34 @@ export function initVisorPdf() {
 
 		paginas!.replaceChildren();
 		fallo!.hidden = true;
-		mostrarCargando(true);
+		mostrarCargando();
+		let huboFranja = false;
 		try {
-			await pintar(url, ancho, () => mostrarCargando(false));
+			huboFranja = await pintar(url, ancho, async () => {
+				await hederas.esperarSuelo(MIN_EN_PANTALLA);
+				await retirarCargando();
+			});
 			pintado = clave;
 		} catch (error) {
 			/* Tragarse la excepción deja el fallo sin diagnóstico posible:
 			   el usuario ve el aviso y en la consola queda la causa. */
 			console.error('[visor pdf] no se ha podido pintar el documento:', error);
-			mostrarCargando(false);
+			await retirarCargando();
 			fallo!.hidden = false;
 			return;
 		}
-		/* Por si el documento no tuviera ni una franja que pintar. */
-		mostrarCargando(false);
+		/* Sin ninguna franja no hay relevo que espere al suelo, así que el
+		   indicador se retira aquí. Si la hubo, NO se toca: el suelo puede
+		   seguir corriendo y cortarlo aquí lo dejaría sin efecto. */
+		if (!huboFranja) cortarCargando();
 	}
 
 	function cerrarVisor() {
 		if (!dialogo!.open) return;
-		/* Cerrar a media carga no debe dejar el bucle corriendo de fondo.
-		   El render en vuelo termina solo y repuebla `.pdf-paginas`. */
-		hederas.parar();
+		/* Cerrar a media carga no debe dejar el bucle corriendo de fondo ni
+		   una espera colgada. El render en vuelo termina solo y repuebla
+		   `.pdf-paginas`. */
+		cortarCargando();
 		dialogo!.close();
 		liberarScroll();
 		paginas!.scrollTop = 0;
