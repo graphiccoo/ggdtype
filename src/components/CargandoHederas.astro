@@ -106,7 +106,11 @@ if (trazados.length === 0) throw new Error('hedera.svg no tiene ningún <path d=
 	.hedera-reticula {
 		display: grid;
 		grid-template-columns: repeat(var(--columnas), 1fr);
-		gap: 3px;
+		/* 1px, no más: con el ancho fijo el hueco no separa las hederas,
+		   las encoge, y los trazos son de 2 módulos. En cuanto el hueco se
+		   acerca al tamaño del módulo la letra deja de leerse como trazo y
+		   la palabra se disuelve en textura. */
+		gap: 1px;
 		width: min(860px, 100%);
 		/* Es un indicador, no una portada: ocupa una banda y poco más. */
 		transform: skewX(-15deg);
