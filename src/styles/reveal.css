@@ -14,7 +14,7 @@
 :root {
 	/* Tinte de la forma neutra. Ojo: las dos páginas tienen el fondo en
 	   --neutral-50, así que con este valor la forma es invisible. Subir
-	   a --neutral-200 (o similar) si se quiere que se perciba. */
+	   a --neutral-300 si se quiere que se perciba. */
 	--reveal-tint: var(--neutral-50);
 	--reveal-hold: 150ms;
 	--reveal-step: 80ms;

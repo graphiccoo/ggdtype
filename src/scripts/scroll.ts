@@ -53,39 +53,3 @@ export function animateScrollToTop() {
 	startListening();
 	frame = requestAnimationFrame(step);
 }
-
-const normalize = (path: string) => path.replace(/\/+$/, '') || '/';
-
-/*
- * Los enlaces que apuntan a la página actual no navegan ni recargan.
- * Se marcan con aria-current y, como único efecto, suben arriba.
- * Genérico: compara rutas, no textos ni clases.
- */
-export function disableCurrentPageLinks(selector: string) {
-	const here = normalize(window.location.pathname);
-
-	document.querySelectorAll<HTMLAnchorElement>(selector).forEach((link) => {
-		const href = link.getAttribute('href');
-		/* Los placeholders (#) y las anclas internas no son "la página actual". */
-		if (!href || href.startsWith('#')) return;
-
-		const target = new URL(href, window.location.href);
-		const isHere =
-			target.origin === window.location.origin && normalize(target.pathname) === here;
-
-		if (!isHere) {
-			link.removeAttribute('aria-current');
-			return;
-		}
-
-		link.setAttribute('aria-current', 'page');
-		link.addEventListener('click', (event) => {
-			event.preventDefault();
-			if (prefersReducedMotion()) {
-				window.scrollTo(0, 0);
-				return;
-			}
-			animateScrollToTop();
-		});
-	});
-}
