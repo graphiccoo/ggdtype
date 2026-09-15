@@ -129,7 +129,10 @@ export function initVisorPdf() {
 		try {
 			await pintar(url, ancho, () => mostrarCargando(false));
 			pintado = clave;
-		} catch {
+		} catch (error) {
+			/* Tragarse la excepción deja el fallo sin diagnóstico posible:
+			   el usuario ve el aviso y en la consola queda la causa. */
+			console.error('[visor pdf] no se ha podido pintar el documento:', error);
 			mostrarCargando(false);
 			fallo!.hidden = false;
 			return;

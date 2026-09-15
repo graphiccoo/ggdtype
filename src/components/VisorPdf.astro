@@ -130,9 +130,7 @@ import CargandoHederas from './CargandoHederas.astro';
 
 <script>
 	import { initVisorPdf } from '../scripts/pdf-visor';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
 
-	/* El router no re-ejecuta un script que ya corrió, así que sin esto el
-	   visor quedaría muerto al llegar al caso navegando.
-	   `astro:page-load` se dispara también en la carga inicial. */
-	document.addEventListener('astro:page-load', initVisorPdf);
+	alCargarPagina('__ggdVisorPdf', initVisorPdf);
 </script>

@@ -281,20 +281,8 @@ import portadaInformes from '../assets/portadas/Portada_informes.svg';
 
 <script>
 	import { montarHome, desmontarHome } from '../scripts/home';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
 
-	/*
-	 * `astro:page-load` se dispara también en la carga inicial, así que
-	 * cubre tanto la entrada directa como la navegación.
-	 *
-	 * El candado: Astro empaqueta este script en línea por su tamaño, y el
-	 * router vuelve a ejecutar los inline en cada navegación —los módulos
-	 * externos no—. Sin él se acumularía un manejador por cada visita a la
-	 * home. Va en `window`, que es lo único que sobrevive al swap.
-	 */
-	const CANDADO = '__ggdHomeEnganchada';
-	if (!Reflect.get(window, CANDADO)) {
-		Reflect.set(window, CANDADO, true);
-		document.addEventListener('astro:page-load', montarHome);
-		document.addEventListener('astro:before-swap', desmontarHome);
-	}
+	alCargarPagina('__ggdHome', montarHome);
+	document.addEventListener('astro:before-swap', desmontarHome);
 </script>
