@@ -40,8 +40,9 @@ export default defineConfig({
 		includeFiles: filesIn('private/media'),
 	}),
 	/* En producción /private no llega al estático, pero el dev server sí
-	   sirve archivos del root: aquí se bloquea explícitamente. */
+	   sirve archivos del root: aquí se bloquea explícitamente. Lo mismo
+	   con .env, que en dev se servía en claro con la contraseña dentro. */
 	vite: {
-		server: { fs: { deny: ['**/private/**'] } },
+		server: { fs: { deny: ['**/private/**', '**/.env', '**/.env.*'] } },
 	},
 });

@@ -1,7 +1,9 @@
 ---
 /*
- * Portada de un caso, para el panel de vista previa de la home. Tres
- * capas: el aura en CSS, la abstracción arriba y el título abajo.
+ * Portada de un caso, para el panel de vista previa de la home. Dos
+ * modalidades según lo que traiga el SVG: si es solo la abstracción, el
+ * fondo lo pone un aura en CSS; si trae la tarjeta entera, la imagen
+ * cubre y el CSS no pinta fondo. El título es HTML en las dos.
  *
  * El título va en HTML y no dentro del SVG, así que es texto real: se
  * puede seleccionar, traducir y leer con un lector de pantalla.
@@ -10,12 +12,19 @@ interface Props {
 	/* SVG importado de src/assets/portadas, con fondo transparente. */
 	imagen: ImageMetadata;
 	titulo: string;
+	/* Qué aura pinta el fondo. Es un nombre, no un valor CSS: los
+	   degradados viven en tokens.css y aquí solo se elige cuál. */
+	aura?: 'calida' | 'fria';
+	/* La imagen no es solo la abstracción: trae la tarjeta entera, fondo
+	   incluido. Entonces cubre de borde a borde y el aura CSS sobra, que
+	   si no se sumarían dos fondos. */
+	fondoCompleto?: boolean;
 }
 
-const { imagen, titulo } = Astro.props;
+const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 ---
 
-<div class="portada">
+<div class:list={['portada', fondoCompleto ? 'portada-fondo' : `portada-${aura}`]}>
 	<img class="portada-abstraccion" src={imagen.src} alt="" width={imagen.width} height={imagen.height} />
 	<p class="portada-titulo">{titulo}</p>
 </div>
@@ -37,8 +46,65 @@ const { imagen, titulo } = Astro.props;
 		overflow: hidden;
 		padding: 32px 26px 34px;
 		border-radius: 8px;
+	}
+
+	/* Lo único que cambia entre casos: el color del fondo. Montaje,
+	   medidas y animación son comunes, así que no se duplican. El color
+	   base va aquí y no en `.portada` porque la modalidad de fondo desde
+	   imagen no lleva ninguno: lo tapa la propia imagen. */
+	.portada-calida,
+	.portada-fria {
 		background-color: var(--neutral-50);
+	}
+
+	/* La tinta del título la pone cada variante; el valor por defecto
+	   vive en `.portada-titulo`, así que si alguna vez no casara ninguna
+	   clase el texto seguiría legible en vez de desaparecer. */
+	.portada-fria {
+		--portada-tinta: var(--blue-800);
+	}
+
+	.portada-calida {
 		background-image: var(--aura-calida);
+	}
+
+	.portada-fria {
+		background-image: var(--aura-fria);
+	}
+
+	/*
+	 * Modalidad de fondo desde imagen. La imagen sale del padding y cubre
+	 * la tarjeta entera; el título se queda dentro del padding, encima.
+	 * Siguen siendo los dos mismos hijos, así que la entrada escalonada
+	 * funciona igual en las dos modalidades.
+	 */
+	.portada-fondo {
+		position: relative;
+	}
+
+	.portada-fondo .portada-abstraccion {
+		position: absolute;
+		inset: 0;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* El grano que en la otra modalidad viene dentro del aura. Solo esta
+	   capa: el color ya lo trae la imagen. */
+	.portada-fondo::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: var(--grano);
+		pointer-events: none;
+	}
+
+	/* `auto` lo empuja al borde inferior, que es donde cae en la otra
+	   modalidad; el `z-index` lo deja por encima de imagen y grano. */
+	.portada-fondo .portada-titulo {
+		position: relative;
+		z-index: 1;
+		margin-top: auto;
 	}
 
 	/* El SVG no lleva fondo, así que el aura se ve a través. */
@@ -53,7 +119,7 @@ const { imagen, titulo } = Astro.props;
 		font-weight: 300; /* Light, con su propio @font-face */
 		font-size: 2.25rem; /* 36px */
 		line-height: 1.15;
-		color: var(--orange-800);
+		color: var(--portada-tinta, var(--orange-800));
 	}
 
 	/*

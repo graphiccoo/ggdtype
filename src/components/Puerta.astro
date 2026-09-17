@@ -1,0 +1,68 @@
+---
+/*
+ * Puerta a un visor: la tarjeta que no enseña el contenido, sino que lo
+ * abre. La usan el informe (visor de PDF) y el caso de Perfiles (el
+ * configurador en su overlay), y por eso vive fuera de las dos páginas.
+ *
+ * Toda su superficie es pulsable, con el mismo tratamiento que el lienzo
+ * de los artefactos. Los atributos sueltos —`data-pdf`, `data-wz-abrir`—
+ * se reenvían al botón: cada visor se engancha por el suyo.
+ */
+interface Props {
+	titulo: string;
+	nota: string;
+	accion: string;
+	[atributo: string]: unknown;
+}
+
+const { titulo, nota, accion, ...resto } = Astro.props;
+---
+
+<button class="puerta" type="button" {...resto}>
+	<span class="puerta-texto">
+		<span class="h5">{titulo}</span>
+		<span class="caption puerta-nota">{nota}</span>
+	</span>
+	<span class="puerta-accion body-ui">{accion}</span>
+</button>
+
+<style>
+	.puerta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		width: 100%;
+		padding: 32px;
+		border: 0;
+		border-radius: 8px;
+		background: var(--artefacto-lienzo-fondo, #d9d9d9);
+		color: var(--color-ink);
+		text-align: left;
+		cursor: pointer;
+		transition: background-color 150ms ease;
+	}
+
+	.puerta:hover,
+	.puerta:focus-visible {
+		background: var(--neutral-300);
+	}
+
+	.puerta-texto {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.puerta-nota {
+		color: var(--neutral-600);
+	}
+
+	/* Píldora blanca y limpia: sin icono y sin resplandor. */
+	.puerta-accion {
+		flex: none;
+		padding: 8px 16px;
+		border-radius: 999px;
+		background: var(--color-white);
+	}
+</style>

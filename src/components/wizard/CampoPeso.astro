@@ -1,0 +1,44 @@
+---
+/*
+ * El peso editable de un módulo: la píldora del diseño, que cambia de
+ * verde a rojo con la regla del 100%.
+ */
+import type { Modulo } from '../../data/wizard-perfiles';
+
+interface Props {
+	modulo: Modulo;
+}
+
+const { modulo } = Astro.props;
+---
+
+<div class="wz-fila-dato">
+	<label class="wz-etiqueta" for={`wz-peso-${modulo.id}`}>Weight on profile</label>
+	<span class="wz-peso-campo" data-wz-pill>
+		<input
+			class="wz-num"
+			type="text"
+			inputmode="numeric"
+			id={`wz-peso-${modulo.id}`}
+			value={modulo.peso}
+			data-wz-peso
+			data-peso-inicial={modulo.peso}
+			aria-label={`${modulo.nombre} weight on profile, percent`}
+		/>
+		<span aria-hidden="true">%</span>
+		<span class="wz-num-flechas">
+			<button
+				class="wz-num-flecha"
+				type="button"
+				data-wz-delta-peso="1"
+				aria-label={`Increase ${modulo.nombre} weight`}
+			/>
+			<button
+				class="wz-num-flecha is-abajo"
+				type="button"
+				data-wz-delta-peso="-1"
+				aria-label={`Decrease ${modulo.nombre} weight`}
+			/>
+		</span>
+	</span>
+</div>

@@ -1,0 +1,111 @@
+---
+/*
+ * Las tres columnas por tipo de variable, con sus pestañas encima. Es la
+ * estructura que comparten los pasos 1, 3 y 4 en el diseño: cambia lo
+ * que hay dentro de cada tarjeta, no el andamiaje.
+ *
+ * Cada paso rellena la columna que le toca por slot. La que no recibe
+ * nada enseña el estado vacío del producto, con sus tarjetas fantasma.
+ */
+import Icono from './Icono.astro';
+import { TIPOS, modulosDe } from '../../data/wizard-perfiles';
+
+interface Props {
+	/* El estado vacío del paso 1 invita a crear; en los pasos 3 y 4 la
+	   columna vacía se queda en blanco, como en los frames. */
+	invita?: boolean;
+	/* En el paso 1 los tipos son rótulos de columna —sin contador y sin
+	   pestaña activa—; a partir del 2 pasan a ser pestañas con su cuenta. */
+	rotulos?: boolean;
+}
+
+const { invita = false, rotulos = false } = Astro.props;
+const lleno = (tipo: string) => Astro.slots.has(tipo);
+---
+
+<ul class="wz-tipos" role="list">
+	{
+		TIPOS.map((tipo) => (
+			<li class:list={['wz-tipo', !rotulos && tipo === 'Competencies' && 'is-actual']}>
+				{rotulos ? tipo : `${tipo} (${modulosDe(tipo).length})`}
+			</li>
+		))
+	}
+</ul>
+
+<div class="wz-columnas">
+	<div class="wz-columna">
+		{
+			lleno('Competencies') ? (
+				<slot name="Competencies" />
+			) : (
+				invita && (
+					<div class="wz-columna-vacia">
+						<div class="wz-fantasmas" aria-hidden="true">
+							<div class="wz-fantasma" />
+							<div class="wz-fantasma" />
+						</div>
+						<p class="wz-columna-texto">
+							Add Competencies to your profile by creating a single module or separate modules
+							for different groups.
+						</p>
+						<span class="wz-boton wz-boton-contorno">
+							<Icono nombre="plus" />
+							New Module
+						</span>
+					</div>
+				)
+			)
+		}
+	</div>
+
+	<div class="wz-columna">
+		{
+			lleno('Knowledges') ? (
+				<slot name="Knowledges" />
+			) : (
+				invita && (
+					<div class="wz-columna-vacia">
+						<div class="wz-fantasmas" aria-hidden="true">
+							<div class="wz-fantasma" />
+							<div class="wz-fantasma" />
+						</div>
+						<p class="wz-columna-texto">
+							Add Knowledges to your profile by creating a single module or separate modules for
+							different groups.
+						</p>
+						<span class="wz-boton wz-boton-contorno">
+							<Icono nombre="plus" />
+							New Module
+						</span>
+					</div>
+				)
+			)
+		}
+	</div>
+
+	<div class="wz-columna">
+		{
+			lleno('Skills') ? (
+				<slot name="Skills" />
+			) : (
+				invita && (
+					<div class="wz-columna-vacia">
+						<div class="wz-fantasmas" aria-hidden="true">
+							<div class="wz-fantasma" />
+							<div class="wz-fantasma" />
+						</div>
+						<p class="wz-columna-texto">
+							Add Skills to your profile by creating a single module or separate modules for
+							different groups.
+						</p>
+						<span class="wz-boton wz-boton-contorno">
+							<Icono nombre="plus" />
+							New Module
+						</span>
+					</div>
+				)
+			)
+		}
+	</div>
+</div>

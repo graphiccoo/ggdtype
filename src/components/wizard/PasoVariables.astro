@@ -1,0 +1,61 @@
+---
+/*
+ * Paso 2. El interactivo: las pestañas de tipo cambian de módulo y cada
+ * uno trae su tabla y su araña.
+ *
+ * Las pestañas se sirven como <span>, igual que las paradas del stepper:
+ * sin JS no navegan, así que los dos tipos con módulo quedan apilados y
+ * el paso se entiende igual. El script las convierte en pestañas de
+ * verdad. Skills no tiene módulos, así que se queda inerte.
+ */
+import TablaVariables from './TablaVariables.astro';
+import TarjetaModulo from './TarjetaModulo.astro';
+import { TIPOS, modulosDe } from '../../data/wizard-perfiles';
+
+const conModulos = TIPOS.filter((tipo) => modulosDe(tipo).length > 0);
+---
+
+<div data-wz-variables>
+	<ul class="wz-tipos" role="list" data-wz-tipos>
+		{
+			TIPOS.map((tipo, indice) => (
+				<li class:list={['wz-tipo', indice === 0 && 'is-actual']} data-wz-tipo-item>
+					<span
+						class="wz-tipo-parada"
+						id={`wz-tipo-${tipo}`}
+						data-wz-tipo-parada
+						data-tipo={tipo}
+						data-vacio={modulosDe(tipo).length === 0 ? '' : undefined}
+					>
+						{tipo} ({modulosDe(tipo).length})
+					</span>
+				</li>
+			))
+		}
+	</ul>
+
+	{
+		conModulos.map((tipo) => (
+			<div
+				class="wz-tipo-panel"
+				id={`wz-tipo-panel-${tipo}`}
+				data-wz-tipo-panel
+				data-tipo={tipo}
+			>
+				<div class="wz-dos-columnas">
+					<div class="wz-columna">
+						{modulosDe(tipo).map((modulo) => (
+							<TarjetaModulo modulo={modulo} seleccionado editable />
+						))}
+					</div>
+
+					<div>
+						{modulosDe(tipo).map((modulo) => (
+							<TablaVariables modulo={modulo} />
+						))}
+					</div>
+				</div>
+			</div>
+		))
+	}
+</div>

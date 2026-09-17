@@ -1,0 +1,211 @@
+---
+/*
+ * La tabla de variables de un módulo con su araña al lado. Es la misma
+ * pieza para los dos tipos de módulo: en Specific profile los rangos se
+ * editan, y en Open average no existen —el diseño los deja apagados—,
+ * así que la fila enseña un guion y la araña se dibuja sin banda.
+ */
+import { arana } from '../../lib/arana';
+import { ESCALA, unidadDe, type Modulo } from '../../data/wizard-perfiles';
+
+interface Props {
+	modulo: Modulo;
+}
+
+const { modulo } = Astro.props;
+const conRangos = modulo.tipo !== 'Open average';
+
+/* Dos enteros y dos decimales, como en el diseño: 02.30, 04.00. */
+const dos = (valor: number) => `${valor < 10 ? '0' : ''}${valor.toFixed(2)}`;
+
+const svgInicial = arana(
+	modulo.variables.map((variable) => ({
+		nombre: variable.nombre,
+		min: variable.min,
+		max: variable.max,
+	})),
+	{
+		escalaMin: ESCALA.min,
+		escalaMax: ESCALA.max,
+		titulo: `Module's graph of variables — ${modulo.nombre}`,
+	},
+);
+
+const cabecera = `${modulo.categoria} (${modulo.variables.length})`;
+---
+
+<div
+	class="wz-panel-variables"
+	data-wz-tabla
+	data-escala-min={ESCALA.min}
+	data-escala-max={ESCALA.max}
+	data-con-rangos={conRangos ? '' : undefined}
+	data-titulo={`Module's graph of variables — ${modulo.nombre}`}
+>
+	<table class="wz-tabla">
+		<thead>
+			<tr>
+				<th scope="col">
+					<span class="wz-variable-celda">
+						<input
+							type="checkbox"
+							checked
+							data-wz-todas
+							aria-label={`Select all ${unidadDe(modulo.categoria)}`}
+						/>
+						<span>{cabecera}</span>
+					</span>
+				</th>
+				<th scope="col" class:list={['wz-col-rango', !conRangos && 'is-apagada']}>Min. score</th>
+				<th scope="col" class:list={['wz-col-rango', !conRangos && 'is-apagada']}>Max. score</th>
+				<th scope="col">Module's graph of variables</th>
+			</tr>
+		</thead>
+		<tbody>
+			{
+				modulo.variables.map((variable, indice) => {
+					const id = `wz-var-${modulo.id}-${indice}`;
+					return (
+						<tr
+							class="wz-fila"
+							data-wz-fila
+							data-nombre={variable.nombre}
+							data-min-inicial={conRangos ? dos(variable.min as number) : undefined}
+							data-max-inicial={conRangos ? dos(variable.max as number) : undefined}
+						>
+							<td>
+								<span class="wz-variable-celda">
+									<input type="checkbox" id={id} checked data-wz-activa />
+									<span class="wz-variable">
+										<label class="wz-variable-nombre" for={id}>
+											{variable.nombre}
+										</label>
+										{variable.origen && <span class="wz-variable-origen">{variable.origen}</span>}
+									</span>
+								</span>
+							</td>
+							{conRangos ? (
+								<>
+									<td>
+										<span class="wz-num-campo">
+											<input
+												class="wz-num"
+												type="text"
+												inputmode="decimal"
+												value={dos(variable.min as number)}
+												data-wz-min
+												aria-label={`${variable.nombre} minimum score`}
+											/>
+											<span class="wz-num-flechas">
+												<button
+													class="wz-num-flecha"
+													type="button"
+													data-wz-delta="0.1"
+													aria-label={`Increase ${variable.nombre} minimum score`}
+												/>
+												<button
+													class="wz-num-flecha is-abajo"
+													type="button"
+													data-wz-delta="-0.1"
+													aria-label={`Decrease ${variable.nombre} minimum score`}
+												/>
+											</span>
+										</span>
+									</td>
+									<td>
+										<span class="wz-num-campo">
+											<input
+												class="wz-num"
+												type="text"
+												inputmode="decimal"
+												value={dos(variable.max as number)}
+												data-wz-max
+												aria-label={`${variable.nombre} maximum score`}
+											/>
+											<span class="wz-num-flechas">
+												<button
+													class="wz-num-flecha"
+													type="button"
+													data-wz-delta="0.1"
+													aria-label={`Increase ${variable.nombre} maximum score`}
+												/>
+												<button
+													class="wz-num-flecha is-abajo"
+													type="button"
+													data-wz-delta="-0.1"
+													aria-label={`Decrease ${variable.nombre} maximum score`}
+												/>
+											</span>
+										</span>
+									</td>
+								</>
+							) : (
+								/* Open average: los rangos no aplican, y el diseño los deja
+								   apagados con los extremos de la escala dentro. Sin marcar
+								   con data-wz-*, así que el script ni los mira. */
+								<>
+									<td>
+										<span class="wz-num-campo">
+											<input
+												class="wz-num"
+												type="text"
+												value={dos(ESCALA.min)}
+												disabled
+												aria-label={`${variable.nombre} minimum score, not applicable`}
+											/>
+											<span class="wz-num-flechas" aria-hidden="true">
+												<span class="wz-num-flecha" />
+												<span class="wz-num-flecha is-abajo" />
+											</span>
+										</span>
+									</td>
+									<td>
+										<span class="wz-num-campo">
+											<input
+												class="wz-num"
+												type="text"
+												value={dos(ESCALA.max)}
+												disabled
+												aria-label={`${variable.nombre} maximum score, not applicable`}
+											/>
+											<span class="wz-num-flechas" aria-hidden="true">
+												<span class="wz-num-flecha" />
+												<span class="wz-num-flecha is-abajo" />
+											</span>
+										</span>
+									</td>
+								</>
+							)}
+							{indice === 0 && (
+								<td class="wz-celda-arana" rowspan={modulo.variables.length}>
+									<div class="wz-arana" data-wz-arana set:html={svgInicial} />
+								</td>
+							)}
+						</tr>
+					);
+				})
+			}
+		</tbody>
+	</table>
+</div>
+
+{
+	conRangos && (
+		<p class="wz-acciones">
+			<span class="wz-nota">
+				Scale {dos(ESCALA.min)}–{dos(ESCALA.max)}. Ranges apply to the real score.
+			</span>
+			<button class="wz-boton wz-boton-sutil" type="button" data-wz-reset-rangos>
+				Reset ranges
+			</button>
+		</p>
+	)
+}
+
+{
+	!conRangos && (
+		<p class="wz-acciones">
+			<span class="wz-nota">Open average modules average the real score: no ranges apply.</span>
+		</p>
+	)
+}

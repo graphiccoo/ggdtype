@@ -1,0 +1,38 @@
+---
+/*
+ * Paso 3. Los pesos de los dos módulos, con la regla viva: mientras la
+ * suma no sea 100%, las píldoras y el total se marcan en rojo, aparecen
+ * el mensaje y el reparto equitativo, y Next no deja seguir.
+ */
+import Columnas from './Columnas.astro';
+import TarjetaModulo from './TarjetaModulo.astro';
+import BarraTotal from './BarraTotal.astro';
+import CampoPeso from './CampoPeso.astro';
+import { modulosDe } from '../../data/wizard-perfiles';
+---
+
+<div data-wz-pesos>
+	<Columnas>
+		<Fragment slot="Competencies">
+			{
+				modulosDe('Competencies').map((modulo) => (
+					<TarjetaModulo modulo={modulo} pie="more">
+						<CampoPeso modulo={modulo} />
+					</TarjetaModulo>
+				))
+			}
+		</Fragment>
+
+		<Fragment slot="Knowledges">
+			{
+				modulosDe('Knowledges').map((modulo) => (
+					<TarjetaModulo modulo={modulo} pie="more">
+						<CampoPeso modulo={modulo} />
+					</TarjetaModulo>
+				))
+			}
+		</Fragment>
+	</Columnas>
+
+	<BarraTotal editable />
+</div>

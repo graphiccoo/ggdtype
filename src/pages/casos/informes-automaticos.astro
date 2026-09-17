@@ -2,6 +2,7 @@
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import Principio from '../../components/Principio.astro';
 import Seccion from '../../components/Seccion.astro';
+import Puerta from '../../components/Puerta.astro';
 
 /* Caso de Panorama: pide contraseña, así que se renderiza en cada
    petición para que el middleware pueda comprobar la cookie. */
@@ -110,7 +111,7 @@ const meta = [
 		<figure class="artefacto-figura col-artifact" slot="artefactos">
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_1.svg"
+					src="/api/media/informe/Artefacto_1.svg"
 					alt={artefacto1Alt}
 					width="874"
 					height="732"
@@ -182,7 +183,7 @@ const meta = [
 		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_2.svg"
+					src="/api/media/informe/Artefacto_2.svg"
 					alt={artefacto2Alt}
 					width="700"
 					height="471"
@@ -215,7 +216,7 @@ const meta = [
 		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_3.svg"
+					src="/api/media/informe/Artefacto_3.svg"
 					alt={artefacto3Alt}
 					width="694"
 					height="412"
@@ -251,7 +252,7 @@ const meta = [
 		<figure class="artefacto-figura artefacto-en-prosa" data-expandable data-no-zoom>
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_4.svg"
+					src="/api/media/informe/Artefacto_4.svg"
 					alt={artefacto4Alt}
 					width="694"
 					height="532"
@@ -272,7 +273,7 @@ const meta = [
 		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-zoom="1.25">
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_4.1.svg"
+					src="/api/media/informe/Artefacto_4.1.svg"
 					alt={artefacto41Alt}
 					width="694"
 					height="509"
@@ -305,7 +306,7 @@ const meta = [
 		<figure class="artefacto-figura artefacto-en-prosa">
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/artefacto_5.svg"
+					src="/api/media/informe/artefacto_5.svg"
 					alt={artefacto5Alt}
 					width="694"
 					height="325"
@@ -341,15 +342,15 @@ const meta = [
 			     pantalla lo anuncia como una sola imagen y no lee dos
 			     descripciones parciales. -->
 			<div class="artefacto-lienzo" role="img" aria-label={artefacto6Alt}>
-				<img src="/api/media/Artefacto6_1.svg" alt="" width="340" height="520" loading="lazy" />
+				<img src="/api/media/informe/Artefacto6_1.svg" alt="" width="340" height="520" loading="lazy" />
 				<span class="artefacto-separador"></span>
-				<img src="/api/media/Artefacto6_2.svg" alt="" width="340" height="520" loading="lazy" />
+				<img src="/api/media/informe/Artefacto6_2.svg" alt="" width="340" height="520" loading="lazy" />
 			</div>
 		</figure>
 		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_7.svg"
+					src="/api/media/informe/Artefacto_7.svg"
 					alt={artefacto7Alt}
 					width="700"
 					height="599"
@@ -373,7 +374,7 @@ const meta = [
 		>
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_8.svg"
+					src="/api/media/informe/Artefacto_8.svg"
 					alt={artefacto8Alt}
 					width="694"
 					height="330"
@@ -405,7 +406,7 @@ const meta = [
 		<figure class="artefacto-figura col-artifact" slot="artefactos">
 			<div class="artefacto-lienzo">
 				<img
-					src="/api/media/Artefacto_9.svg"
+					src="/api/media/informe/Artefacto_9.svg"
 					alt={artefacto9Alt}
 					width="767"
 					height="450"
@@ -436,20 +437,13 @@ const meta = [
 		<!-- La portada abre el visor propio; el documento no se renderiza
 		     en la página. `data-pdf` es todo lo que hace falta. -->
 		<figure class="artefacto-figura col-artifact" slot="artefactos">
-			<button
-				class="informe-portada"
-				type="button"
-				data-pdf="/api/media/Informe_final.pdf"
+			<Puerta
+				titulo="Informe final"
+				nota="Documento completo del informe, tal y como se entrega al terminar una evaluación."
+				accion="Abrir"
+				data-pdf="/api/media/informe/Informe_final.pdf"
 				aria-label="Abrir el informe completo"
-			>
-				<span class="informe-portada-texto">
-					<span class="h5">Informe final</span>
-					<span class="caption informe-portada-nota">
-						Documento completo del informe, tal y como se entrega al terminar una evaluación.
-					</span>
-				</span>
-				<span class="informe-portada-accion body-ui">Abrir</span>
-			</button>
+			/>
 		</figure>
 	</Seccion>
 
@@ -528,45 +522,4 @@ const meta = [
 		color: var(--neutral-600);
 	}
 
-	/* Portada del informe. No es el documento: es la puerta al visor, y
-	   toda su superficie es pulsable. Mismo tratamiento que el lienzo de
-	   los artefactos. */
-	.informe-portada {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 24px;
-		width: 100%;
-		padding: 32px;
-		border: 0;
-		border-radius: 8px;
-		background: var(--artefacto-lienzo-fondo, #d9d9d9);
-		color: var(--color-ink);
-		text-align: left;
-		cursor: pointer;
-		transition: background-color 150ms ease;
-	}
-
-	.informe-portada:hover,
-	.informe-portada:focus-visible {
-		background: var(--neutral-300);
-	}
-
-	.informe-portada-texto {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.informe-portada-nota {
-		color: var(--neutral-600);
-	}
-
-	/* Píldora blanca y limpia: sin icono y sin resplandor. */
-	.informe-portada-accion {
-		flex: none;
-		padding: 8px 16px;
-		border-radius: 999px;
-		background: var(--color-white);
-	}
 </style>

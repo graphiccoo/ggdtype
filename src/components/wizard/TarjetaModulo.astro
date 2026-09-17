@@ -1,0 +1,58 @@
+---
+/*
+ * La tarjeta de módulo, que en el diseño es la misma pieza en los pasos
+ * 1, 3 y 4: cambia lo que muestra dentro, no la tarjeta. El peso llega
+ * como slot para que el paso 3 pueda meter su campo editable y el 4 su
+ * píldora de solo lectura.
+ */
+import Icono from './Icono.astro';
+import { unidadDe, type Modulo } from '../../data/wizard-perfiles';
+
+interface Props {
+	modulo: Modulo;
+	pie?: 'more' | 'less';
+	/* Marca el módulo que se está editando. El cambio de módulo no está
+	   especificado en el caso, así que el círculo se pinta sin
+	   interacción: es un estado, no un control. */
+	seleccionado?: boolean;
+	/* El tipo solo se cambia en los pasos 1 y 2; en Weights y Review el
+	   diseño lo deja como dato, sin el desplegable. */
+	editable?: boolean;
+}
+
+const { modulo, pie, seleccionado = false, editable = false } = Astro.props;
+/* "8 competencies" / "4 knowledges": el diseño nombra el contenido. */
+const unidad = unidadDe(modulo.categoria);
+const icono = modulo.tipo === 'Specific profile' ? 'perfil' : 'media';
+---
+
+<article class:list={['wz-modulo', seleccionado && 'is-seleccionado']}>
+	{seleccionado && <span class="wz-check" aria-hidden="true" />}
+	<header class="wz-modulo-cab">
+		<h5 class="wz-modulo-nombre">
+			{modulo.nombre}
+			<span class="wz-modulo-cuenta">({modulo.variables.length} {unidad})</span>
+		</h5>
+		<Icono nombre="mas-opciones" />
+	</header>
+
+	<div class="wz-fila-dato">
+		<span class="wz-etiqueta">Module Type</span>
+		<span class="wz-valor">
+			<Icono nombre={icono} ancho={14} />
+			{modulo.tipo}
+			{editable && <Icono nombre="chevron" />}
+		</span>
+	</div>
+
+	<slot />
+
+	{
+		pie && (
+			<p class="wz-modulo-pie">
+				{pie === 'more' ? <Icono nombre="plus" ancho={14} /> : <span aria-hidden="true">—</span>}
+				<span>{pie === 'more' ? 'More' : 'Less'}</span>
+			</p>
+		)
+	}
+</article>

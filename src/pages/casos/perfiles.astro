@@ -1,6 +1,7 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import Artefacto from '../../components/Artefacto.astro';
+import WizardArtefacto from '../../components/wizard/WizardArtefacto.astro';
 import Seccion from '../../components/Seccion.astro';
 
 /* Caso de Panorama: pide contraseña, así que se renderiza en cada
@@ -11,6 +12,17 @@ const meta = [
 	{ label: 'Rol', value: 'Product Designer, único diseñador del proyecto' },
 	{ label: 'Equipo', value: 'Design lead en las decisiones de modelo, backend en el cálculo' },
 ];
+
+/* Los alt largos viven aquí para no partir el marcado de la figura. Los
+   artefactos se sirven por el endpoint protegido, como los del informe:
+   el archivo no está en /public. */
+const artefacto1Alt = 'Profile Workspace de Panorama con un perfil configurado';
+const artefacto2Alt =
+	'Esquema: el perfil como capa opcional entre el proyecto y el informe';
+const artefacto3Alt =
+	'Esquema del redondeo: la escala continua arriba y los cinco niveles abajo, con 4,45 y 4,50 cayendo en niveles distintos';
+const artefacto4Alt =
+	'Esquema de la cadena de decisión: perfil, secciones, módulos, variables y peso, con su correspondencia con los pasos del wizard';
 ---
 
 <CaseLayout
@@ -43,7 +55,17 @@ const meta = [
 			decisiones de modelo las tomamos entre los dos, y todo lo que tocaba al cálculo lo
 			trabajamos con el equipo de backend.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 01 — Profile Workspace poblado" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/perfiles/Artefacto_1.svg"
+					alt={artefacto1Alt}
+					width="951"
+					height="612"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={2} title="Qué es un perfil">
@@ -72,7 +94,17 @@ const meta = [
 			calculaba la plataforma por dentro, y eso hacía que el setup necesitara acompañamiento de
 			alguien de The Key Talent.)
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 02 — Proyecto → perfil → informe" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/perfiles/Artefacto_02.svg"
+					alt={artefacto2Alt}
+					width="951"
+					height="369"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={3} title="El encargo">
@@ -120,7 +152,17 @@ const meta = [
 			trabajamos largo y tendido con backend: era un cambio de paradigma y tenía más trabajo del
 			que parecía.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 03 — El redondeo: niveles vs. puntuación" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/perfiles/Artefacto_03.svg"
+					alt={artefacto3Alt}
+					width="951"
+					height="369"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={6} title="Los rangos que no filtraban">
@@ -149,10 +191,10 @@ const meta = [
 		</p>
 		<ul class="lista">
 			<li>
-				<strong>Specific profile</strong> — cada variable tiene que caer dentro de un rango concreto.
+				<strong>Specific profile</strong>: cada variable tiene que caer dentro de un rango concreto.
 			</li>
 			<li>
-				<strong>Open average</strong> — importa el conjunto: se calcula la media de las variables del
+				<strong>Open average</strong>: importa el conjunto: se calcula la media de las variables del
 				módulo, sin rangos.
 			</li>
 		</ul>
@@ -170,7 +212,17 @@ const meta = [
 			cada uno con su forma de calcular—, lo que abría la puerta a perfiles más complejos y
 			específicos.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 04 — La cadena de decisión" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos">
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/perfiles/Artefacto_04.svg"
+					alt={artefacto4Alt}
+					width="951"
+					height="900"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={8} title="El recorrido de configuración">
@@ -181,10 +233,7 @@ const meta = [
 			haber decidido cómo se calculan (el tipo de módulo), y no se pueden repartir pesos sin saber
 			cuántos módulos hay.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 05 — Paso 1: Módulos" />
-		<Artefacto slot="artefactos" label="Artefacto 06 — Paso 2: Variables" />
-		<Artefacto slot="artefactos" label="Artefacto 07 — Paso 3: Pesos" />
-		<Artefacto slot="artefactos" label="Artefacto 08 — Paso 4: Review" />
+		<WizardArtefacto slot="artefactos" />
 	</Seccion>
 
 	<Seccion number={9} title="Las variables y la araña">
@@ -314,5 +363,15 @@ const meta = [
 
 	.lista li + li {
 		margin-top: 4px;
+	}
+
+	/*
+	 * Lista seguida de párrafo: el texto arrancaba pegado al último punto.
+	 * Los 8px son los mismos que separan dos párrafos entre sí, así que el
+	 * ritmo de la prosa no cambia al cruzar una lista. Solo aplica cuando
+	 * hay párrafo detrás; una lista que cierra la sección no lleva nada.
+	 */
+	.lista:has(+ p) li:last-child {
+		margin-bottom: 8px;
 	}
 </style>

@@ -7,12 +7,27 @@ interface Props {
 	/* Añade el botón Expand y abre el overlay compartido. Solo tiene
 	   sentido con imagen: un placeholder no se amplía. */
 	expandable?: boolean;
+	/* `amplio` saca el artefacto de la columna de texto y lo centra en
+	   el mismo eje, hasta donde la ventana lo admita. Es una excepción
+	   del sistema, no un estilo suelto: la variante vive en layout.css
+	   y la puede pedir cualquier artefacto. */
+	ancho?: 'normal' | 'amplio';
 }
 
-const { label, height = '400px', src, alt = label, expandable = false } = Astro.props;
+const {
+	label,
+	height = '400px',
+	src,
+	alt = label,
+	expandable = false,
+	ancho = 'normal',
+} = Astro.props;
 ---
 
-<figure class="artefacto col-artifact" data-expandable={expandable && src ? '' : undefined}>
+<figure
+	class:list={['artefacto', ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact']}
+	data-expandable={expandable && src ? '' : undefined}
+>
 	{
 		src ? (
 			<img src={src} alt={alt} />

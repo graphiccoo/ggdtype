@@ -1,0 +1,59 @@
+---
+/*
+ * Iconos del wizard. Son los SVG exportados del propio archivo de Figma
+ * y guardados en el repo: no se dibujan a mano ni se sustituyen por
+ * parecidos, que es como se deforma un diseño sin darse cuenta.
+ */
+import cerrar from '../../assets/wizard/cerrar.svg?raw';
+import chevron from '../../assets/wizard/chevron.svg?raw';
+import info from '../../assets/wizard/info.svg?raw';
+import masOpciones from '../../assets/wizard/mas-opciones.svg?raw';
+import media from '../../assets/wizard/media.svg?raw';
+import perfil from '../../assets/wizard/perfil.svg?raw';
+import plus from '../../assets/wizard/plus.svg?raw';
+import siguiente from '../../assets/wizard/siguiente.svg?raw';
+
+const ICONOS: Record<string, string> = {
+	cerrar,
+	chevron,
+	info,
+	'mas-opciones': masOpciones,
+	media,
+	perfil,
+	plus,
+	siguiente,
+};
+
+interface Props {
+	nombre: keyof typeof ICONOS;
+	/* Ancho en px. El alto sale de la proporción del propio SVG: estos
+	   exports traen `preserveAspectRatio="none"`, así que encajarlos en
+	   un cuadrado los estira — los tres puntos del menú, por ejemplo,
+	   se convertían en tres barras. */
+	ancho?: number;
+}
+
+const { nombre, ancho } = Astro.props;
+---
+
+<span
+	class="wz-icono"
+	style={ancho ? `--wz-icono: ${ancho}px` : undefined}
+	aria-hidden="true"
+	set:html={ICONOS[nombre]}
+/>
+
+<style is:global>
+	.wz-icono {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+	}
+
+	/* Ancho opcional; el alto lo pone la proporción del SVG. */
+	.wz-icono svg {
+		display: block;
+		width: var(--wz-icono, auto);
+		height: auto;
+	}
+</style>

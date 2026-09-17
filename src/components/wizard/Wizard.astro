@@ -1,0 +1,115 @@
+---
+/*
+ * Artefacto del recorrido de configuración: el wizard de Perfiles
+ * reconstruido en HTML, con sus cuatro pasos.
+ *
+ * La navegación es la del propio wizard —el stepper y los botones Back /
+ * Next—, no una barra de pestañas añadida por fuera. Sin JS los cuatro
+ * pasos quedan apilados en orden, cada uno con su pie, y el caso se
+ * entiende entero: no hay imágenes ni fallback, todo es marcado.
+ */
+import '../../styles/wizard.css';
+import Icono from './Icono.astro';
+import PasoModules from './PasoModules.astro';
+import PasoVariables from './PasoVariables.astro';
+import PasoWeights from './PasoWeights.astro';
+import PasoReview from './PasoReview.astro';
+import { PASOS, PERFIL } from '../../data/wizard-perfiles';
+---
+
+<figure class="artefacto-figura">
+	<div class="wz" data-wz>
+		<div class="wz-scroll">
+			<div class="wz-app">
+				<header class="wz-cab">
+					<p class="wz-cab-titulo">
+						<span>Editing profile</span>
+						<span aria-hidden="true">-</span>
+						<span>{PERFIL.emoji} {PERFIL.nombre}</span>
+					</p>
+					{/* En el overlay el script la convierte en botón: cerrar
+					    desde aquí es la afordancia natural. */}
+					<span class="wz-cerrar"><Icono nombre="cerrar" /></span>
+				</header>
+
+				<ol class="wz-pasos" data-wz-pasos>
+					{
+						PASOS.map((paso, indice) => (
+							<li class:list={['wz-paso', indice === 0 && 'is-actual']} data-wz-paso>
+								<span
+									class="wz-parada"
+									id={`wz-parada-${paso.n}`}
+									data-wz-parada
+									data-controla={`wz-panel-${paso.n}`}
+								>
+									<span class="wz-parada-num">{paso.n}</span>
+									<span class="wz-parada-titulo">{paso.titulo}</span>
+								</span>
+								{indice < PASOS.length - 1 && <span class="wz-linea" aria-hidden="true" />}
+							</li>
+						))
+					}
+				</ol>
+
+				<div class="wz-cuerpo">
+					{
+						PASOS.map((paso) => (
+							<section class="wz-panel" id={`wz-panel-${paso.n}`} data-wz-panel>
+								<div class="wz-panel-texto">
+									<h4 class="wz-paso-titulo">{paso.encabezado}</h4>
+									<p class="wz-paso-texto">
+										{paso.texto}
+										{'enlace' in paso && (
+											<Fragment>
+												{` ${paso.enlace.antes} `}
+												<span class="wz-enlace">{paso.enlace.texto}</span>
+												<Icono nombre="info" ancho={14} />
+												{` ${paso.enlace.despues}`}
+											</Fragment>
+										)}
+									</p>
+								</div>
+
+								{paso.n === 1 && <PasoModules />}
+								{paso.n === 2 && <PasoVariables />}
+								{paso.n === 3 && <PasoWeights />}
+								{paso.n === 4 && <PasoReview />}
+
+								{/* Sin JS cada paso apilado lleva su pie; con JS lo lleva
+								    el de fuera, que cambia con el paso activo. */}
+								<p class="body-ui wz-pie wz-pie-panel">{paso.pie}</p>
+							</section>
+						))
+					}
+				</div>
+
+				<footer class="wz-pie-app">
+					<button class="wz-boton" type="button" data-wz-back disabled>Back</button>
+					<button class="wz-boton wz-boton-primario" type="button" data-wz-next>
+						<Icono nombre="siguiente" />
+						<span data-wz-next-label>Next</span>
+					</button>
+				</footer>
+			</div>
+		</div>
+
+		<p class="body-ui wz-pie" data-wz-pie hidden>{PASOS[0].pie}</p>
+	</div>
+</figure>
+
+<style>
+	/* Capa del sitio: el pie del artefacto usa los tokens del proyecto,
+	   igual que el figcaption de los demás artefactos. */
+	.wz-pie {
+		margin-block: var(--space-artefacto-lateral) 0;
+		text-align: center;
+		color: var(--neutral-500);
+	}
+</style>
+
+<script>
+	import { montarWizard } from '../../scripts/wizard';
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdWizard', montarWizard);
+</script>

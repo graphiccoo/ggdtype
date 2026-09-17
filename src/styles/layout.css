@@ -14,9 +14,32 @@
   margin-inline: auto;
 }
 
+/*
+ * Variante de ancho del artefacto: rompe la columna y se centra en su
+ * mismo eje. El desborde se deriva de los dos tokens, no se escribe a
+ * mano, igual que en `.artefacto-en-prosa`.
+ *
+ * Por debajo de lo que la ventana admite se comporta exactamente como
+ * `.col-artifact`, así que nunca desborda el viewport.
+ */
+.col-artifact-amplio {
+  width: 100%;
+  max-width: var(--width-artifact);
+  margin-inline: auto;
+}
+
+@media (min-width: 988px) {
+  .col-artifact-amplio {
+    width: var(--width-artifact-amplio);
+    max-width: none;
+    margin-inline: calc((var(--width-artifact) - var(--width-artifact-amplio)) / 2);
+  }
+}
+
 @media (max-width: 760px) {
   .col-text,
-  .col-artifact {
+  .col-artifact,
+  .col-artifact-amplio {
     max-width: 100%;
     padding-inline: var(--padding-mobile);
   }

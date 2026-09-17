@@ -4,16 +4,29 @@ import { projects } from '../data/projects';
 import CabeceraSitio from '../components/CabeceraSitio.astro';
 import PortadaCaso from '../components/PortadaCaso.astro';
 import portadaInformes from '../assets/portadas/Portada_informes.svg';
+import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
 
 /* Portada de cada caso, emparejada por ruta con su fila de la lista. Sin
    `imagen` se dibuja el placeholder gris hasta que exista la ilustración. */
-const portadas: { href: string; titulo: string; imagen?: ImageMetadata }[] = [
+const portadas: {
+	href: string;
+	titulo: string;
+	imagen?: ImageMetadata;
+	aura?: 'calida' | 'fria';
+	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
+	fondoCompleto?: boolean;
+}[] = [
 	{
 		href: '/casos/informes-automaticos',
 		titulo: 'Sistema de Informes para una plataforma de talento',
 		imagen: portadaInformes,
 	},
-	{ href: '/casos/perfiles', titulo: 'Perfiles de Panorama' },
+	{
+		href: '/casos/perfiles',
+		titulo: 'Creación de perfiles para una plataforma de talento',
+		imagen: portadaPerfiles,
+		aura: 'fria',
+	},
 ];
 
 ---
@@ -85,7 +98,12 @@ const portadas: { href: string; titulo: string; imagen?: ImageMetadata }[] = [
 							portadas.map((entrada) => (
 								<div class="home-preview-caso" data-para={entrada.href} hidden>
 									{entrada.imagen ? (
-										<PortadaCaso imagen={entrada.imagen} titulo={entrada.titulo} />
+										<PortadaCaso
+											imagen={entrada.imagen}
+											titulo={entrada.titulo}
+											aura={entrada.aura}
+											fondoCompleto={entrada.fondoCompleto}
+										/>
 									) : (
 										<div class="home-preview-pendiente">
 											<span class="body-ui home-preview-pendiente-label">{entrada.titulo}</span>

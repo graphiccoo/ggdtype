@@ -3,10 +3,15 @@
 Las imágenes de los casos con contraseña van aquí, **fuera de `/public`**,
 para que nunca se sirvan como archivo estático.
 
-Se piden por el endpoint que comprueba la misma cookie que las rutas
-protegidas:
+Una carpeta por caso, con el mismo nombre con el que se habla de él:
 
-    private/media/panorama/informe-01.png  ->  /api/media/panorama/informe-01.png
+    private/media/informe/    assets del caso de Informes
+    private/media/perfiles/   assets del caso de Perfiles
+
+Se piden por el endpoint que comprueba la misma cookie que las rutas
+protegidas, y la ruta incluye la carpeta:
+
+    private/media/perfiles/artefacto-01.png  ->  /api/media/perfiles/artefacto-01.png
 
 Sin cookie válida, el endpoint responde 404 (no 403: no confirma que el
 archivo exista).

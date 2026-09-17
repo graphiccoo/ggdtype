@@ -1,0 +1,29 @@
+---
+/*
+ * Paso 1. Estático: qué módulos hay bajo cada tipo y cómo calcula cada
+ * uno. El botón de añadir va dentro de la columna, encima de las
+ * tarjetas, como en el frame.
+ */
+import Columnas from './Columnas.astro';
+import Icono from './Icono.astro';
+import TarjetaModulo from './TarjetaModulo.astro';
+import { modulosDe } from '../../data/wizard-perfiles';
+---
+
+<Columnas invita rotulos>
+	<Fragment slot="Competencies">
+		<span class="wz-boton wz-boton-contorno">
+			<Icono nombre="plus" />
+			Add Module
+		</span>
+		{modulosDe('Competencies').map((modulo) => <TarjetaModulo modulo={modulo} editable />)}
+	</Fragment>
+
+	<Fragment slot="Knowledges">
+		<span class="wz-boton wz-boton-contorno">
+			<Icono nombre="plus" />
+			Add Module
+		</span>
+		{modulosDe('Knowledges').map((modulo) => <TarjetaModulo modulo={modulo} editable />)}
+	</Fragment>
+</Columnas>

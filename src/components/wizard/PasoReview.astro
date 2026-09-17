@@ -1,0 +1,59 @@
+---
+/*
+ * Paso 4. Solo lectura: cada módulo en la columna de su tipo, con su
+ * peso y su araña dentro de la tarjeta. La del módulo Open average va
+ * sin banda, porque ahí los rangos no aplican — misma función de dibujo,
+ * menos datos.
+ */
+import Columnas from './Columnas.astro';
+import TarjetaModulo from './TarjetaModulo.astro';
+import BarraTotal from './BarraTotal.astro';
+import { arana } from '../../lib/arana';
+import { ESCALA, modulosDe, type Modulo } from '../../data/wizard-perfiles';
+
+const dibujo = (modulo: Modulo) =>
+	arana(
+		modulo.variables.map((variable) => ({
+			nombre: variable.nombre,
+			min: variable.min,
+			max: variable.max,
+		})),
+		{
+			escalaMin: ESCALA.min,
+			escalaMax: ESCALA.max,
+			titulo: `Module's graph of variables — ${modulo.nombre}`,
+		},
+	);
+---
+
+<Columnas>
+	<Fragment slot="Competencies">
+		{
+			modulosDe('Competencies').map((modulo) => (
+				<TarjetaModulo modulo={modulo} pie="less">
+					<div class="wz-fila-dato">
+						<span class="wz-etiqueta">Weight on profile</span>
+						<span class="wz-total-pill">{modulo.peso}%</span>
+					</div>
+					<div class="wz-arana wz-review-arana" set:html={dibujo(modulo)} />
+				</TarjetaModulo>
+			))
+		}
+	</Fragment>
+
+	<Fragment slot="Knowledges">
+		{
+			modulosDe('Knowledges').map((modulo) => (
+				<TarjetaModulo modulo={modulo} pie="less">
+					<div class="wz-fila-dato">
+						<span class="wz-etiqueta">Weight on profile</span>
+						<span class="wz-total-pill">{modulo.peso}%</span>
+					</div>
+					<div class="wz-arana wz-review-arana" set:html={dibujo(modulo)} />
+				</TarjetaModulo>
+			))
+		}
+	</Fragment>
+</Columnas>
+
+<BarraTotal />

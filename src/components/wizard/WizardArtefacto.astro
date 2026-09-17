@@ -1,0 +1,112 @@
+---
+/*
+ * El configurador en la página: una puerta que lo abre a proporción
+ * completa, el mismo patrón que el informe con su visor de PDF.
+ *
+ * Sin JS no hay overlay que abrir, así que la página se queda con el
+ * wizard en línea y la puerta escondida; el script hace el relevo —
+ * mueve el wizard dentro del diálogo y destapa la puerta— para que solo
+ * exista una copia del artefacto en el DOM.
+ */
+import Puerta from '../Puerta.astro';
+import Wizard from './Wizard.astro';
+---
+
+<figure class="artefacto-figura col-artifact" data-wz-puerta hidden>
+	<Puerta
+		titulo="El configurador, en funcionamiento"
+		nota="Los 4 pasos del wizard, reconstruidos. Con algo de interacción."
+		accion="Ver funcionamiento"
+		data-wz-abrir
+		aria-label="Ver el configurador en funcionamiento"
+	/>
+</figure>
+
+<div class="col-artifact" data-wz-linea>
+	<Wizard />
+</div>
+
+<dialog class="wz-overlay" aria-label="El configurador, en funcionamiento" data-wz-dialogo>
+	<div class="wz-overlay-caja" data-wz-destino></div>
+	<button class="wz-overlay-cerrar" type="button" data-wz-cerrar>
+		<span class="body-ui">Cerrar</span>
+		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+			<path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+			></path>
+		</svg>
+	</button>
+</dialog>
+
+<style>
+	/* El diálogo cerrado lo oculta el navegador, pero su regla es de
+	   origen UA y pierde contra el display de abajo. Mismo tratamiento
+	   que el visor de PDF. */
+	.wz-overlay:not([open]) {
+		display: none;
+	}
+
+	.wz-overlay {
+		display: block;
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		max-width: 100%;
+		height: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--neutral-50);
+		overflow: hidden;
+	}
+
+	.wz-overlay::backdrop {
+		background: var(--neutral-50);
+	}
+
+	/* El wizard a su proporción de diseño, centrado, con aire arriba para
+	   el botón de cerrar. */
+	.wz-overlay-caja {
+		display: flex;
+		justify-content: center;
+		width: 100%;
+		height: 100%;
+		padding: 88px 24px 24px;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+
+	/* Mismo lenguaje que el botón de cerrar del visor de PDF: fijo
+	   respecto al viewport, así no se mueve con el scroll. */
+	.wz-overlay-cerrar {
+		display: flex;
+		position: fixed;
+		top: 24px;
+		left: 50%;
+		align-items: center;
+		transform: translateX(-50%);
+		gap: 4px;
+		padding: 8px 16px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+
+	.wz-overlay-cerrar svg {
+		display: block;
+		flex: none;
+		width: 16px;
+		height: 16px;
+		color: var(--color-accent);
+	}
+</style>
+
+<script>
+	import { montarVisorWizard } from '../../scripts/wizard-visor';
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdWizardVisor', montarVisorWizard);
+</script>

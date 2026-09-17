@@ -1,0 +1,38 @@
+---
+/*
+ * La barra de total del perfil, que en el diseño cierra los pasos 3 y 4.
+ * En el 3 es viva (cambia de verde a rojo y saca el reparto equitativo);
+ * en el 4 solo informa.
+ */
+import { MODULOS } from '../../data/wizard-perfiles';
+
+interface Props {
+	editable?: boolean;
+}
+
+const { editable = false } = Astro.props;
+const total = MODULOS.reduce((suma, modulo) => suma + modulo.peso, 0);
+---
+
+<div class="wz-barra-total">
+	<span class="wz-total-etiqueta">
+		<span aria-hidden="true">⊘</span>
+		Profile total weight
+		<span class="wz-total-pill" data-wz-total-pill>{total}%</span>
+	</span>
+
+	{editable && <span class="wz-mensaje-error" data-wz-aviso hidden>Weights should add up to 100%</span>}
+
+	{
+		editable && (
+			<span class="wz-barra-derecha">
+				<span class="wz-barra-nota" data-wz-equitativo hidden>
+					Distribute them equitably
+				</span>
+				<button class="wz-boton wz-boton-contorno" type="button" data-wz-reset-pesos disabled>
+					Reset weights
+				</button>
+			</span>
+		)
+	}
+</div>

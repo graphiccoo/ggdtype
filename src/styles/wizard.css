@@ -1,0 +1,1064 @@
+/*
+ * Hoja del wizard reconstruido (caso de Perfiles). Acotada por el
+ * prefijo .wz- y con sus propias custom properties: aquí dentro se imita
+ * la UI de Panorama, así que no se tocan ni se heredan los tokens del
+ * sitio. El marco del artefacto y el pie, que sí son del sitio, quedan
+ * fuera de esta hoja.
+ *
+ * Los valores vienen de las variables del archivo de Figma
+ * ("Report and more", página Crear Perfiles): Primary, Secondary,
+ * Surface, Neutral, Error y Verde, con sus números originales.
+ */
+
+.wz {
+  --wz-primary-40: #005BBD;
+  --wz-primary-50: #1075E1;
+  --wz-primary-60: #478FFF;
+  --wz-primary-90: #D7E2FF;
+
+  --wz-sec-10: #131C2C;
+  --wz-sec-20: #283041;
+  --wz-sec-30: #3F4759;
+  --wz-sec-40: #565E71;
+  --wz-sec-70: #A3ABC0;
+
+  --wz-surface-1: #F5F7FB;
+  --wz-surface-2: #EDEFF4;
+  --wz-neutral-60: #8E9099;
+  --wz-neutral-80: #C4C6D0;
+
+  --wz-error-30: #910900;
+  --wz-error-90: #FFDAD4;
+  --wz-verde-30: #005045;
+  --wz-verde-95: #B6FFED;
+
+  /* El título del modal no sale de la escala Secondary en el diseño. */
+  --wz-titulo: #272F3E;
+
+  /*
+   * En el diseño las cuatro pantallas del wizard miden lo mismo: el
+   * modal no se encoge cuando el paso trae menos contenido. El valor es
+   * el del paso más alto —Variables con Competencies—, y el resto crece
+   * hasta él aunque quede aire.
+   */
+  --wz-alto: 887px;
+
+  --wz-radio: 8px;
+  --wz-radio-tarjeta: 12px;
+  --wz-pill: 52px;
+  /* Roboto es la tipografía del producto. No se importa de fuera: si el
+     equipo la tiene instalada se usa, y si no cae en la sans del sistema. */
+  --wz-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+
+  font-family: var(--wz-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--wz-sec-10);
+  -webkit-font-smoothing: antialiased;
+}
+
+.wz *,
+.wz *::before,
+.wz *::after {
+  box-sizing: border-box;
+}
+
+/* `display` de clase gana al atributo `hidden`, que es de la hoja del
+   navegador. Sin esto, ocultar un panel no lo oculta. */
+.wz [hidden] {
+  display: none;
+}
+
+.wz :focus-visible {
+  outline: 2px solid var(--wz-primary-50);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Marco del wizard                                                  */
+/* ---------------------------------------------------------------- */
+
+/* En pantallas estrechas el wizard scrollea dentro de su caja en vez de
+   desbordar la columna del caso. */
+.wz-scroll {
+  overflow-x: auto;
+  border-radius: var(--wz-radio);
+}
+
+.wz-app {
+  display: flex;
+  flex-direction: column;
+  min-width: 860px;
+  min-height: var(--wz-alto);
+  border-radius: var(--wz-radio);
+  background: #fff;
+  box-shadow: 1px 2px 5px 0 rgba(63, 71, 89, 0.2);
+}
+
+.wz-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.wz-cab-titulo {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.3675px;
+  color: var(--wz-titulo);
+}
+
+/* En el overlay el script la convierte en <button>: se le quita la caja
+   del navegador para que siga siendo solo el aspa. */
+.wz-cerrar {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--wz-sec-10);
+}
+
+button.wz-cerrar {
+  cursor: pointer;
+}
+
+/* Stepper del wizard: es la navegación del artefacto. */
+.wz-pasos {
+  display: flex;
+  align-items: flex-start;
+  width: 760px;
+  max-width: 100%;
+  margin: 8px auto 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.wz-paso {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.wz-paso:last-child {
+  flex: none;
+}
+
+/* La parada: círculo arriba y etiqueta debajo, centradas entre sí. */
+/* Sin JS es un span y no tiene puntero; el script lo sustituye por un
+   botón y entonces sí. */
+button.wz-parada {
+  cursor: pointer;
+}
+
+.wz-parada {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 92px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--wz-sec-40);
+}
+
+.wz-parada-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--wz-neutral-80);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--wz-sec-30);
+}
+
+.wz-parada-titulo {
+  font-size: 12px;
+  letter-spacing: 0.21px;
+}
+
+/* Paso hecho: círculo relleno con la marca. El número se esconde y
+   queda el check, como en los frames. */
+.wz-paso.is-hecho .wz-parada-num {
+  position: relative;
+  border-color: var(--wz-primary-50);
+  background: var(--wz-primary-50);
+  color: transparent;
+}
+
+.wz-paso.is-hecho .wz-parada-num::after,
+.wz-check::after {
+  content: '';
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* El círculo azul que marca qué módulo se está editando. Se apoya en el
+   borde derecho de la tarjeta, como en el frame. */
+.wz-check {
+  position: absolute;
+  top: 50%;
+  right: -26px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--wz-primary-50);
+  transform: translateY(-50%);
+}
+
+/* Paso actual: círculo hueco con el número en azul y etiqueta Medium. */
+.wz-paso.is-actual .wz-parada-num {
+  border: 1.5px solid var(--wz-primary-50);
+  background: var(--wz-surface-1);
+  color: var(--wz-primary-50);
+  font-weight: 500;
+}
+
+.wz-paso.is-actual .wz-parada-titulo,
+.wz-paso.is-hecho .wz-parada-titulo {
+  font-weight: 500;
+  color: var(--wz-primary-50);
+}
+
+.wz-paso.is-hecho .wz-parada-titulo {
+  font-weight: 400;
+  color: var(--wz-sec-40);
+}
+
+/* La línea entre paradas: azul hasta donde se ha llegado. */
+.wz-linea {
+  flex: 1 1 0;
+  min-width: 24px;
+  height: 2px;
+  margin-top: 8px;
+  background: var(--wz-neutral-80);
+}
+
+.wz-paso.is-hecho .wz-linea {
+  background: var(--wz-primary-50);
+}
+
+.wz-cuerpo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 0 24px 16px;
+}
+
+.wz-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/*
+ * Con un solo paso a la vista, el cuerpo se reparte: el contenido llena
+ * el alto fijo y el pie del wizard se queda abajo. Sin JS los cuatro van
+ * apilados y cada uno ocupa lo suyo.
+ */
+.wz.is-interactivo .wz-panel {
+  flex: 1 1 auto;
+}
+
+.wz.is-interactivo .wz-columnas,
+.wz.is-interactivo .wz-dos-columnas,
+.wz.is-interactivo [data-wz-variables],
+.wz.is-interactivo [data-wz-pesos],
+.wz.is-interactivo .wz-tipo-panel:not([hidden]) {
+  flex: 1 1 auto;
+}
+
+/* Los contenedores intermedios de los pasos 2 y 3 son bloques: se pasan
+   a columna para que el reparto llegue hasta la superficie gris. */
+.wz.is-interactivo [data-wz-variables],
+.wz.is-interactivo [data-wz-pesos],
+.wz.is-interactivo .wz-tipo-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sin JS los pasos van apilados y hace falta separarlos; con JS solo se
+   ve uno y el separador sobra. */
+.wz-panel + .wz-panel {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--wz-surface-2);
+}
+
+.wz.is-interactivo .wz-panel + .wz-panel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* El pie: dentro de cada paso sin JS, fuera del marco con JS. */
+.wz.is-interactivo .wz-pie-panel {
+  display: none;
+}
+
+.wz-panel-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wz-pie-app {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Texto de cada paso                                                */
+/* ---------------------------------------------------------------- */
+
+.wz-paso-titulo {
+  margin: 0 0 8px;
+  font-family: var(--wz-sans);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--wz-sec-10);
+}
+
+.wz-paso-texto {
+  margin: 0;
+  font-size: 14px;
+  color: var(--wz-sec-10);
+}
+
+.wz-enlace {
+  color: var(--wz-primary-50);
+}
+
+/* El icono de información va pegado al enlace, a media altura de la
+   línea, no volando sobre ella. */
+.wz-paso-texto .wz-icono {
+  margin: 0 2px -2px;
+}
+
+/* Casillas. El diseño usa una caja blanca de esquina redondeada con la
+   marca en azul, no el control relleno del sistema. */
+.wz input[type='checkbox'] {
+  position: relative;
+  flex: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid var(--wz-neutral-80);
+  border-radius: 3px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.wz input[type='checkbox']:checked,
+.wz input[type='checkbox']:indeterminate {
+  border-color: var(--wz-primary-50);
+}
+
+.wz input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 4px;
+  height: 8px;
+  border: solid var(--wz-primary-50);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Intermedia: la raya del diseño, en el mismo azul. */
+.wz input[type='checkbox']:indeterminate::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 1.5px;
+  background: var(--wz-primary-50);
+  transform: translate(-50%, -50%);
+}
+
+.wz input[type='checkbox']:disabled {
+  border-color: var(--wz-surface-2);
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- */
+/* Botones                                                           */
+/* ---------------------------------------------------------------- */
+
+.wz-boton {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--wz-pill);
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: 0.4083px;
+  color: var(--wz-sec-10);
+  cursor: pointer;
+}
+
+.wz-boton-primario {
+  padding: 8px 24px 8px 16px;
+  background: var(--wz-primary-50);
+  color: #fff;
+}
+
+/* Discreto: acompaña a la tabla sin competir con Back/Next. */
+.wz-boton-sutil {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: var(--wz-primary-50);
+  text-decoration: underline;
+}
+
+.wz-boton-contorno {
+  padding: 6px 14px;
+  border: 1px solid var(--wz-sec-30);
+  color: var(--wz-sec-20);
+}
+
+.wz-boton[disabled] {
+  cursor: default;
+}
+
+.wz-boton-primario.is-finish .wz-icono {
+  display: none;
+}
+
+/* En Review el botón cambia de flecha a marca de visto. */
+.wz-boton-primario.is-finish::before {
+  content: '';
+  width: 5px;
+  height: 10px;
+  margin-right: 4px;
+  border: solid #fff;
+  border-width: 0 1.75px 1.75px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.wz-boton-primario[disabled] {
+  background: var(--wz-surface-2);
+  color: var(--wz-sec-70);
+}
+
+.wz-boton-contorno[disabled] {
+  border-color: var(--wz-neutral-80);
+  color: var(--wz-sec-70);
+}
+
+.wz-boton.wz-boton-texto[disabled] {
+  color: var(--wz-sec-70);
+}
+
+/* ---------------------------------------------------------------- */
+/* Dentro del overlay: el wizard a su proporción de diseño           */
+/* ---------------------------------------------------------------- */
+
+.wz-overlay-caja .wz {
+  width: min(1295px, calc(100vw - 48px));
+}
+
+/* Sin sombra dentro del overlay: el fondo ya es el del visor. */
+.wz-overlay-caja .wz-app {
+  box-shadow: none;
+  border: 1px solid var(--wz-surface-2);
+}
+
+/* ---------------------------------------------------------------- */
+/* Pestañas de tipo (Competencies / Knowledges / Skills)             */
+/* ---------------------------------------------------------------- */
+
+.wz-tipos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wz-tipo-parada {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+button.wz-tipo-parada {
+  cursor: pointer;
+}
+
+button.wz-tipo-parada[aria-disabled='true'] {
+  color: var(--wz-sec-70);
+  cursor: default;
+}
+
+.wz-tipo {
+  padding: 8px 16px;
+  border-radius: var(--wz-radio) var(--wz-radio) 0 0;
+  font-size: 14px;
+  color: var(--wz-sec-30);
+}
+
+.wz-tipo.is-actual {
+  background: var(--wz-surface-1);
+  font-weight: 500;
+  color: var(--wz-primary-50);
+}
+
+/* Paneles de tipo del paso 2: sin JS se apilan y necesitan separación.
+   Con JS solo se ve uno, y el margen del hermano oculto despegaba la
+   pestaña activa de su superficie. */
+.wz-tipo-panel + .wz-tipo-panel {
+  margin-top: 16px;
+}
+
+.wz.is-interactivo .wz-tipo-panel + .wz-tipo-panel {
+  margin-top: 0;
+}
+
+/* Columnas de rango apagadas y guiones de los módulos sin rangos. */
+.wz-col-rango.is-apagada {
+  color: var(--wz-sec-70);
+}
+
+
+.wz-aviso-tipo {
+  margin-left: 6px;
+  color: var(--wz-error-30);
+}
+
+/* Columnas de módulos */
+.wz-columnas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.wz-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 340px;
+  padding: 16px;
+  border-radius: var(--wz-radio);
+  background: var(--wz-surface-1);
+}
+
+/* Columna vacía: las dos tarjetas fantasma y el texto de invitación. */
+.wz-columna-vacia .wz-boton {
+  align-self: center;
+}
+
+.wz-columna-vacia {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  padding-top: 16px;
+  text-align: center;
+}
+
+.wz-fantasmas {
+  position: relative;
+  width: 100%;
+  height: 106px;
+}
+
+.wz-fantasma {
+  position: absolute;
+  width: 62%;
+  height: 65px;
+  border-radius: var(--wz-radio);
+  background: #fff;
+  box-shadow: 1px 2px 5px 0 rgba(63, 71, 89, 0.2);
+}
+
+.wz-fantasma:first-child {
+  top: 0;
+  left: 0;
+}
+
+.wz-fantasma:last-child {
+  top: 41px;
+  left: 22%;
+}
+
+.wz-fantasma::before {
+  content: '';
+  display: block;
+  width: 64%;
+  height: 18px;
+  margin: 15px 0 0 14px;
+  border-radius: 4px;
+  background: var(--wz-surface-2);
+}
+
+.wz-columna-texto {
+  font-size: 14px;
+  color: var(--wz-sec-10);
+}
+
+/* ---------------------------------------------------------------- */
+/* Tarjeta de módulo                                                 */
+/* ---------------------------------------------------------------- */
+
+.wz-modulo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1.5px solid var(--wz-neutral-60);
+  border-radius: var(--wz-radio-tarjeta);
+  background: #fff;
+}
+
+.wz-modulo.is-seleccionado {
+  border-color: var(--wz-primary-50);
+}
+
+.wz-modulo-cab {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wz-modulo-nombre {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.15px;
+  color: var(--wz-sec-10);
+}
+
+.wz-modulo-cuenta {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--wz-sec-40);
+}
+
+.wz-mas {
+  flex: none;
+  color: var(--wz-sec-40);
+  letter-spacing: 1px;
+}
+
+.wz-fila-dato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.wz-etiqueta {
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: 0.15px;
+  color: var(--wz-sec-40);
+}
+
+.wz-valor {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 14px;
+  letter-spacing: 0.21px;
+  color: var(--wz-sec-10);
+}
+
+.wz-modulo-pie {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  color: var(--wz-sec-30);
+}
+
+/* ---------------------------------------------------------------- */
+/* Paso 2 · panel de variables                                       */
+/* ---------------------------------------------------------------- */
+
+.wz-dos-columnas {
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  /* Igual que en el frame: la superficie gris sostiene las dos columnas
+     y el panel blanco de la tabla va encima, no al lado. */
+  padding: 16px;
+  border-radius: var(--wz-radio);
+  background: var(--wz-surface-1);
+}
+
+/* Las tarjetas van directas sobre el gris: sin caja propia. */
+.wz-dos-columnas .wz-columna {
+  padding: 0 40px 0 0;
+  background: none;
+}
+
+.wz-panel-variables {
+  border: 1px solid var(--wz-primary-50);
+  border-radius: var(--wz-radio);
+  background: #fff;
+}
+
+.wz-tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.wz-tabla thead th {
+  padding: 10px 12px;
+  white-space: nowrap;
+  background: var(--wz-surface-1);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wz-sec-10);
+  text-align: left;
+}
+
+.wz-tabla thead th:first-child {
+  border-top-left-radius: 7px;
+  color: var(--wz-primary-50);
+}
+
+.wz-tabla thead th:last-child {
+  border-top-right-radius: 7px;
+}
+
+.wz-tabla td {
+  padding: 11px 12px;
+  vertical-align: middle;
+}
+
+/* La columna de la variable no parte el nombre bajo la casilla. */
+.wz-tabla td:first-child {
+  white-space: nowrap;
+}
+
+/* La araña ocupa una sola celda que abarca todas las filas. */
+.wz-celda-arana {
+  width: 52%;
+  padding: 8px 12px 16px;
+  vertical-align: middle;
+}
+
+.wz-col-rango {
+  width: 88px;
+}
+
+.wz-variable-celda {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.wz-variable {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.wz-variable-origen {
+  font-size: 12px;
+  color: var(--wz-sec-40);
+}
+
+.wz-fila.is-apagada .wz-variable-origen {
+  color: var(--wz-sec-70);
+}
+
+.wz-tabla thead .wz-variable-celda {
+  align-items: center;
+}
+
+.wz-variable-nombre {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wz-sec-10);
+}
+
+/* El campo con sus flechas, como el control del diseño. */
+.wz-num-campo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  border: 1px solid var(--wz-neutral-80);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.wz-num-campo:focus-within {
+  border-color: var(--wz-primary-50);
+}
+
+.wz-num-campo .wz-num {
+  border: 0;
+  background: none;
+}
+
+.wz-num-flechas {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wz-num-flecha {
+  display: block;
+  width: 8px;
+  height: 0;
+  padding: 0;
+  border: 0;
+  border-right: 4px solid transparent;
+  border-bottom: 4px solid var(--wz-sec-40);
+  border-left: 4px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+
+.wz-num-flecha.is-abajo {
+  border-top: 4px solid var(--wz-sec-40);
+  border-bottom: 0;
+}
+
+.wz-fila.is-apagada .wz-num-flecha,
+.wz-num-campo:has(.wz-num:disabled) .wz-num-flecha {
+  border-bottom-color: var(--wz-sec-70);
+  border-top-color: var(--wz-sec-70);
+  cursor: default;
+}
+
+.wz-num-campo:has(.wz-num:disabled) {
+  border-color: var(--wz-surface-2);
+  background: var(--wz-surface-1);
+}
+
+.wz-num {
+  width: 100%;
+  min-width: 64px;
+  padding: 6px 8px;
+  border: 1px solid var(--wz-neutral-80);
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--wz-sec-10);
+}
+
+.wz-num:disabled {
+  border-color: var(--wz-surface-2);
+  background: var(--wz-surface-1);
+  color: var(--wz-sec-70);
+}
+
+.wz-fila.is-apagada .wz-variable-nombre {
+  color: var(--wz-sec-70);
+}
+
+.wz-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.wz-nota {
+  font-size: 12px;
+  color: var(--wz-sec-40);
+}
+
+/* ---------------------------------------------------------------- */
+/* La araña                                                          */
+/* ---------------------------------------------------------------- */
+
+.wz-arana .arana {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wz-arana .arana-anillo {
+  fill: none;
+  stroke: var(--wz-neutral-80);
+  stroke-width: 1;
+}
+
+.wz-arana .arana-hueco {
+  fill: #fff;
+  stroke: var(--wz-neutral-80);
+  stroke-width: 1;
+}
+
+.wz-arana .arana-banda {
+  fill: var(--wz-primary-50);
+  fill-opacity: 0.2;
+}
+
+.wz-arana .arana-linea {
+  fill: none;
+  stroke: var(--wz-primary-60);
+  stroke-width: 1;
+}
+
+.wz-arana .arana-etiqueta {
+  font-family: var(--wz-sans);
+  font-size: 12px;
+  fill: var(--wz-sec-10);
+}
+
+.wz-arana .arana-rango {
+  font-size: 11.5px;
+  fill: var(--wz-sec-10);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- */
+/* Paso 3 · pesos                                                    */
+/* ---------------------------------------------------------------- */
+
+.wz-peso-campo {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--wz-verde-30);
+  border-radius: var(--wz-pill);
+  background: var(--wz-verde-95);
+  font-weight: 500;
+  color: var(--wz-verde-30);
+}
+
+.wz-peso-campo.is-error {
+  border-color: var(--wz-error-30);
+  background: var(--wz-error-90);
+  color: var(--wz-error-30);
+}
+
+/* El input hereda la píldora: sin caja propia, para que el control sea
+   la píldora entera como en el diseño. */
+/* Aire entre el valor y las flechas, como en el frame. */
+.wz-peso-campo .wz-num-flechas {
+  margin-left: 6px;
+}
+
+.wz-peso-campo .wz-num {
+  width: 30px;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  color: inherit;
+  text-align: right;
+}
+
+.wz-barra-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--wz-radio);
+  background: var(--wz-surface-1);
+}
+
+.wz-total-etiqueta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--wz-sec-10);
+}
+
+.wz-total-pill {
+  padding: 2px 10px;
+  border: 1px solid var(--wz-verde-30);
+  border-radius: var(--wz-pill);
+  background: var(--wz-verde-95);
+  font-weight: 500;
+  color: var(--wz-verde-30);
+}
+
+.wz-total-pill.is-error {
+  border-color: var(--wz-error-30);
+  background: var(--wz-error-90);
+  color: var(--wz-error-30);
+}
+
+.wz-mensaje-error {
+  font-size: 14px;
+  color: var(--wz-error-30);
+}
+
+.wz-mensaje-error[hidden],
+.wz-barra-derecha[hidden] {
+  display: none;
+}
+
+.wz-barra-derecha {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.wz-barra-nota {
+  font-size: 14px;
+  color: var(--wz-sec-40);
+}
+
+/* ---------------------------------------------------------------- */
+/* Paso 4 · review                                                   */
+/* ---------------------------------------------------------------- */
+
+.wz-review-arana {
+  margin-top: 4px;
+}
