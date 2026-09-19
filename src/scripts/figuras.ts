@@ -54,6 +54,72 @@ function montarFiguraVariable(raiz: HTMLElement) {
 	});
 }
 
+/*
+ * La figura del cambio de tipo. El desplegable se sirve deshabilitado
+ * —sin JS no cambiaría nada— y aquí se habilita; el aviso deja de ser un
+ * bloque de texto para pasar a tooltip.
+ */
+function montarFiguraTipo(raiz: HTMLElement) {
+	const select = raiz.querySelector<HTMLSelectElement>('[data-fig-select]');
+	const contenedor = raiz.querySelector<HTMLElement>('[data-fig-arana]');
+	const tooltip = raiz.querySelector<HTMLElement>('[data-fig-tooltip]');
+	const info = raiz.querySelector<HTMLButtonElement>('[data-fig-info]');
+	if (!select || !contenedor) return;
+
+	const modulo = MODULOS[0];
+	const iconos = Array.from(raiz.querySelectorAll<HTMLElement>('[data-fig-icono]'));
+
+	const dibujar = () => {
+		const conRangos = select.value === 'Specific profile';
+		/* Open average no guarda rangos: la banda desaparece y quedan los
+		   ejes, que es justo lo que se pierde al cambiar de tipo. */
+		contenedor.innerHTML = arana(
+			modulo.variables.map((variable) => ({
+				nombre: variable.nombre,
+				min: conRangos ? variable.min : undefined,
+				max: conRangos ? variable.max : undefined,
+			})),
+			{
+				escalaMin: ESCALA.min,
+				escalaMax: ESCALA.max,
+				titulo: `Rangos del módulo ${modulo.nombre}`,
+			},
+		);
+		iconos.forEach((icono) => {
+			icono.hidden = icono.dataset.figIcono !== select.value;
+		});
+	};
+
+	select.disabled = false;
+	select.addEventListener('change', dibujar);
+
+	raiz.querySelector<HTMLButtonElement>('[data-fig-reset-tipo]')?.addEventListener('click', () => {
+		select.value = 'Specific profile';
+		dibujar();
+	});
+
+	if (!tooltip || !info) return;
+
+	raiz.classList.add('is-interactivo');
+
+	const mostrar = () => tooltip.classList.add('is-visible');
+	const ocultar = () => tooltip.classList.remove('is-visible');
+
+	/* Patrón de tooltip: aparece al pasar por encima y también con el
+	   foco de teclado, y Esc lo cierra. */
+	info.addEventListener('mouseenter', mostrar);
+	info.addEventListener('focus', mostrar);
+	info.addEventListener('mouseleave', ocultar);
+	info.addEventListener('blur', ocultar);
+	info.addEventListener('click', () => tooltip.classList.toggle('is-visible'));
+	raiz.addEventListener('keydown', (evento) => {
+		if (evento.key !== 'Escape') return;
+		ocultar();
+		info.focus();
+	});
+}
+
 export function montarFiguras() {
 	document.querySelectorAll<HTMLElement>('[data-fig-variable]').forEach(montarFiguraVariable);
+	document.querySelectorAll<HTMLElement>('[data-fig-tipo]').forEach(montarFiguraTipo);
 }

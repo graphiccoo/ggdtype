@@ -38,11 +38,15 @@ const icono = modulo.tipo === 'Specific profile' ? 'perfil' : 'media';
 
 	<div class="wz-fila-dato">
 		<span class="wz-etiqueta">Module Type</span>
-		<span class="wz-valor">
-			<Icono nombre={icono} ancho={14} />
-			{modulo.tipo}
-			{editable && <Icono nombre="chevron" />}
-		</span>
+		{/* Por defecto el tipo es un dato. La figura del caso lo sustituye
+		    por un desplegable de verdad pasando el slot. */}
+		<slot name="tipo">
+			<span class="wz-valor">
+				<Icono nombre={icono} ancho={14} />
+				{modulo.tipo}
+				{editable && <Icono nombre="chevron" />}
+			</span>
+		</slot>
 	</div>
 
 	<slot />

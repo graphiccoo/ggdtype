@@ -1,0 +1,111 @@
+---
+/*
+ * Figura del caso: cambiar el tipo de módulo borra los rangos.
+ *
+ * Tercer recorte del configurador, hermano de los otros dos. La tarjeta
+ * y la araña son las del wizard; lo único que esta figura añade es que
+ * aquí el desplegable de Module Type funciona, para que la regla se vea
+ * pasar en vez de contarse.
+ */
+import Icono from './Icono.astro';
+import TarjetaModulo from './TarjetaModulo.astro';
+import { arana } from '../../lib/arana';
+import { ESCALA, MODULOS } from '../../data/wizard-perfiles';
+
+const modulo = MODULOS[0];
+
+const svgInicial = arana(
+	modulo.variables.map((variable) => ({
+		nombre: variable.nombre,
+		min: variable.min,
+		max: variable.max,
+	})),
+	{
+		escalaMin: ESCALA.min,
+		escalaMax: ESCALA.max,
+		titulo: `Rangos del módulo ${modulo.nombre}`,
+	},
+);
+---
+
+<figure class="artefacto-figura col-artifact" slot="artefactos">
+	<div class="artefacto-lienzo">
+		<div class="wz">
+			<div class="wz-figura" data-fig-tipo>
+				<div class="wz-figura-control">
+					<TarjetaModulo modulo={modulo}>
+						<Fragment slot="tipo">
+							<span class="wz-tipo-control">
+								<span class="wz-tipo-icono" data-fig-icono="Specific profile">
+									<Icono nombre="perfil" ancho={14} />
+								</span>
+								<span class="wz-tipo-icono" data-fig-icono="Open average" hidden>
+									<Icono nombre="media" ancho={14} />
+								</span>
+
+								{/* Inerte de salida: sin JS cambiarlo no haría nada. El
+								    script lo habilita. */}
+								<select class="wz-tipo-select" data-fig-select disabled aria-label="Module Type">
+									<option value="Specific profile" selected>Specific profile</option>
+									<option value="Open average">Open average</option>
+								</select>
+
+								<button
+									class="wz-info"
+									type="button"
+									data-fig-info
+									aria-describedby="wz-aviso-tipo"
+									aria-label="About switching module types"
+								>
+									<Icono nombre="info" ancho={16} />
+								</button>
+							</span>
+						</Fragment>
+					</TarjetaModulo>
+
+					{/*
+						Sin JS se queda como bloque de texto bajo la tarjeta; con JS
+						pasa a ser el tooltip que abre la ⓘ. El texto es el mismo, así
+						que no hay dos versiones que mantener.
+					*/}
+					<div class="wz-aviso-tipo" id="wz-aviso-tipo" role="tooltip" data-fig-tooltip>
+						<p class="wz-aviso-titulo">
+							<Icono nombre="info" ancho={20} />
+							Careful switching module types
+						</p>
+						<p class="wz-aviso-texto">
+							You can still switch from one module type to another. However, please note that if
+							you have already defined maximum and minimum scores for a Specific profile module
+							and then try to change its type to 'Open average', you will lose all the maximum and
+							minimum information associated with it.
+						</p>
+					</div>
+
+					<p class="wz-acciones">
+						<span class="wz-nota">Open average averages the real score: no ranges apply.</span>
+						<button class="wz-boton wz-boton-sutil" type="button" data-fig-reset-tipo>Reset</button>
+					</p>
+				</div>
+
+				<div class="wz-arana" data-fig-arana set:html={svgInicial} />
+			</div>
+		</div>
+	</div>
+
+	<p class="body-ui wz-pie-figura">Cambiar de tipo borra los rangos.</p>
+</figure>
+
+<style>
+	.wz-pie-figura {
+		margin-block: var(--space-artefacto-lateral) 0;
+		text-align: center;
+		color: var(--neutral-500);
+	}
+</style>
+
+<script>
+	import { montarFiguras } from '../../scripts/figuras';
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdFiguras', montarFiguras);
+</script>

@@ -4,6 +4,7 @@ import Artefacto from '../../components/Artefacto.astro';
 import WizardArtefacto from '../../components/wizard/WizardArtefacto.astro';
 import FiguraVariable from '../../components/wizard/FiguraVariable.astro';
 import FiguraPesos from '../../components/wizard/FiguraPesos.astro';
+import FiguraTipo from '../../components/wizard/FiguraTipo.astro';
 import Seccion from '../../components/Seccion.astro';
 
 /* Caso de Panorama: pide contraseña, así que se renderiza en cada
@@ -289,7 +290,7 @@ const artefacto4Alt =
 			pero cualquier cambio obliga a volver al paso correspondiente. Cada decisión se toma en su
 			sitio, y solo en su sitio.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 11 — Tooltips de cambio de tipo de módulo" />
+		<FiguraTipo slot="artefactos" />
 	</Seccion>
 
 	<Seccion number={12} title="Cuándo un perfil está listo">

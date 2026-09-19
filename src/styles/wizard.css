@@ -11,6 +11,7 @@
  */
 
 .wz {
+  --wz-primary-10: #001A40;
   --wz-primary-40: #005BBD;
   --wz-primary-50: #1075E1;
   --wz-primary-60: #478FFF;
@@ -1152,6 +1153,109 @@ button.wz-tipo-parada[aria-disabled='true'] {
 
   .wz-figura .wz-num {
     min-width: 58px;
+  }
+}
+
+/* Figura del cambio de tipo: el control real y su aviso. */
+.wz-tipo-control {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.wz-tipo-select {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.21px;
+  color: var(--wz-sec-10);
+}
+
+.wz-tipo-select:disabled {
+  color: var(--wz-sec-10);
+  /* Sin JS no cambia nada, pero tampoco debe parecer apagado: es el
+     estado inicial del módulo, no un control deshabilitado. */
+  opacity: 1;
+}
+
+.wz-info {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wz-primary-50);
+  cursor: pointer;
+}
+
+/*
+ * El aviso. Sin JS vive en el flujo, debajo de la tarjeta; con JS pasa a
+ * flotar sobre ella y solo se enseña al pasar por la ⓘ o al enfocarla.
+ */
+.wz-aviso-tipo {
+  max-width: 495px;
+  margin-top: 12px;
+  padding: 16px 24px;
+  border: 1px solid var(--wz-primary-50);
+  border-radius: var(--wz-radio);
+  background: #fff;
+  color: var(--wz-primary-10, #001A40);
+}
+
+.wz-aviso-titulo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.wz-aviso-texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.wz-figura.is-interactivo .wz-figura-control {
+  position: relative;
+}
+
+/* Cuelga del lado de la ⓘ, que es lo que lo ha abierto. */
+.wz-figura.is-interactivo .wz-aviso-tipo {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  left: auto;
+  margin-top: 4px;
+  box-shadow: 1px 2px 5px 0 rgba(63, 71, 89, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease;
+}
+
+.wz-figura.is-interactivo .wz-aviso-tipo.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/*
+ * En móvil el aviso no flota: es largo y el lienzo del artefacto recorta
+ * lo que se sale, así que se abre en el flujo y empuja lo de abajo.
+ * Sigue apareciendo solo cuando se pide.
+ */
+@media (max-width: 760px) {
+  .wz-figura.is-interactivo .wz-aviso-tipo {
+    position: static;
+    display: none;
+    opacity: 1;
+    visibility: visible;
+    box-shadow: none;
+  }
+
+  .wz-figura.is-interactivo .wz-aviso-tipo.is-visible {
+    display: block;
   }
 }
 
