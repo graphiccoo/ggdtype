@@ -1,0 +1,56 @@
+---
+/*
+ * Un campo de puntuación con sus flechas. Es la misma pieza en la tabla
+ * del paso 2 del configurador y en la figura de una sola variable del
+ * caso: el control se escribe una vez y las reglas las pone
+ * `scripts/rango.ts`.
+ */
+interface Props {
+	valor: string;
+	etiqueta: string;
+	/* `min` o `max`: marca el campo para el script. */
+	extremo: 'min' | 'max';
+	/* Open average no tiene rangos: el campo se ve, pero apagado. */
+	inerte?: boolean;
+}
+
+const { valor, etiqueta, extremo, inerte = false } = Astro.props;
+---
+
+<span class="wz-num-campo">
+	<input
+		class="wz-num"
+		type="text"
+		inputmode="decimal"
+		value={valor}
+		disabled={inerte}
+		data-wz-min={extremo === 'min' ? '' : undefined}
+		data-wz-max={extremo === 'max' ? '' : undefined}
+		aria-label={etiqueta}
+	/>
+	<span class="wz-num-flechas" aria-hidden={inerte ? 'true' : undefined}>
+		{
+			inerte ? (
+				<>
+					<span class="wz-num-flecha" />
+					<span class="wz-num-flecha is-abajo" />
+				</>
+			) : (
+				<>
+					<button
+						class="wz-num-flecha"
+						type="button"
+						data-wz-delta="0.1"
+						aria-label={`Increase ${etiqueta}`}
+					/>
+					<button
+						class="wz-num-flecha is-abajo"
+						type="button"
+						data-wz-delta="-0.1"
+						aria-label={`Decrease ${etiqueta}`}
+					/>
+				</>
+			)
+		}
+	</span>
+</span>

@@ -2,6 +2,8 @@
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import Artefacto from '../../components/Artefacto.astro';
 import WizardArtefacto from '../../components/wizard/WizardArtefacto.astro';
+import FiguraVariable from '../../components/wizard/FiguraVariable.astro';
+import FiguraPesos from '../../components/wizard/FiguraPesos.astro';
 import Seccion from '../../components/Seccion.astro';
 
 /* Caso de Panorama: pide contraseña, así que se renderiza en cada
@@ -21,6 +23,8 @@ const artefacto2Alt =
 	'Esquema: el perfil como capa opcional entre el proyecto y el informe';
 const artefacto3Alt =
 	'Esquema del redondeo: la escala continua arriba y los cinco niveles abajo, con 4,45 y 4,50 cayendo en niveles distintos';
+const artefacto13Alt =
+	'Profile Workspace con dos perfiles: Sales Profile, ya configurado, y New Profile, pendiente de configurar, cada uno con su botón de Set up';
 const artefacto4Alt =
 	'Esquema de la cadena de decisión: perfil, secciones, módulos, variables y peso, con su correspondencia con los pasos del wizard';
 ---
@@ -254,7 +258,7 @@ const artefacto4Alt =
 				ahí los rangos no aplican.
 			</li>
 		</ul>
-		<Artefacto slot="artefactos" label="Artefacto 09 — Variables: rangos por defecto / ajustados" />
+		<FiguraVariable slot="artefactos" />
 	</Seccion>
 
 	<Seccion number={10} title="Los pesos">
@@ -268,7 +272,7 @@ const artefacto4Alt =
 			el reparto al estado inicial equitativo y se empieza de nuevo. Mientras la suma no sea 100%,
 			el total se marca en rojo y no se puede avanzar.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 10 — Pesos: válido / inválido" />
+		<FiguraPesos slot="artefactos" />
 	</Seccion>
 
 	<Seccion number={11} title="Cambiar el tipo de módulo">
@@ -309,7 +313,17 @@ const artefacto4Alt =
 			mismo proceso, así que el perfil pasó a ser una entidad del proyecto: se crea, se duplica, se
 			oculta, se borra, y se puede previsualizar desde el workspace sin entrar a editar.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 13 — Workspace con dos perfiles" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos">
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/perfiles/Artefacto13_1.svg"
+					alt={artefacto13Alt}
+					width="1400"
+					height="900"
+					loading="lazy"
+				/>
+			</div>
+		</figure>
 	</Seccion>
 
 	<Seccion number={14} title="Qué llegó a producción">

@@ -1056,6 +1056,106 @@ button.wz-tipo-parada[aria-disabled='true'] {
 }
 
 /* ---------------------------------------------------------------- */
+/* Figuras del caso: recortes del configurador                       */
+/* ---------------------------------------------------------------- */
+
+/*
+ * Van dentro de la columna del caso, no del modal: sin marco de app, sin
+ * alto fijo y sin chrome. Solo la pieza y su control, sobre el lienzo
+ * gris de los artefactos.
+ */
+.artefacto-lienzo > .wz {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wz-figura {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--wz-radio);
+  background: var(--wz-surface-1);
+}
+
+.wz-figura-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Si la columna del caso se estrecha, la tabla scrollea dentro de su
+   caja antes que salirse, igual que el wizard en el overlay. */
+.wz-figura-tabla {
+  overflow-x: auto;
+  border-radius: var(--wz-radio);
+}
+
+/* La tabla de una sola fila va sobre blanco, como el panel del paso 2. */
+.wz-tabla-figura {
+  border: 1px solid var(--wz-primary-50);
+  border-radius: var(--wz-radio);
+  background: #fff;
+  overflow: hidden;
+}
+
+/* La araña, centrada y con tope: a ancho completo de columna se comía
+   la figura entera y el control quedaba de nota al pie. */
+.wz-figura .wz-arana {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 8px;
+  border-radius: var(--wz-radio);
+  background: #fff;
+}
+
+/* El eje que se está tocando, en negrita: se encuentra a la primera. */
+.wz-arana .arana-etiqueta.is-destacada {
+  font-weight: 600;
+}
+
+.wz-figura-pesos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--wz-radio);
+  background: var(--wz-surface-1);
+}
+
+.wz-figura-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* En la columna estrecha del caso, cada pieza se apila en vez de
+   encogerse hasta romper. */
+@media (max-width: 760px) {
+  .wz-figura-tarjetas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Con la columna del caso a ancho de móvil, la fila cabe apretando
+     los huecos en vez de recortando el control. */
+  .wz-figura .wz-tabla th,
+  .wz-figura .wz-tabla td {
+    padding-inline: 6px;
+  }
+
+  /* El campo no se recorta: si no cabe, scrollea la tabla. Un número a
+     medias sería peor que un scroll. */
+  .wz-figura .wz-col-rango {
+    width: 88px;
+  }
+
+  .wz-figura .wz-num {
+    min-width: 58px;
+  }
+}
+
+/* ---------------------------------------------------------------- */
 /* Paso 4 · review                                                   */
 /* ---------------------------------------------------------------- */
 

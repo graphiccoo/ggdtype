@@ -14,6 +14,9 @@
 
 export interface EjeArana {
 	nombre: string;
+	/* Marca el eje que se está tocando, para que la etiqueta se
+	   encuentre a la primera. Lo usa la figura de una sola variable. */
+	destacado?: boolean;
 	/* Sin min/max el eje se dibuja pelado: es el caso de Open average,
 	   donde los rangos no aplican. */
 	min?: number;
@@ -119,7 +122,8 @@ export function arana(ejes: EjeArana[], opciones: OpcionesArana): string {
 				typeof eje.min === 'number' && typeof eje.max === 'number'
 					? `<tspan class="arana-rango" x="${redondear(p.x)}" dy="12">[${corto(eje.min)} / ${corto(eje.max)}]</tspan>`
 					: '';
-			return `<text class="arana-etiqueta" x="${redondear(p.x)}" y="${redondear(p.y)}" text-anchor="${anclaje}" dominant-baseline="middle">${escapar(eje.nombre)}${rango}</text>`;
+			const clase = eje.destacado ? 'arana-etiqueta is-destacada' : 'arana-etiqueta';
+			return `<text class="${clase}" x="${redondear(p.x)}" y="${redondear(p.y)}" text-anchor="${anclaje}" dominant-baseline="middle">${escapar(eje.nombre)}${rango}</text>`;
 		})
 		.join('');
 

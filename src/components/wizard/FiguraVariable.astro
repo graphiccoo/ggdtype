@@ -1,0 +1,117 @@
+---
+/*
+ * Figura del caso: una sola variable y su efecto en la araña.
+ *
+ * Es un recorte del paso 2 del configurador —la misma araña, el mismo
+ * campo de rango y las mismas reglas—, sin nada del chrome del wizard.
+ * Un estímulo y un efecto: se mueve el rango de Leadership y la banda
+ * se redibuja.
+ */
+import CampoRango from './CampoRango.astro';
+import { arana } from '../../lib/arana';
+import { ESCALA, MODULOS } from '../../data/wizard-perfiles';
+
+const modulo = MODULOS[0];
+const DESTACADA = 'Leadership';
+const variable = modulo.variables.find((item) => item.nombre === DESTACADA)!;
+
+const dos = (valor: number) => `${valor < 10 ? '0' : ''}${valor.toFixed(2)}`;
+
+const svgInicial = arana(
+	modulo.variables.map((item) => ({
+		nombre: item.nombre,
+		min: item.min,
+		max: item.max,
+		destacado: item.nombre === DESTACADA,
+	})),
+	{
+		escalaMin: ESCALA.min,
+		escalaMax: ESCALA.max,
+		titulo: `Rangos del módulo ${modulo.nombre}`,
+	},
+);
+---
+
+<figure class="artefacto-figura col-artifact" slot="artefactos">
+	<div class="artefacto-lienzo">
+		<div class="wz">
+			<div
+				class="wz-figura"
+				data-fig-variable
+				data-variable={DESTACADA}
+				data-escala-min={ESCALA.min}
+				data-escala-max={ESCALA.max}
+				data-min-inicial={dos(variable.min as number)}
+				data-max-inicial={dos(variable.max as number)}
+			>
+				<div class="wz-figura-control">
+					<div class="wz-figura-tabla">
+						<table class="wz-tabla wz-tabla-figura">
+						<thead>
+							<tr>
+								<th scope="col">{modulo.categoria} ({modulo.variables.length})</th>
+								<th scope="col" class="wz-col-rango">Min. score</th>
+								<th scope="col" class="wz-col-rango">Max. score</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr class="wz-fila">
+								<td>
+									<span class="wz-variable">
+										<span class="wz-variable-nombre">{variable.nombre}</span>
+										{variable.origen && <span class="wz-variable-origen">{variable.origen}</span>}
+									</span>
+								</td>
+								<td>
+									<CampoRango
+										valor={dos(variable.min as number)}
+										etiqueta={`${variable.nombre} minimum score`}
+										extremo="min"
+									/>
+								</td>
+								<td>
+									<CampoRango
+										valor={dos(variable.max as number)}
+										etiqueta={`${variable.nombre} maximum score`}
+										extremo="max"
+									/>
+								</td>
+							</tr>
+						</tbody>
+						</table>
+					</div>
+
+					<p class="wz-acciones">
+						<span class="wz-nota">
+							The other seven keep their ranges. Scale {dos(ESCALA.min)}–{dos(ESCALA.max)}.
+						</span>
+						<button class="wz-boton wz-boton-sutil" type="button" data-fig-reset>Reset</button>
+					</p>
+				</div>
+
+				<div class="wz-arana" data-fig-arana set:html={svgInicial} />
+		</div>
+		</div>
+	</div>
+
+	<p class="body-ui wz-pie-figura">
+		Una sola variable: mueve su rango y la banda se redibuja.
+	</p>
+</figure>
+
+<style>
+	/* Capa del sitio: el pie usa los tokens del proyecto, como el
+	   figcaption de los demás artefactos. */
+	.wz-pie-figura {
+		margin-block: var(--space-artefacto-lateral) 0;
+		text-align: center;
+		color: var(--neutral-500);
+	}
+</style>
+
+<script>
+	import { montarFiguras } from '../../scripts/figuras';
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdFiguras', montarFiguras);
+</script>

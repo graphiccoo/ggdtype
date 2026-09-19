@@ -9,13 +9,7 @@
  * 4: aquí solo se le pasan los valores del momento.
  */
 import { arana, type EjeArana } from '../lib/arana';
-
-/* Dos enteros y dos decimales con punto, como en el diseño: 02.30. */
-const dos = (valor: number) => `${valor < 10 ? '0' : ''}${valor.toFixed(2)}`;
-
-/* El usuario puede escribir con coma; dentro siempre se trabaja con
-   punto, que es lo que entiende parseFloat. */
-const aNumero = (texto: string) => Number.parseFloat(texto.replace(',', '.'));
+import { aNumero, crearLector, dos, montarRango } from './rango';
 
 /* ------------------------------------------------------------------ */
 /* Navegación: el stepper del wizard es el tablist                     */
@@ -265,12 +259,8 @@ function montarTabla(tabla: HTMLElement) {
 	);
 	if (filas.length === 0) return;
 
-	const acotar = (valor: number) => Math.min(Math.max(valor, escalaMin), escalaMax);
-	const leer = (campo: HTMLInputElement | null, porDefecto: number) => {
-		if (!campo) return porDefecto;
-		const valor = aNumero(campo.value);
-		return Number.isFinite(valor) ? acotar(valor) : porDefecto;
-	};
+	const escala = { min: escalaMin, max: escalaMax };
+	const { leer } = crearLector(escala);
 
 	const dibujar = () => {
 		const activas = filas.filter((fila) => fila.activa.checked);
@@ -321,55 +311,9 @@ function montarTabla(tabla: HTMLElement) {
 
 		if (!conRangos) return;
 
-		/* Mientras se teclea solo se redibuja; el valor se normaliza al
-		   confirmar, para no reescribir el campo a media cifra. */
-		[fila.min, fila.max].forEach((campo) => campo?.addEventListener('input', dibujar));
-
-		fila.min?.addEventListener('change', () => {
-			const max = leer(fila.max, escalaMax);
-			/* Min nunca pasa de Max: el cruce se corrige al límite. */
-			fila.min!.value = dos(Math.min(leer(fila.min, escalaMin), max));
-			dibujar();
-		});
-
-		fila.max?.addEventListener('change', () => {
-			const min = leer(fila.min, escalaMin);
-			fila.max!.value = dos(Math.max(leer(fila.max, escalaMax), min));
-			dibujar();
-		});
-
-		/* Las flechas del campo y las teclas arriba/abajo mueven el valor
-		   de 0,10 en 0,10, que es el paso del diseño. El `change` que se
-		   dispara después aplica el acotado y el cruce min/max. */
-		const mover = (campo: HTMLInputElement, paso: number) => {
-			if (campo.disabled) return;
-			const base = leer(campo, campo === fila.min ? escalaMin : escalaMax);
-			campo.value = dos(acotar(Math.round((base + paso) * 100) / 100));
-			campo.dispatchEvent(new Event('change', { bubbles: true }));
-		};
-
-		[fila.min, fila.max].forEach((campo) => {
-			campo?.parentElement
-				?.querySelectorAll<HTMLButtonElement>('[data-wz-delta]')
-				.forEach((boton) =>
-					boton.addEventListener('click', () => mover(campo, Number(boton.dataset.wzDelta))),
-				);
-
-			campo?.addEventListener('keydown', (evento) => {
-				const paso = evento.key === 'ArrowUp' ? 0.1 : evento.key === 'ArrowDown' ? -0.1 : 0;
-				if (!paso) return;
-				evento.preventDefault();
-				mover(campo, paso);
-			});
-		});
-
-		/* Al salir del campo se escribe el formato del diseño: 02.30. */
-		[fila.min, fila.max].forEach((campo) =>
-			campo?.addEventListener('blur', () => {
-				if (campo.disabled) return;
-				campo.value = dos(leer(campo, campo === fila.min ? escalaMin : escalaMax));
-			}),
-		);
+		/* Las reglas de los campos son las del módulo de rango: mismas
+		   que usa la figura de una sola variable del caso. */
+		montarRango({ min: fila.min, max: fila.max }, escala, dibujar);
 	});
 
 	/* Selección total. Al marcar se aplica la misma regla que fila a

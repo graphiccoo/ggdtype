@@ -1,0 +1,56 @@
+---
+/*
+ * Figura del caso: la regla del 100%.
+ *
+ * Recorte del paso 3 del configurador: las dos tarjetas con su campo de
+ * peso y la barra de total, sin stepper ni botones de navegación. El
+ * marcado lleva los mismos `data-wz-*` que el paso, así que la valida el
+ * script del wizard sin una segunda copia de la regla.
+ */
+import BarraTotal from './BarraTotal.astro';
+import CampoPeso from './CampoPeso.astro';
+import TarjetaModulo from './TarjetaModulo.astro';
+import { MODULOS } from '../../data/wizard-perfiles';
+---
+
+<figure class="artefacto-figura col-artifact" slot="artefactos">
+	<div class="artefacto-lienzo">
+		<div class="wz" data-wz>
+			<div class="wz-figura-pesos" data-wz-pesos>
+				<div class="wz-figura-tarjetas">
+					{
+						MODULOS.map((modulo) => (
+							<TarjetaModulo modulo={modulo}>
+								<CampoPeso modulo={modulo} />
+							</TarjetaModulo>
+						))
+					}
+				</div>
+
+				<BarraTotal editable />
+			</div>
+		</div>
+	</div>
+
+	<p class="body-ui wz-pie-figura">
+		Si la suma no es 100%, el sistema lo marca y no deja avanzar.
+	</p>
+</figure>
+
+<style>
+	.wz-pie-figura {
+		margin-block: var(--space-artefacto-lateral) 0;
+		text-align: center;
+		color: var(--neutral-500);
+	}
+</style>
+
+<script>
+	import { montarWizard } from '../../scripts/wizard';
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+
+	/* El mismo montaje del configurador: encuentra este `[data-wz]` y le
+	   aplica la regla de los pesos. El candado evita montarlo dos veces
+	   cuando la página trae también el configurador entero. */
+	alCargarPagina('__ggdWizard', montarWizard);
+</script>

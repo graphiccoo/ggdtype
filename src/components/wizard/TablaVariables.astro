@@ -5,6 +5,7 @@
  * editan, y en Open average no existen —el diseño los deja apagados—,
  * así que la fila enseña un guion y la araña se dibuja sin banda.
  */
+import CampoRango from './CampoRango.astro';
 import { arana } from '../../lib/arana';
 import { ESCALA, unidadDe, type Modulo } from '../../data/wizard-perfiles';
 
@@ -87,92 +88,39 @@ const cabecera = `${modulo.categoria} (${modulo.variables.length})`;
 							{conRangos ? (
 								<>
 									<td>
-										<span class="wz-num-campo">
-											<input
-												class="wz-num"
-												type="text"
-												inputmode="decimal"
-												value={dos(variable.min as number)}
-												data-wz-min
-												aria-label={`${variable.nombre} minimum score`}
-											/>
-											<span class="wz-num-flechas">
-												<button
-													class="wz-num-flecha"
-													type="button"
-													data-wz-delta="0.1"
-													aria-label={`Increase ${variable.nombre} minimum score`}
-												/>
-												<button
-													class="wz-num-flecha is-abajo"
-													type="button"
-													data-wz-delta="-0.1"
-													aria-label={`Decrease ${variable.nombre} minimum score`}
-												/>
-											</span>
-										</span>
+										<CampoRango
+											valor={dos(variable.min as number)}
+											etiqueta={`${variable.nombre} minimum score`}
+											extremo="min"
+										/>
 									</td>
 									<td>
-										<span class="wz-num-campo">
-											<input
-												class="wz-num"
-												type="text"
-												inputmode="decimal"
-												value={dos(variable.max as number)}
-												data-wz-max
-												aria-label={`${variable.nombre} maximum score`}
-											/>
-											<span class="wz-num-flechas">
-												<button
-													class="wz-num-flecha"
-													type="button"
-													data-wz-delta="0.1"
-													aria-label={`Increase ${variable.nombre} maximum score`}
-												/>
-												<button
-													class="wz-num-flecha is-abajo"
-													type="button"
-													data-wz-delta="-0.1"
-													aria-label={`Decrease ${variable.nombre} maximum score`}
-												/>
-											</span>
-										</span>
+										<CampoRango
+											valor={dos(variable.max as number)}
+											etiqueta={`${variable.nombre} maximum score`}
+											extremo="max"
+										/>
 									</td>
 								</>
 							) : (
 								/* Open average: los rangos no aplican, y el diseño los deja
-								   apagados con los extremos de la escala dentro. Sin marcar
-								   con data-wz-*, así que el script ni los mira. */
+								   apagados con los extremos de la escala dentro. */
 								<>
 									<td>
-										<span class="wz-num-campo">
-											<input
-												class="wz-num"
-												type="text"
-												value={dos(ESCALA.min)}
-												disabled
-												aria-label={`${variable.nombre} minimum score, not applicable`}
-											/>
-											<span class="wz-num-flechas" aria-hidden="true">
-												<span class="wz-num-flecha" />
-												<span class="wz-num-flecha is-abajo" />
-											</span>
-										</span>
+										<CampoRango
+											valor={dos(ESCALA.min)}
+											etiqueta={`${variable.nombre} minimum score, not applicable`}
+											extremo="min"
+											inerte
+										/>
 									</td>
 									<td>
-										<span class="wz-num-campo">
-											<input
-												class="wz-num"
-												type="text"
-												value={dos(ESCALA.max)}
-												disabled
-												aria-label={`${variable.nombre} maximum score, not applicable`}
-											/>
-											<span class="wz-num-flechas" aria-hidden="true">
-												<span class="wz-num-flecha" />
-												<span class="wz-num-flecha is-abajo" />
-											</span>
-										</span>
+										<CampoRango
+											valor={dos(ESCALA.max)}
+											etiqueta={`${variable.nombre} maximum score, not applicable`}
+											extremo="max"
+											inerte
+										/>
 									</td>
 								</>
 							)}
