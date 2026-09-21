@@ -1,6 +1,5 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
-import Artefacto from '../../components/Artefacto.astro';
 import WizardArtefacto from '../../components/wizard/WizardArtefacto.astro';
 import FiguraVariable from '../../components/wizard/FiguraVariable.astro';
 import FiguraPesos from '../../components/wizard/FiguraPesos.astro';
@@ -24,6 +23,8 @@ const artefacto2Alt =
 	'Esquema: el perfil como capa opcional entre el proyecto y el informe';
 const artefacto3Alt =
 	'Esquema del redondeo: la escala continua arriba y los cinco niveles abajo, con 4,45 y 4,50 cayendo en niveles distintos';
+const artefacto12Alt =
+	'Esquema del sistema de estados: la alerta sube de las variables al módulo y del módulo al perfil, con el estado resuelto en verde';
 const artefacto13Alt =
 	'Profile Workspace con dos perfiles: Sales Profile, ya configurado, y New Profile, pendiente de configurar, cada uno con su botón de Set up';
 const artefacto4Alt =
@@ -217,7 +218,7 @@ const artefacto4Alt =
 			cada uno con su forma de calcular—, lo que abría la puerta a perfiles más complejos y
 			específicos.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos">
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
 			<div class="artefacto-lienzo">
 				<img
 					src="/api/media/perfiles/Artefacto_04.svg"
@@ -300,7 +301,18 @@ const artefacto4Alt =
 			variables seleccionadas, o hay variables sin puntuación objetivo), y con una marca verde
 			cuando todo está ready. El estado se ve en el módulo, en el paso y en el workspace.
 		</p>
-		<Artefacto slot="artefactos" label="Artefacto 12 — Sistema de estados del perfil" />
+		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
+			<div class="artefacto-lienzo">
+				<img
+					src="/api/media/perfiles/Artefacto_12.svg"
+					alt={artefacto12Alt}
+					width="1120"
+					height="900"
+					loading="lazy"
+				/>
+			</div>
+			<figcaption class="caption">El estado sube solo: del módulo al paso y al perfil.</figcaption>
+		</figure>
 	</Seccion>
 
 	<Seccion number={13} title="Varios perfiles en un proyecto">
