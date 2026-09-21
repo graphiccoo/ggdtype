@@ -41,8 +41,6 @@ const svgInicial = arana(
 				data-variable={DESTACADA}
 				data-escala-min={ESCALA.min}
 				data-escala-max={ESCALA.max}
-				data-min-inicial={dos(variable.min as number)}
-				data-max-inicial={dos(variable.max as number)}
 			>
 				<div class="wz-figura-control">
 					<div class="wz-figura-tabla">
@@ -83,9 +81,9 @@ const svgInicial = arana(
 
 					<p class="wz-acciones">
 						<span class="wz-nota">
-							The other seven keep their ranges. Scale {dos(ESCALA.min)}–{dos(ESCALA.max)}.
+							Only Leadership is editable here. Scale {dos(ESCALA.min)}–{dos(ESCALA.max)}.
 						</span>
-						<button class="wz-boton wz-boton-sutil" type="button" data-fig-reset>Reset</button>
+						<button class="wz-boton wz-boton-sutil" type="button" data-fig-reset>Reset ranges</button>
 					</p>
 				</div>
 

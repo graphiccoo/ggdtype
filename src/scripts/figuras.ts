@@ -23,7 +23,9 @@ function montarFiguraVariable(raiz: HTMLElement) {
 	const { leer } = crearLector(escala);
 	const modulo = MODULOS[0];
 
-	/* Los otros siete ejes no se tocan: salen de los datos del caso. */
+	/* Los otros siete ejes no se editan: arrancan con los datos del caso
+	   y, tras un Reset, se quedan en los valores por defecto de la escala. */
+	let porDefecto = false;
 	const dibujar = () => {
 		const ejes: EjeArana[] = modulo.variables.map((variable) =>
 			variable.nombre === destacada
@@ -33,7 +35,11 @@ function montarFiguraVariable(raiz: HTMLElement) {
 						max: leer(max, escala.max),
 						destacado: true,
 					}
-				: { nombre: variable.nombre, min: variable.min, max: variable.max },
+				: {
+						nombre: variable.nombre,
+						min: porDefecto ? escala.min : variable.min,
+						max: porDefecto ? escala.max : variable.max,
+					},
 		);
 
 		contenedor.innerHTML = arana(ejes, {
@@ -47,9 +53,13 @@ function montarFiguraVariable(raiz: HTMLElement) {
 	   configurador: mismo módulo, sin copia. */
 	montarRango({ min, max }, escala, dibujar);
 
+	/* Reset es el del producto: todas las variables vuelven a los valores
+	   por defecto, el mínimo y el máximo de la escala. No devuelve la
+	   figura a su estado de carga. */
 	raiz.querySelector<HTMLButtonElement>('[data-fig-reset]')?.addEventListener('click', () => {
-		min.value = raiz.dataset.minInicial ?? dos(escala.min);
-		max.value = raiz.dataset.maxInicial ?? dos(escala.max);
+		porDefecto = true;
+		min.value = dos(escala.min);
+		max.value = dos(escala.max);
 		dibujar();
 	});
 }

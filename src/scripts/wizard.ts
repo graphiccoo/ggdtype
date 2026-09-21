@@ -233,8 +233,6 @@ interface Fila {
 	/* Los módulos Open average no traen rangos que editar. */
 	min: HTMLInputElement | null;
 	max: HTMLInputElement | null;
-	minInicial: number;
-	maxInicial: number;
 }
 
 function montarTabla(tabla: HTMLElement) {
@@ -253,8 +251,6 @@ function montarTabla(tabla: HTMLElement) {
 			activa: elemento.querySelector<HTMLInputElement>('[data-wz-activa]')!,
 			min: elemento.querySelector<HTMLInputElement>('[data-wz-min]'),
 			max: elemento.querySelector<HTMLInputElement>('[data-wz-max]'),
-			minInicial: aNumero(elemento.dataset.minInicial ?? String(escalaMin)),
-			maxInicial: aNumero(elemento.dataset.maxInicial ?? String(escalaMax)),
 		}),
 	);
 	if (filas.length === 0) return;
@@ -336,13 +332,13 @@ function montarTabla(tabla: HTMLElement) {
 	tabla.parentElement
 		?.querySelector<HTMLButtonElement>('[data-wz-reset-rangos]')
 		?.addEventListener('click', () => {
+			/* Reset es el del producto: las variables seleccionadas vuelven a
+			   los valores por defecto de la escala. La selección no cambia. */
 			filas.forEach((fila) => {
-				fila.activa.checked = true;
-				if (fila.min) fila.min.value = dos(fila.minInicial);
-				if (fila.max) fila.max.value = dos(fila.maxInicial);
-				pintarEstado(fila);
+				if (!fila.activa.checked) return;
+				if (fila.min) fila.min.value = dos(escalaMin);
+				if (fila.max) fila.max.value = dos(escalaMax);
 			});
-			sincronizarTodas();
 			dibujar();
 		});
 }
