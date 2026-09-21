@@ -106,12 +106,13 @@ export function montarHome() {
 
 	const fill = (row: HTMLElement) => {
 		name.textContent = row.dataset.title ?? '';
-		/* El caso en obras no tiene ruta: ninguna portada coincide y el
-		   panel queda con su fondo, sin placeholder. */
+		/* El caso en obras no tiene ruta: su portada se empareja por la
+		   clave `obras`, y "Abrir" lo intercepta más abajo. */
 		const href = row.getAttribute('href') ?? '#';
+		const clave = row.hasAttribute('data-obras') ? 'obras' : href;
 		open.href = href;
 		portadas.forEach((caso) => {
-			caso.hidden = caso.dataset.para !== href;
+			caso.hidden = caso.dataset.para !== clave;
 		});
 	};
 

@@ -22,11 +22,15 @@
      el tono con el que se escribe el título sobre su aura. */
   --blue-800: #153F71;
 
+  /* Verde de la abstracción del Type Specimen Generator. Mismo papel que
+     --orange-800 y --blue-800: la tinta del título sobre su aura. */
+  --green-800: #0B4A32;
+
   /* Resplandor de marca. Estilo de efecto "Sombra resaltada" de Figma:
      0 0 16px del acento al 32%. */
   --shadow-accent: 0 0 16px color-mix(in srgb, var(--color-accent) 32%, transparent);
 
-  /* Grano. Va suelto porque lo usan las dos auras y también la portada
+  /* Grano. Va suelto porque lo usan las auras y también la portada
      que trae su propio fondo en la imagen, donde se superpone solo esto.
      Una copia de la data-URI, no tres. */
   --grano:
@@ -51,6 +55,17 @@
   --aura-fria:
     var(--grano),
     radial-gradient(circle at 18% 24%, rgba(51, 194, 255, 0.45) 0%, rgba(51, 194, 255, 0) 70%),
+    radial-gradient(circle at 82% 18%, rgba(0, 193, 167, 0.32) 0%, rgba(0, 193, 167, 0) 62%),
+    radial-gradient(circle at 46% 88%, rgba(163, 163, 163, 0.26) 0%, rgba(163, 163, 163, 0) 90%),
+    radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
+
+  /* Aura verde: la misma construcción otra vez. La primera mancha pasa a
+     verde y baja a 0,40; turquesa, gris y el naranja de marca se quedan
+     como en la fría. Se nombra por el color: con tres auras la
+     temperatura ya no basta para distinguirlas. */
+  --aura-verde:
+    var(--grano),
+    radial-gradient(circle at 18% 24%, rgba(46, 199, 128, 0.40) 0%, rgba(46, 199, 128, 0) 70%),
     radial-gradient(circle at 82% 18%, rgba(0, 193, 167, 0.32) 0%, rgba(0, 193, 167, 0) 62%),
     radial-gradient(circle at 46% 88%, rgba(163, 163, 163, 0.26) 0%, rgba(163, 163, 163, 0) 90%),
     radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);

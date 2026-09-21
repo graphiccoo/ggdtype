@@ -26,7 +26,7 @@ export const projects: Project[] = [
 		href: '/casos/perfiles',
 	},
 	{
-		title: 'Type Specimen Generator plugin',
+		title: 'Type Specimen Generator',
 		label: 'Personal project',
 		year: '2026',
 	},

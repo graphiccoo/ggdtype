@@ -6,6 +6,7 @@ import PortadaCaso from '../components/PortadaCaso.astro';
 import ObrasOverlay from '../components/ObrasOverlay.astro';
 import portadaInformes from '../assets/portadas/Portada_informes.svg';
 import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
+import portadaTsg from '../assets/portadas/Portada_TSG.svg';
 
 /* Portada de cada caso, emparejada por ruta con su fila de la lista. Sin
    `imagen` se dibuja el placeholder gris hasta que exista la ilustración. */
@@ -13,7 +14,7 @@ const portadas: {
 	href: string;
 	titulo: string;
 	imagen?: ImageMetadata;
-	aura?: 'calida' | 'fria';
+	aura?: 'calida' | 'fria' | 'verde';
 	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
 	fondoCompleto?: boolean;
 }[] = [
@@ -27,6 +28,14 @@ const portadas: {
 		titulo: 'Creación de perfiles para una plataforma de talento',
 		imagen: portadaPerfiles,
 		aura: 'fria',
+	},
+	/* Sin página todavía: se empareja por `data-obras` en vez de por ruta.
+	   La fila abre el overlay de UNDER CONSTRUCTION. */
+	{
+		href: 'obras',
+		titulo: 'Type Specimen Generator',
+		imagen: portadaTsg,
+		aura: 'verde',
 	},
 ];
 
