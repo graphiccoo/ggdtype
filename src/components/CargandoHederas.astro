@@ -1,85 +1,18 @@
 ---
 /*
- * Indicador de carga del visor de PDF: la palabra CARGANDO dibujada sobre
- * una retícula de hederas. Las que forman la palabra se encienden en
- * diagonal; el resto se quedan de fondo al 8%.
+ * Indicador de carga del visor de PDF: la palabra CARGANDO sobre el motor
+ * de hederas (ReticulaHederas + scripts/hederas.ts). Aquí solo vive su
+ * sitio en el visor.
  *
  * Va como HERMANO de `.pdf-paginas`, nunca como hijo: el visor hace
  * `replaceChildren()` sobre ese contenedor antes de pintar, y cualquier
  * cosa que viva dentro desaparece en ese momento.
  */
-/* Vite inlinea el archivo en compilación, así que sustituir el SVG no
-   obliga a tocar este componente y funciona igual en la ruta SSR, donde
-   leer del disco no serviría: /public no viaja dentro de la función. */
-import hederaSvg from '../../public/images/hedera.svg?raw';
-
-/* Cada letra es una matriz de 7x7. Los trazos tienen 2 módulos de grosor,
-   así que se leen a tamaño pequeño. Se escriben como dibujo para poder
-   corregirlas mirándolas. */
-const LETRAS: Record<string, string[]> = {
-	C: ['0111110', '1111111', '1100000', '1100000', '1100000', '1111111', '0111110'],
-	A: ['0111110', '1111111', '1100011', '1111111', '1111111', '1100011', '1100011'],
-	R: ['1111110', '1111111', '1100011', '1111111', '1111110', '1100111', '1100011'],
-	G: ['0111110', '1111111', '1100000', '1101111', '1100111', '1111111', '0111110'],
-	N: ['1100011', '1110011', '1111011', '1111111', '1101111', '1100111', '1100011'],
-	D: ['1111100', '1111110', '1100111', '1100011', '1100111', '1111110', '1111100'],
-	O: ['0111110', '1111111', '1100011', '1100011', '1100011', '1111111', '0111110'],
-};
-
-const PALABRA = 'CARGANDO';
-const FILAS = 7;
-const ANCHO_LETRA = 7;
-const SEPARACION = 1;
-/* 8 letras de 7 columnas con 1 de separación entre ellas. */
-const COLUMNAS = PALABRA.length * ANCHO_LETRA + (PALABRA.length - 1) * SEPARACION;
-
-/* Mapa de celdas vivas: las que forman la palabra. */
-const viva: boolean[][] = Array.from({ length: FILAS }, () => Array(COLUMNAS).fill(false));
-PALABRA.split('').forEach((letra, indice) => {
-	const matriz = LETRAS[letra];
-	const desplazamiento = indice * (ANCHO_LETRA + SEPARACION);
-	matriz.forEach((linea, fila) => {
-		linea.split('').forEach((modulo, columna) => {
-			if (modulo === '1') viva[fila][desplazamiento + columna] = true;
-		});
-	});
-});
-
-/* Del archivo salen todos sus <path> y su viewBox: si el hedera definitivo
-   trae varios trazados, entran todos sin tocar nada aquí. */
-const trazados = [...hederaSvg.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]);
-const caja = hederaSvg.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 55 66';
-if (trazados.length === 0) throw new Error('hedera.svg no tiene ningún <path d="…">');
-
+import ReticulaHederas from './ReticulaHederas.astro';
 ---
 
 <div class="cargando-hederas">
-	{/* El símbolo se define una vez; cada celda lo referencia con <use>. */}
-	<svg class="hedera-definicion" aria-hidden="true" focusable="false">
-		<symbol id="hedera" viewBox={caja}>
-			{trazados.map((d) => <path d={d} fill="currentColor" />)}
-		</symbol>
-	</svg>
-
-	<div class="hedera-reticula" aria-hidden="true" style={`--columnas: ${COLUMNAS}`}>
-		{
-			viva.flatMap((linea, fila) =>
-				linea.map((encendible, columna) => (
-					<svg
-						class="hedera-celda"
-						viewBox={caja}
-						data-viva={encendible ? '' : undefined}
-						data-f={encendible ? fila : undefined}
-						data-c={encendible ? columna : undefined}
-					>
-						<use href="#hedera" />
-					</svg>
-				)),
-			)
-		}
-	</div>
-
-	<p class="hedera-anuncio">Cargando el documento</p>
+	<ReticulaHederas lineas={['CARGANDO']} anuncio="Cargando el documento" />
 </div>
 
 <style>
@@ -94,67 +27,5 @@ if (trazados.length === 0) throw new Error('hedera.svg no tiene ningún <path d=
 		   aire evita que se corten, y por eso aquí no hay overflow: hidden. */
 		padding-inline: 40px;
 		pointer-events: none;
-	}
-
-	/* Solo aloja el <symbol>: no ocupa sitio ni se pinta. */
-	.hedera-definicion {
-		position: absolute;
-		width: 0;
-		height: 0;
-	}
-
-	.hedera-reticula {
-		display: grid;
-		grid-template-columns: repeat(var(--columnas), 1fr);
-		/* 1px, no más: con el ancho fijo el hueco no separa las hederas,
-		   las encoge, y los trazos son de 2 módulos. En cuanto el hueco se
-		   acerca al tamaño del módulo la letra deja de leerse como trazo y
-		   la palabra se disuelve en textura. */
-		gap: 1px;
-		width: min(860px, 100%);
-		/* Es un indicador, no una portada: ocupa una banda y poco más. */
-		transform: skewX(-15deg);
-	}
-
-	.hedera-celda {
-		width: 100%;
-		height: auto;
-		/* La proporción del hedera: las celdas no son cuadradas. */
-		aspect-ratio: 55 / 66;
-		/* Apagada. El mismo naranja de marca, no un gris. */
-		opacity: 0.08;
-		/* Compensa el sesgo de la retícula para que el hedera quede derecho. */
-		transform: skewX(15deg) scale(0.7);
-		transition:
-			opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
-			transform 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
-		color: var(--color-accent);
-	}
-
-	.hedera-celda.esta-encendida {
-		opacity: 1;
-		transform: skewX(15deg) scale(1);
-	}
-
-	/* La retícula es decorativa; esto es lo que se lee en voz alta. */
-	.hedera-anuncio {
-		position: absolute;
-		clip-path: inset(50%);
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		white-space: nowrap;
-	}
-
-	/* Sin animación: la palabra se muestra entera y quieta. */
-	@media (prefers-reduced-motion: reduce) {
-		.hedera-celda {
-			transition: none;
-		}
-
-		.hedera-celda[data-viva] {
-			opacity: 1;
-			transform: skewX(15deg) scale(1);
-		}
 	}
 </style>
