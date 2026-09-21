@@ -9,6 +9,10 @@ interface Props {
 	tipo?: 'website' | 'article';
 	/* Lo que va detrás de contraseña no se indexa ni genera tarjeta. */
 	noindex?: boolean;
+	/* Página pública pero aún en construcción: fuera del índice hasta que
+	   tenga contenido. Solo eso; los enlaces se siguen y la tarjeta
+	   social se mantiene, que no hay nada que proteger. */
+	enConstruccion?: boolean;
 }
 
 const {
@@ -16,6 +20,7 @@ const {
 	description = 'Portfolio de diseño de producto.',
 	tipo = 'website',
 	noindex = false,
+	enConstruccion = false,
 } = Astro.props;
 
 /* `site` está configurado en astro.config.mjs, así que las URL salen
@@ -31,6 +36,7 @@ const imagen = new URL('/images/og-image.png', Astro.site).href;
 		<meta name="description" content={description} />
 
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
+		{enConstruccion && !noindex && <meta name="robots" content="noindex" />}
 
 		{
 			/* Nada de tarjeta social en lo protegido: el contenido es de
