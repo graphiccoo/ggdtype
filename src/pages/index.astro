@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { projects } from '../data/projects';
 import CabeceraSitio from '../components/CabeceraSitio.astro';
 import PortadaCaso from '../components/PortadaCaso.astro';
+import ObrasOverlay from '../components/ObrasOverlay.astro';
 import portadaInformes from '../assets/portadas/Portada_informes.svg';
 import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
 
@@ -49,13 +50,25 @@ const portadas: {
 					{
 						projects.map((project) => (
 							<li>
-								<a class="home-row" href={project.href} data-title={project.title}>
-									<span class="h5 home-row-title">{project.title}</span>
-									<span class="h5 home-row-meta">
-										<span>{project.label}</span>
-										<span>{project.year}</span>
+								{project.href ? (
+									<a class="home-row" href={project.href} data-title={project.title}>
+										<span class="h5 home-row-title">{project.title}</span>
+										<span class="h5 home-row-meta">
+											<span>{project.label}</span>
+											<span>{project.year}</span>
+										</span>
+									</a>
+								) : (
+									/* Sin JS no hay overlay que abrir: la fila queda como
+									   texto. El script la convierte en <button>. */
+									<span class="home-row" data-title={project.title} data-obras>
+										<span class="h5 home-row-title">{project.title}</span>
+										<span class="h5 home-row-meta">
+											<span>{project.label}</span>
+											<span>{project.year}</span>
+										</span>
 									</span>
-								</a>
+								)}
 							</li>
 						))
 					}
@@ -118,6 +131,7 @@ const portadas: {
 			</div>
 		</div>
 	</main>
+	<ObrasOverlay />
 </BaseLayout>
 
 <style>
@@ -182,6 +196,18 @@ const portadas: {
 		padding: 12px 16px;
 		text-decoration: none;
 		white-space: nowrap;
+	}
+
+	/* La fila del caso en obras es un <button>: se le quita todo lo del
+	   navegador para que se vea igual que las filas enlace. */
+	button.home-row {
+		width: 100%;
+		border: 0;
+		background: none;
+		font: inherit;
+		color: inherit;
+		text-align: start;
+		cursor: pointer;
 	}
 
 	/* La tipografía de las dos líneas la pone `h5`. Aquí solo el color,

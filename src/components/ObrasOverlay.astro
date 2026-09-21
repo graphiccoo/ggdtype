@@ -1,0 +1,127 @@
+---
+/*
+ * Overlay del caso que aún no tiene página: UNDER CONSTRUCTION sobre el
+ * motor de hederas del CARGANDO. Lo abre la fila del caso en la home; ver
+ * `src/scripts/obras.ts`.
+ *
+ * Mismo fondo y mismo botón de cierre que el visor de PDF: es el mismo
+ * tipo de pantalla completa.
+ */
+import ReticulaHederas from './ReticulaHederas.astro';
+---
+
+<dialog class="obras" aria-label="Type Specimen Generator: caso en construcción">
+	<div class="obras-contenido">
+		<div class="obras-hederas">
+			<ReticulaHederas
+				lineas={['UNDER', 'CONSTRUCTION']}
+				anuncio="Caso en construcción"
+				simbolo="hedera-obras"
+			/>
+		</div>
+		<p class="caption obras-pie">Tercer caso, en el horno. Los otros dos ya se pueden leer.</p>
+	</div>
+
+	<button class="obras-cerrar" type="button" aria-label="Cerrar">
+		<span class="body-ui">Cerrar</span>
+		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+			<path
+				d="M3 3L13 13M13 3L3 13"
+				stroke="currentColor"
+				stroke-width="1.75"
+				stroke-linecap="round"></path>
+		</svg>
+	</button>
+</dialog>
+
+<style>
+	/* El diálogo cerrado lo oculta el navegador, pero su regla es de origen
+	   UA y pierde contra el display de abajo. */
+	.obras:not([open]) {
+		display: none;
+	}
+
+	.obras {
+		display: flex;
+		position: fixed;
+		inset: 0;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		max-width: 100%;
+		height: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--neutral-50);
+	}
+
+	.obras::backdrop {
+		background: var(--neutral-50);
+	}
+
+	.obras-contenido {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 24px;
+		width: 100%;
+	}
+
+	/*
+	 * CONSTRUCTION, la línea larga, fija el ancho de la retícula; UNDER va
+	 * centrada sobre ella desde la composición. El sesgo saca las esquinas
+	 * de la caja, así que el aire lateral lo pone este padding y en ningún
+	 * punto hay overflow: hidden que las corte.
+	 */
+	.obras-hederas {
+		--reticula-ancho: min(1100px, 100%);
+		/* A 95 columnas, 1px de hueco en un móvil se come la hedera: el
+		   hueco baja con la ventana hasta desaparecer. */
+		--hedera-hueco: clamp(0px, 0.25vw - 1px, 1px);
+
+		display: flex;
+		justify-content: center;
+		width: 100%;
+		padding-inline: 40px;
+	}
+
+	.obras-pie {
+		padding-inline: 16px;
+		text-align: center;
+		color: var(--neutral-500);
+	}
+
+	/* Mismo lenguaje que el cierre del visor de PDF. */
+	.obras-cerrar {
+		display: flex;
+		position: fixed;
+		top: 24px;
+		left: 50%;
+		align-items: center;
+		transform: translateX(-50%);
+		gap: 4px;
+		padding: 8px 16px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+
+	.obras-cerrar svg {
+		display: block;
+		flex: none;
+		width: 16px;
+		height: 16px;
+		color: var(--color-accent);
+	}
+
+	@media (max-width: 760px) {
+		.obras-hederas {
+			padding-inline: 24px;
+		}
+	}
+</style>

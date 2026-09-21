@@ -2,7 +2,9 @@ export interface Project {
 	title: string;
 	label: string;
 	year: string;
-	href: string;
+	/* Sin href el caso aún no tiene página: la fila abre el overlay de
+	   UNDER CONSTRUCTION en lugar de navegar. */
+	href?: string;
 }
 
 /*
@@ -27,6 +29,5 @@ export const projects: Project[] = [
 		title: 'Type Specimen Generator plugin',
 		label: 'Personal project',
 		year: '2026',
-		href: '#',
 	},
 ];
