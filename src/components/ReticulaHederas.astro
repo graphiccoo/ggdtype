@@ -6,7 +6,8 @@
  * resto se quedan de fondo al 8%.
  *
  * Sale sin envoltorio propio: quien lo usa pone el contenedor, su sitio en
- * la página y el ancho, con `--reticula-ancho` y `--hedera-hueco`.
+ * la página y el ancho, con `--reticula-ancho` y `--hedera-hueco`. Tampoco
+ * trae pie: si una pantalla lleva texto debajo, es suyo.
  */
 /* Vite inlinea el archivo en compilación, así que sustituir el SVG no
    obliga a tocar este componente y funciona igual en la ruta SSR, donde
@@ -22,10 +23,18 @@ interface Props {
 	/* Id del <symbol>. Solo hace falta otro si dos retículas conviven en
 	   la misma página. */
 	simbolo?: string;
+	/* Color de las hederas, como valor CSS: `var(--neutral-500)`. Sin él,
+	   el naranja de marca. Las apagadas son el mismo color al 8%, así que
+	   el fondo de la retícula sigue al que se elija. */
+	color?: string;
 }
 
-const { lineas, anuncio, simbolo = 'hedera' } = Astro.props;
+const { lineas, anuncio, simbolo = 'hedera', color } = Astro.props;
 const { columnas, viva } = componerReticula(lineas);
+
+/* El color solo se escribe si se pide: por defecto el marcado queda como
+   estaba y manda el valor de reserva del CSS. */
+const estilo = `--columnas: ${columnas}${color ? `; --hedera-color: ${color}` : ''}`;
 
 /* Del archivo salen todos sus <path> y su viewBox: si el hedera definitivo
    trae varios trazados, entran todos sin tocar nada aquí. */
@@ -41,7 +50,7 @@ if (trazados.length === 0) throw new Error('hedera.svg no tiene ningún <path d=
 	</symbol>
 </svg>
 
-<div class="hedera-reticula" aria-hidden="true" style={`--columnas: ${columnas}`}>
+<div class="hedera-reticula" aria-hidden="true" style={estilo}>
 	{
 		viva.flatMap((linea, fila) =>
 			linea.map((encendible, columna) => (
@@ -87,14 +96,14 @@ if (trazados.length === 0) throw new Error('hedera.svg no tiene ningún <path d=
 		height: auto;
 		/* La proporción del hedera: las celdas no son cuadradas. */
 		aspect-ratio: 55 / 66;
-		/* Apagada. El mismo naranja de marca, no un gris. */
+		/* Apagada: el mismo color que encendida, al 8%, no un gris aparte. */
 		opacity: 0.08;
 		/* Compensa el sesgo de la retícula para que el hedera quede derecho. */
 		transform: skewX(15deg) scale(0.7);
 		transition:
 			opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
 			transform 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
-		color: var(--color-accent);
+		color: var(--hedera-color, var(--color-accent));
 	}
 
 	.hedera-celda.esta-encendida {

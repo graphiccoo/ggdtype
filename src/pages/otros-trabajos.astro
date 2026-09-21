@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CabeceraSitio from '../components/CabeceraSitio.astro';
+import ReticulaHederas from '../components/ReticulaHederas.astro';
+---
+
+<BaseLayout
+	title="Otros trabajos — Guillermo González Delgado"
+	description="Otros trabajos de Guillermo González Delgado. Sección en construcción."
+>
+	<main class="otros col-text">
+		<CabeceraSitio />
+
+		<!-- La cabecera queda fuera del reveal, como en el resto de vistas
+		     de primer nivel: solo anima lo que cambia. -->
+		<section class="otros-contenido reveal-stagger" aria-labelledby="otros-titulo">
+			<h2 id="otros-titulo" class="otros-titulo">Otros trabajos</h2>
+			<div class="otros-hederas">
+				<ReticulaHederas
+					lineas={['UNDER', 'CONSTRUCTION']}
+					anuncio="Sección en construcción"
+					color="var(--neutral-500)"
+				/>
+			</div>
+		</section>
+	</main>
+</BaseLayout>
+
+<style>
+	:global(body) {
+		background: var(--neutral-50);
+	}
+
+	.otros {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		padding-top: var(--page-top);
+	}
+
+	/* El menú ya dice dónde se está: el título es para lectores de
+	   pantalla y para el esquema de la página, no para verse. */
+	.otros-titulo {
+		position: absolute;
+		clip-path: inset(50%);
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	/*
+	 * CONSTRUCTION fija el ancho y ocupa la columna de texto. El sesgo
+	 * saca las esquinas de la caja: este aire las mantiene dentro, y en
+	 * ningún punto hay overflow: hidden que las corte.
+	 */
+	.otros-hederas {
+		--reticula-ancho: 100%;
+		/* A 95 columnas, 1px de hueco en un móvil se come la hedera: el
+		   hueco baja con la ventana hasta desaparecer. */
+		--hedera-hueco: clamp(0px, 0.25vw - 1px, 1px);
+
+		display: flex;
+		justify-content: center;
+		padding-inline: 16px;
+	}
+</style>
+
+<script>
+	import { montarOtrosTrabajos, desmontarOtrosTrabajos } from '../scripts/otros-trabajos';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdOtrosTrabajos', montarOtrosTrabajos);
+	document.addEventListener('astro:before-swap', desmontarOtrosTrabajos);
+</script>

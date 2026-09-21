@@ -1,15 +1,14 @@
 ---
 /*
  * Cabecera y menú, compartidos por las vistas de primer nivel: Work,
- * About y, cuando exista, Other work. El activo sale de la ruta, así que
+ * Otros trabajos y Sobre mí. El activo sale de la ruta, así que
  * no hay que marcarlo a mano en cada página.
  */
 const aqui = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const menu = [
 	{ texto: 'Trabajo', href: '/' },
-	/* Sin página propia todavía. */
-	{ texto: 'Otros trabajos', href: '#' },
+	{ texto: 'Otros trabajos', href: '/otros-trabajos' },
 	{ texto: 'Sobre mí', href: '/about' },
 ];
 ---
