@@ -1,0 +1,377 @@
+---
+import CaseLayout from '../../../layouts/CaseLayout.astro';
+import ArtefactoImagen from '../../../components/ArtefactoImagen.astro';
+import { ARTEFACTOS, PDF } from '../../../casos/informe';
+import Principio from '../../../components/Principio.astro';
+import Seccion from '../../../components/Seccion.astro';
+import Puerta from '../../../components/Puerta.astro';
+
+/* Behind the password, like its Spanish twin: rendered on every request
+   so the middleware can check the cookie. */
+export const prerender = false;
+
+/*
+ * The product's own wording stays in English — it was in English in the
+ * real product. Two artefacts show it half-translated (the section tree
+ * and the empty-state catalogue): that mix is the evidence itself, so it
+ * is left exactly as it was and explained in the caption.
+ */
+const artefacto1Alt =
+	'Comparison of the same variable across the two outputs of the system. The main report, aimed at HR, includes the raw, refined and weighted result, the distribution of weights, the validity of the results and the consultant’s written assessment. The feedback report, aimed at the participant, includes none of those and instead adds advice on how to improve. Both share the definition of the variable, the level reached and the tools it was measured with.';
+
+const artefacto2Alt =
+	'Diagram of the five inputs that could change from one project to another: each client’s competency model, with scales of 1 to 5, 1 to 7 or 1 to 10; the make-up of the journey, from one to ten tests; data arriving over time, including unfinished assessments; the fields written by the consultant, which could be filled in or empty; and the output medium, screen or paginated PDF. The system had to produce a valid report in any combination.';
+
+const artefacto3Alt =
+	'Map of everything the report could contain, section by section, with switches marking which elements were configurable and at what level: those that turned on or off as a whole section, and those that could be removed one by one. Elements with no switch are the ones that stayed fixed. Down the right margin, the name each section had in the previous version of the report.';
+
+const artefacto4Alt =
+	'Comparison of one variable of the report before and after the redistribution. Before, the variable held the result, the feedback and the full detail of the tools with the results of each test and its own data, which made it disproportionately long. After, the variable keeps the result, the feedback and the important details of the tool, while the full detail moves to a new section, Tools and tests, holding the competencies-by-tools matrix and the journey with the data of each test.';
+
+const artefacto41Alt =
+	'The Tools & Tests section of the report. On the left, the participant’s journey test by test, with the variables measured in each one, their results and weights, and a validity block that warns when a test is worth repeating and for what possible reasons. On the right, a matrix crossing the competencies, skills and knowledge assessed with the tools that measured them, showing the score and its weight in each cell.';
+
+const artefacto5Alt =
+	'Catalogue of the report’s empty states grouped by cause, not by section. For each cause it states what the reader is shown and in which sections it appears: a source data point is missing, an assessor has yet to write a field, the participant has not reached that test yet, nothing meets the criterion, and the cases with no empty state where the chart is shown anyway without data.';
+
+const artefacto6Alt =
+	'Comparison of the same variable section of the report in two states. On the left, with all the data complete: score, tools used, evaluator’s assessment, feedback and development advice. On the right, the same section with data pending, where each block is replaced by an empty-state message. The structure, the sections and their positions are identical in both; only the content changes.';
+
+const artefacto7Alt =
+	'Compendium of the report’s empty-state components, grouped by the kind of situation that causes them: incomplete participant metadata, fields waiting for an assessor, sections with nothing to show given the results, profiles without enough data, and phases of the journey not yet completed. Each case has its own message, in Spanish and in English.';
+
+const artefacto8Alt =
+	'Printed version of the report: the whole document laid out across its pages, as it is generated for print.';
+
+const artefacto9Alt =
+	'Model of the report’s information flow: where each piece of data comes from, what it depends on, and what can be known at each point of the process.';
+
+const cifras = [
+	{ cifra: '+150', descriptor: 'Client companies' },
+	{ cifra: '75 k', descriptor: 'Assessments run on the platform' },
+	{ cifra: '45 k', descriptor: 'Registered participants' },
+	{ cifra: '3 years', descriptor: 'From kick-off to rollout' },
+];
+
+const meta = [
+	{ label: 'Role', value: 'Product designer alongside the design lead' },
+	{ label: 'Team', value: '9-10 people in development, front and back' },
+];
+---
+
+<CaseLayout
+	title="Automated report system"
+	year="2023 - 2025"
+	meta={meta}
+	description="How we redesigned the system that generates the reports of a talent assessment platform used by more than 150 companies."
+>
+	<div class="cifras" slot="cabecera">
+		<ul class="cifras-fila">
+			{
+				cifras.map((dato) => (
+					<li>
+						<span class="cifra">{dato.cifra}</span>
+						<span class="caption cifra-descriptor">{dato.descriptor}</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<Seccion number={1} title="The scale">
+		<p>
+			The platform is used by more than 150 companies, each with its own competency model. More
+			than 75,000 assessments have gone through it and there are more than 45,000 registered
+			participants.
+		</p>
+		<p>The report this case is about is the document that comes out of all those assessments.</p>
+	</Seccion>
+
+	<Seccion number={2} title="Two readers with different needs">
+		<p>
+			The report is the document handed over when an assessment ends, and it is read by <strong
+				>two profiles that need different things</strong
+			>.
+		</p>
+		<p>
+			The main report is used by the project manager running the assessment, and it also goes to
+			the client company the assessed person belongs to, or hopes to belong to. That reader needs
+			<strong>the raw detail</strong>: what each test measured, how reliably, where the
+			contradictions are.
+		</p>
+		<p>
+			The assessed person gets a different version. It is not a summary out of convenience: <strong
+				>it is cut on purpose</strong
+			>, because there is information the hiring company does not want its employee to see.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.lectores} alt={artefacto1Alt} />
+	</Seccion>
+
+	<Seccion number={3} title="The brief, and what we found underneath">
+		<p>
+			The project came to us as a visual refresh: the report looked old and needed a pass. Before
+			starting on that, we decided to <strong>stop and understand why the report was not
+			working</strong>.
+		</p>
+		<p>We found three problems, and only one of them was visual.</p>
+		<p>
+			<strong>It could be configured end to end, project by project.</strong> Each project's setup
+			decided which sections and which elements appeared. All that optionality did not give
+			flexibility: it gave noise. Every setup was a barrage of decisions with no criterion
+			ordering them, and the result depended more on who was configuring than on what the project
+			needed.
+		</p>
+		<p>
+			<strong>It was enormously long.</strong> Every variable measured piled up inside its own
+			section the result, the feedback and the tools it had been measured with. All together. That
+			turned each variable into a huge block, the report ballooned, and from sheer length it had
+			stopped being useful.
+		</p>
+		<p>
+			<strong>And visually it was dated.</strong> Receiving that plain, shabby document was no
+			treat, and as data visualisation it fell well short. It needed charts that helped make sense
+			of the results.
+		</p>
+		<p>The third one was the brief. The first and the second were the work.</p>
+	</Seccion>
+
+	<Seccion number={4} title="Why it was hard">
+		<p>
+			This was not redesigning a document. It was <strong>designing a system that generates
+			documents</strong>, one that has to produce a valid one from inputs that change in every case.
+		</p>
+		<p>There were five sources of variability:</p>
+		<p>
+			Every client has its own competency model. The platform is multi-tenant: each company works
+			in isolation, within its own framework. Setup calibrates that framework against the
+			platform's — if the client measures "teamwork" from 1 to 7 and we measure it from 1 to 10,
+			the equivalence has to be established. For design that meant I could take nothing for
+			granted: not the range, not the number of dimensions, not what they were called.
+		</p>
+		<p>
+			The make-up changes. An assessment can have one test or ten; we called the set of tests the
+			journey. Each test produces its result, and those results are aggregated into a general
+			report from which automatic conclusions are drawn. It is not stacking: it is aggregating.
+		</p>
+		<p>
+			Data arrives in pieces. A participant can start and not finish, or take one test in March
+			and the next one in May.
+		</p>
+		<p>
+			There are fields written by the consultant. At the start of the report there are fields that
+			work as general conclusions, which the consultant fills in about the report itself. So there
+			were sections that are sometimes written and sometimes not.
+		</p>
+		<p>
+			And it gets printed. Even though it is a SaaS, HR still prints, so the report also had to
+			work as a paginated PDF.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.variabilidad} alt={artefacto2Alt} />
+	</Seccion>
+
+	<Seccion number={5} title="Separating structure from option">
+		<p>
+			The first thing was deciding which parts define the document and which ones can vary from
+			one project to another.
+		</p>
+		<p>
+			For that we drew a map of everything the report could contain, marking on each element
+			whether it was configurable and at what level: there were sections that turned on or off as
+			a whole, and inside them elements that could be removed one by one.
+		</p>
+		<p>
+			The direction of the sifting was always the same: <strong>remove options</strong>. Every
+			option that disappeared was one less decision in setup and one more criterion fixed in the
+			product, which is where it belonged. We summed it up in a sentence we used a lot during the
+			project:
+		</p>
+		<Principio>A lack of options clears the mind.</Principio>
+		<p>
+			The map put in writing, before anything was designed, what was skeleton — what shows up
+			always, in every project and for every client — and which decisions were taken in setup.
+		</p>
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.arbol}
+			alt={artefacto3Alt}
+			pie="The labels are the real product's, which was half translated: some sections were named in Spanish and some in English. They are left as they were, because that mix is part of what we found."
+		/>
+	</Seccion>
+
+	<Seccion number={6} title="Redistributing what was inside each variable">
+		<p>
+			The length problem came down to <strong>each variable holding too much information</strong>.
+			So we had to decide what stayed inside, what came out, and in what order.
+		</p>
+		<p>
+			What stayed, <strong>ordered by what the reader asks</strong>: which tools measured it, what
+			result each one gave, what that result means — in prose, generated automatically — and
+			whether it is a strength or an area for development. Before, the feedback lived in a
+			separate section, which makes sense if you are the one who built the platform, but not if
+			you are the one reading, because it forces you to jump between sections to answer a single
+			question.
+		</p>
+		<p>
+			What came out was the detail of the tools: the specific results of each test and its own
+			data. That was what blew up the size.
+		</p>
+		<p>
+			But that detail was needed. Some tests give a validity index that tells you whether the
+			person answered reliably, and without it nothing else can be interpreted. So <strong>instead
+			of cutting it, we created a new section</strong>, Tools & Tests, with two things: a matrix
+			crossing competencies with tools, and the participant's journey with the data of each test
+			that matters for reading the assessment.
+		</p>
+		<ArtefactoImagen artefacto={ARTEFACTOS.redistribucion} alt={artefacto4Alt} />
+		<p>
+			The interviews with the consultants who used the report daily were what surfaced this need.
+			Each of them wanted different things, and adding up every request would have left the report
+			as long as it already was.
+		</p>
+		<p>
+			No information was lost, the variables went back to a manageable length, and <strong
+				>something that did not exist before</strong
+			> appeared: a view of the whole process, which turned out to be useful above all for the HR
+			reader.
+		</p>
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.journey}
+			alt={artefacto41Alt}
+			pie="A new section mirroring the participant's journey, holding the data of each tool needed to interpret the report"
+		/>
+	</Seccion>
+
+	<Seccion number={7} title="Empty states: what to show while data is missing">
+		<p>
+			A report that generates itself, over data that arrives at different times, has to decide for
+			every section and every possible state what is shown and what is not. We tackled it as a
+			matrix: the sections crossed with the degrees of completeness, noting the expected behaviour
+			cell by cell. We kept checking the rules, and many of them came out of sessions with the
+			backend team, because they depended on what could be known at each point.
+		</p>
+		<p>
+			One example of the rules that came out. When a competency is measured with two tools and
+			only one has been completed, the result of that tool is shown, and the weighted calculation
+			if it applies, but not the overall result of the competency. The criterion: <strong>partial
+			data that informs is shown; data that would mislead is not</strong>. We wanted to apply
+			similar logic to the charts, although it was not always possible.
+		</p>
+		<ArtefactoImagen artefacto={ARTEFACTOS.vacios} alt={artefacto5Alt} />
+		<p>Out of that came the principle that ended up ordering everything else:</p>
+		<Principio>The skeleton of the report does not change. Only what is inside it does.</Principio>
+		<p>
+			If a section has no data, it appears all the same, with the chart disabled and a line saying
+			there are no results yet. If someone prints it half done, it prints whole with the gaps in
+			plain sight. <strong>No section ever disappears</strong>.
+		</p>
+		<p>
+			That way the reader always recognises the document and knows what is missing. Hiding what
+			was empty would have taken us back to the starting point: a different document every time.
+		</p>
+		<p>
+			This also moved some important commercial lines. The report became customisable in certain
+			branding elements, but not in its structure or in the way it presents information. In
+			exchange, we opened the door for the business to sell ad-hoc reports to the partners that
+			needed them.
+		</p>
+		<p>
+			The sweep also produced a catalogue of empty states ordered by cause, which is not the same
+			as by section: a source data point is missing, an assessor has yet to write a field, the
+			participant has not reached that test yet, or nothing meets the criterion. Each cause has
+			its own treatment and its own text, in two languages.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.estados} alt={artefacto6Alt} />
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.catalogo}
+			alt={artefacto7Alt}
+			pie="Each empty state was written in the product's two languages, so the catalogue shows the Spanish and the English copy side by side."
+		/>
+	</Seccion>
+
+	<Seccion number={8} title="The printed report">
+		<p>
+			HR prints, even though the product is a SaaS. So on top of working on screen, the report had
+			to hold up as a paginated PDF, and we had to decide where each section breaks when it does
+			not fit on a page.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.impreso} alt={artefacto8Alt} />
+	</Seccion>
+
+	<Seccion number={9} title="Working with development">
+		<p>
+			On design there was me, with the design lead supervising. On development there were nine or
+			ten people between front and back. So most of the work was conversation.
+		</p>
+		<p>
+			With backend, four or five people, in joint sessions tracing where each piece of data came
+			from, what depended on what, and what could be known in each state. The empty-state rules
+			<strong>were decided there, not in Figma</strong>.
+		</p>
+		<p>
+			With frontend, four people, negotiating the implementation. Several sections ended up
+			somewhat different from the design, because of standardisation decisions that made sense for
+			maintenance.
+		</p>
+		<p>
+			It did not ship all at once. First came the reorganisation of sections, which was the change
+			with the most impact on use, and after that, in successive releases, the visual layer.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.proceso} alt={artefacto9Alt} />
+	</Seccion>
+
+	<Seccion number={10} title="What happened next">
+		<p>
+			One of our partners asked to <strong>adopt it as their own report</strong>: fixed, not
+			configurable, with a few adaptations.
+		</p>
+		<p>
+			The report became part of the platform's commercial pitch, in both versions: the client's one
+			and the participant's feedback one.
+		</p>
+		<p>
+			It was adopted quickly. We were replacing the daily working document of a team of
+			consultants, which is the kind of thing that usually meets a fair amount of resistance.
+		</p>
+		<p>
+			And there was a success we were not looking for: for the first time, the platform's report
+			existed. A recognisable document, the same one for every client except for what each project
+			configures. We set out to fix the noise and ended up with a mark of identity for the product.
+		</p>
+		<!-- La portada abre el visor propio; el documento no se renderiza
+		     en la página. `data-pdf` es todo lo que hace falta. El PDF está
+		     en inglés, como el producto: no tiene variante traducida. -->
+		<figure class="artefacto-figura col-artifact" slot="artefactos">
+			<Puerta
+				titulo="Final report"
+				nota="The complete report document, as it is handed over when an assessment ends."
+				accion="Open"
+				data-pdf={PDF}
+				aria-label="Open the full report"
+			/>
+		</figure>
+	</Seccion>
+
+	<Seccion number={11} title="What I take away">
+		<p>
+			The brief was visual, and it would have been easy to stop at the brief. Stopping to
+			understand why the report was not working was the most important decision of the project:
+			without it we would have made up a document that still did not work.
+		</p>
+		<p>
+			Giving the user control over everything looks generous and very useful, but there are times
+			when it stops a tool from meeting its purpose and ends up producing a product with no
+			identity. The work was in telling apart what was structure and what should be configurable.
+		</p>
+		<p>
+			A document that generates itself is not a design, it is a system of rules. What had to be
+			defined were not screens, it was the behaviour against every possible input, and making that
+			useful and workable for the different readers who were going to use it.
+		</p>
+		<p>
+			And when everyone wants to add and everyone wants to remove, the content is usually in the
+			wrong place. It may not be surplus at all.
+		</p>
+	</Seccion>
+</CaseLayout>

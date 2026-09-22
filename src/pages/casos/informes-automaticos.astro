@@ -1,5 +1,7 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
+import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
+import { ARTEFACTOS, PDF } from '../../casos/informe';
 import Principio from '../../components/Principio.astro';
 import Seccion from '../../components/Seccion.astro';
 import Puerta from '../../components/Puerta.astro';
@@ -108,17 +110,7 @@ const meta = [
 			La persona evaluada recibe otra versión. No es un resumen por comodidad: <strong>se recorta a
 			propósito</strong>, porque hay información que la empresa contratante no quiere que su empleado vea.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos">
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_1.svg"
-					alt={artefacto1Alt}
-					width="874"
-					height="732"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.lectores} alt={artefacto1Alt} />
 	</Seccion>
 
 	<Seccion number={3} title="El encargo, y lo que encontramos debajo">
@@ -180,17 +172,7 @@ const meta = [
 			Y se imprime. Aunque sea un SaaS, en recursos humanos se sigue imprimiendo, así que el
 			informe tenía que funcionar también como PDF paginado.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_2.svg"
-					alt={artefacto2Alt}
-					width="700"
-					height="471"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.variabilidad} alt={artefacto2Alt} />
 	</Seccion>
 
 	<Seccion number={5} title="Separar estructura de opción">
@@ -213,17 +195,7 @@ const meta = [
 			El mapa dejó por escrito, antes de diseñar nada, qué era esqueleto —lo que aparece siempre,
 			en todos los proyectos y para todos los clientes— y qué decisiones se tomaban en el setup.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_3.svg"
-					alt={artefacto3Alt}
-					width="694"
-					height="412"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.arbol} alt={artefacto3Alt} />
 	</Seccion>
 
 	<Seccion number={6} title="Redistribuir lo que había dentro de cada variable">
@@ -249,17 +221,7 @@ const meta = [
 			matriz que cruza competencias con herramientas, y el journey del participante con los
 			datos de cada prueba relevantes para leer la evaluación.
 		</p>
-		<figure class="artefacto-figura artefacto-en-prosa" data-expandable data-no-zoom>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_4.svg"
-					alt={artefacto4Alt}
-					width="694"
-					height="532"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen artefacto={ARTEFACTOS.redistribucion} alt={artefacto4Alt} />
 		<p>
 			Las entrevistas con los consultores que usaban el informe a diario sirvieron para encontrar
 			esta necesidad. Cada uno quería cosas distintas, y sumar todas las peticiones habría
@@ -270,21 +232,8 @@ const meta = [
 			apareció <strong>algo que antes no existía</strong>: una vista del proceso completo, que resultó útil sobre
 			todo para el perfil de recursos humanos.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-zoom="1.25">
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_4.1.svg"
-					alt={artefacto41Alt}
-					width="694"
-					height="509"
-					loading="lazy"
-				/>
-			</div>
-			<figcaption class="caption">
-				Nueva sección que imitaba el recorrido del participante y donde se contenían los datos
-				propios de cada tool necesarios para la interpretación del informe
-			</figcaption>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.journey} alt={artefacto41Alt}
+			pie="Nueva sección que imitaba el recorrido del participante y donde se contenían los datos propios de cada tool necesarios para la interpretación del informe" />
 	</Seccion>
 
 	<Seccion number={7} title="Empty states: qué enseñar mientras faltan datos">
@@ -303,17 +252,7 @@ const meta = [
 			parcial que informa se enseña; uno que induciría a error, no</strong>. En las gráficas quisimos
 			aplicar una lógica parecida, aunque no siempre fue posible.
 		</p>
-		<figure class="artefacto-figura artefacto-en-prosa">
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/artefacto_5.svg"
-					alt={artefacto5Alt}
-					width="694"
-					height="325"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen artefacto={ARTEFACTOS.vacios} alt={artefacto5Alt} />
 		<p>De ahí salió el principio que acabó ordenando todo lo demás:</p>
 		<Principio>El esqueleto del informe no cambia. Solo cambia lo que hay dentro.</Principio>
 		<p>
@@ -337,27 +276,8 @@ const meta = [
 			participante todavía no ha llegado a esa prueba, o no hay nada que cumpla el criterio. Cada
 			causa tiene su tratamiento y su texto, en dos idiomas.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
-			<!-- La descripción va en el grupo: con role="img" el lector de
-			     pantalla lo anuncia como una sola imagen y no lee dos
-			     descripciones parciales. -->
-			<div class="artefacto-lienzo" role="img" aria-label={artefacto6Alt}>
-				<img src="/api/media/informe/Artefacto6_1.svg" alt="" width="340" height="520" loading="lazy" />
-				<span class="artefacto-separador"></span>
-				<img src="/api/media/informe/Artefacto6_2.svg" alt="" width="340" height="520" loading="lazy" />
-			</div>
-		</figure>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_7.svg"
-					alt={artefacto7Alt}
-					width="700"
-					height="599"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.estados} alt={artefacto6Alt} />
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.catalogo} alt={artefacto7Alt} />
 	</Seccion>
 
 	<Seccion number={8} title="El informe impreso">
@@ -366,22 +286,7 @@ const meta = [
 			en pantalla, el informe tenía que aguantar como PDF paginado, y hubo que decidir por dónde
 			parte cada sección cuando no cabe en una página.
 		</p>
-		<figure
-			class="artefacto-figura col-artifact"
-			slot="artefactos"
-			data-expandable
-			data-zoom="1.6"
-		>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_8.svg"
-					alt={artefacto8Alt}
-					width="694"
-					height="330"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.impreso} alt={artefacto8Alt} />
 	</Seccion>
 
 	<Seccion number={9} title="Trabajar con desarrollo">
@@ -403,17 +308,7 @@ const meta = [
 			No se lanzó de una vez. Primero salió la reorganización de secciones, que era el cambio con
 			más impacto en el uso, y después, en entregas sucesivas, la capa gráfica.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos">
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/informe/Artefacto_9.svg"
-					alt={artefacto9Alt}
-					width="767"
-					height="450"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.proceso} alt={artefacto9Alt} />
 	</Seccion>
 
 	<Seccion number={10} title="Qué pasó después">
@@ -441,7 +336,7 @@ const meta = [
 				titulo="Informe final"
 				nota="Documento completo del informe, tal y como se entrega al terminar una evaluación."
 				accion="Abrir"
-				data-pdf="/api/media/informe/Informe_final.pdf"
+				data-pdf={PDF}
 				aria-label="Abrir el informe completo"
 			/>
 		</figure>
@@ -470,56 +365,3 @@ const meta = [
 	</Seccion>
 </CaseLayout>
 
-<style>
-	/* ARTEFACTO 02 — bloque de cifras. Vive en la cabecera, dentro de
-	   `col-text`, así que los 51px laterales los pone esa columna al
-	   centrar sus 608px. La regla de encima la pone `.case-cabecera`. */
-	.cifras-fila {
-		display: flex;
-		align-items: flex-start;
-		gap: 10px;
-	}
-
-	/* Cuatro cifras en fila no caben por debajo del breakpoint: con
-	   `white-space: nowrap` comprimirlas significa cortarlas. Pasan a dos
-	   filas de dos, atadas a los 760px del proyecto. */
-	@media (max-width: 760px) {
-		/* Rejilla en vez de flex con base calculada: `flex: 1 1 calc(…)` se
-		   minifica a `flex: calc(…)`, que el navegador descarta, y los
-		   elementos vuelven a repartirse por su contenido. Con grid el
-		   reparto es explícito y no hay atajo que lo rompa. */
-		.cifras-fila {
-			display: grid;
-			/* Se ciñen al contenido en vez de repartir el ancho: con `1fr`
-			   cada celda ocupaba la mitad y la cifra dejaba un hueco enorme
-			   a su derecha. El tope de 170px conserva el salto de línea de
-			   los descriptores largos. */
-			grid-template-columns: repeat(2, fit-content(170px));
-			justify-content: center;
-			column-gap: 24px;
-		}
-	}
-
-	.cifras-fila li {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		gap: 4px;
-		align-items: flex-start;
-	}
-
-	.cifra {
-		font-family: var(--font-serif);
-		font-weight: 300; /* Light, con su propio @font-face */
-		font-size: 3rem; /* 48px */
-		line-height: 3.6875rem; /* 59px */
-		color: var(--neutral-800);
-		white-space: nowrap;
-	}
-
-	/* La tipografía la pone `caption`; aquí solo el color. */
-	.cifra-descriptor {
-		color: var(--neutral-600);
-	}
-
-</style>

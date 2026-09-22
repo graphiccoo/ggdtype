@@ -1,14 +1,19 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
+import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
+import { ARTEFACTOS } from '../../casos/perfiles';
 import WizardArtefacto from '../../components/wizard/WizardArtefacto.astro';
 import FiguraVariable from '../../components/wizard/FiguraVariable.astro';
 import FiguraPesos from '../../components/wizard/FiguraPesos.astro';
 import FiguraTipo from '../../components/wizard/FiguraTipo.astro';
 import Seccion from '../../components/Seccion.astro';
+import { textos } from '../../i18n/t';
 
 /* Caso de Panorama: pide contraseña, así que se renderiza en cada
    petición para que el middleware pueda comprobar la cookie. */
 export const prerender = false;
+
+const t = textos('es');
 
 const meta = [
 	{ label: 'Rol', value: 'Product Designer, único diseñador del proyecto' },
@@ -37,10 +42,7 @@ const artefacto4Alt =
 	meta={meta}
 	description="Cómo convertimos la configuración de perfiles de Panorama en algo que el cliente podía usar sin acompañamiento."
 >
-	<p class="caption case-nota" slot="cabecera">
-		Los nombres, marcas y datos de las capturas son ficticios y los materiales están
-		anonimizados; las decisiones que se cuentan son las reales.
-	</p>
+	<p class="caption case-nota" slot="cabecera">{t.caso.confidencialidad}</p>
 
 	<Seccion number={1} title="El contexto">
 		<p>
@@ -61,17 +63,7 @@ const artefacto4Alt =
 			decisiones de modelo las tomamos entre los dos, y todo lo que tocaba al cálculo lo
 			trabajamos con el equipo de backend.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/perfiles/Artefacto_1.svg"
-					alt={artefacto1Alt}
-					width="951"
-					height="612"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.workspace} alt={artefacto1Alt} />
 	</Seccion>
 
 	<Seccion number={2} title="Qué es un perfil">
@@ -100,17 +92,7 @@ const artefacto4Alt =
 			calculaba la plataforma por dentro, y eso hacía que el setup necesitara acompañamiento de
 			alguien de The Key Talent.)
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/perfiles/Artefacto_02.svg"
-					alt={artefacto2Alt}
-					width="951"
-					height="369"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.capa} alt={artefacto2Alt} />
 	</Seccion>
 
 	<Seccion number={3} title="El encargo">
@@ -158,17 +140,7 @@ const artefacto4Alt =
 			trabajamos largo y tendido con backend: era un cambio de paradigma y tenía más trabajo del
 			que parecía.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/perfiles/Artefacto_03.svg"
-					alt={artefacto3Alt}
-					width="951"
-					height="369"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.redondeo} alt={artefacto3Alt} />
 	</Seccion>
 
 	<Seccion number={6} title="Los rangos que no filtraban">
@@ -218,17 +190,7 @@ const artefacto4Alt =
 			cada uno con su forma de calcular—, lo que abría la puerta a perfiles más complejos y
 			específicos.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/perfiles/Artefacto_04.svg"
-					alt={artefacto4Alt}
-					width="951"
-					height="900"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.cadena} alt={artefacto4Alt} />
 	</Seccion>
 
 	<Seccion number={8} title="El recorrido de configuración">
@@ -301,18 +263,8 @@ const artefacto4Alt =
 			variables seleccionadas, o hay variables sin puntuación objetivo), y con una marca verde
 			cuando todo está ready. El estado se ve en el módulo, en el paso y en el workspace.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos" data-expandable data-no-zoom>
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/perfiles/Artefacto_12.svg"
-					alt={artefacto12Alt}
-					width="1120"
-					height="900"
-					loading="lazy"
-				/>
-			</div>
-			<figcaption class="caption">El estado sube solo: del módulo al paso y al perfil.</figcaption>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.estados} alt={artefacto12Alt}
+			pie="El estado sube solo: del módulo al paso y al perfil." />
 	</Seccion>
 
 	<Seccion number={13} title="Varios perfiles en un proyecto">
@@ -326,17 +278,7 @@ const artefacto4Alt =
 			mismo proceso, así que el perfil pasó a ser una entidad del proyecto: se crea, se duplica, se
 			oculta, se borra, y se puede previsualizar desde el workspace sin entrar a editar.
 		</p>
-		<figure class="artefacto-figura col-artifact" slot="artefactos">
-			<div class="artefacto-lienzo">
-				<img
-					src="/api/media/perfiles/Artefacto13_1.svg"
-					alt={artefacto13Alt}
-					width="1400"
-					height="900"
-					loading="lazy"
-				/>
-			</div>
-		</figure>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.varios} alt={artefacto13Alt} />
 	</Seccion>
 
 	<Seccion number={14} title="Qué llegó a producción">
@@ -368,37 +310,3 @@ const artefacto4Alt =
 	</Seccion>
 </CaseLayout>
 
-<style>
-	/* La nota de confidencialidad ocupa el mismo hueco que el bloque de
-	   cifras del informe: dentro del slot de cabecera, sobre la línea. */
-	.case-nota {
-		max-width: var(--width-text);
-		color: var(--neutral-500);
-	}
-
-	/*
-	 * El reset deja las listas sin viñeta ni sangría, y el caso del
-	 * informe no tiene ninguna en prosa, así que no había estilo que
-	 * reutilizar. Esto es lo mínimo para que se lean como lista: hereda
-	 * el cuerpo de `body-read` y solo añade la marca y la separación.
-	 */
-	.lista {
-		margin-top: 8px;
-		padding-left: 18px;
-		list-style: disc;
-	}
-
-	.lista li + li {
-		margin-top: 4px;
-	}
-
-	/*
-	 * Lista seguida de párrafo: el texto arrancaba pegado al último punto.
-	 * Los 8px son los mismos que separan dos párrafos entre sí, así que el
-	 * ritmo de la prosa no cambia al cruzar una lista. Solo aplica cuando
-	 * hay párrafo detrás; una lista que cierra la sección no lleva nada.
-	 */
-	.lista:has(+ p) li:last-child {
-		margin-bottom: 8px;
-	}
-</style>

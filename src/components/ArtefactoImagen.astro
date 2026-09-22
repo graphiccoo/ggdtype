@@ -1,0 +1,59 @@
+---
+/*
+ * Un artefacto de caso: el marco gris con su imagen —o sus dos páginas—
+ * servida por la ruta protegida.
+ *
+ * El montaje (qué archivo, qué medidas, si se amplía y con qué lupa)
+ * vive en el `artefactos.ts` de cada caso, uno solo para los dos
+ * idiomas. Aquí llega ya resuelto, y lo único que cambia entre el
+ * español y el inglés es el texto: el `alt` y el pie.
+ */
+import { media } from '../lib/media';
+import { idiomaDe } from '../i18n/idiomas';
+import type { Artefacto } from '../casos/artefacto';
+
+interface Props {
+	artefacto: Artefacto;
+	alt: string;
+	pie?: string;
+}
+
+const { artefacto, alt, pie } = Astro.props;
+const idioma = idiomaDe(Astro.url);
+
+const paginas = (Array.isArray(artefacto.archivo) ? artefacto.archivo : [artefacto.archivo]).map(
+	(archivo) => media(archivo, idioma),
+);
+const dobles = paginas.length > 1;
+---
+
+<figure
+	class:list={[
+		'artefacto-figura',
+		artefacto.enProsa ? 'artefacto-en-prosa' : 'col-artifact',
+	]}
+	data-expandable={artefacto.expandible ? '' : undefined}
+	data-no-zoom={artefacto.sinLupa ? '' : undefined}
+	data-zoom={artefacto.zoom}
+>
+	{/* Con dos páginas el alt va en el contenedor: lo que se lee es la
+	    composición, no cada mitad por separado. */}
+	<div class="artefacto-lienzo" role={dobles ? 'img' : undefined} aria-label={dobles ? alt : undefined}>
+		{
+			paginas.map((src, indice) => (
+				<>
+					{indice > 0 && <span class="artefacto-separador" />}
+					<img
+						src={src}
+						alt={dobles ? '' : alt}
+						width={artefacto.ancho}
+						height={artefacto.alto}
+						loading="lazy"
+					/>
+				</>
+			))
+		}
+	</div>
+
+	{pie && <figcaption class="caption">{pie}</figcaption>}
+</figure>

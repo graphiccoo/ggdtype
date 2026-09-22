@@ -1,0 +1,90 @@
+/*
+ * Piezas de prosa que usan las páginas de caso, en los dos idiomas. Vive
+ * fuera de las páginas porque el español y el inglés son dos ficheros y
+ * un estilo repetido se desincroniza solo.
+ */
+
+/* La nota de confidencialidad ocupa el mismo hueco que el bloque de
+   cifras del informe: dentro del slot de cabecera, sobre la línea. */
+.case-nota {
+  max-width: var(--width-text);
+  color: var(--neutral-500);
+}
+
+/*
+ * El reset deja las listas sin viñeta ni sangría. Esto es lo mínimo para
+ * que se lean como lista: hereda el cuerpo de `body-read` y solo añade la
+ * marca y la separación.
+ */
+.lista {
+  margin-top: 8px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.lista li + li {
+  margin-top: 4px;
+}
+
+/*
+ * Lista seguida de párrafo: el texto arrancaba pegado al último punto.
+ * Los 8px son los mismos que separan dos párrafos entre sí, así que el
+ * ritmo de la prosa no cambia al cruzar una lista. Solo aplica cuando hay
+ * párrafo detrás; una lista que cierra la sección no lleva nada.
+ */
+.lista:has(+ p) li:last-child {
+  margin-bottom: 8px;
+}
+
+/* ── Bloque de cifras de la cabecera del caso del informe ── */
+
+  /* ARTEFACTO 02 — bloque de cifras. Vive en la cabecera, dentro de
+     `col-text`, así que los 51px laterales los pone esa columna al
+     centrar sus 608px. La regla de encima la pone `.case-cabecera`. */
+  .cifras-fila {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* Cuatro cifras en fila no caben por debajo del breakpoint: con
+     `white-space: nowrap` comprimirlas significa cortarlas. Pasan a dos
+     filas de dos, atadas a los 760px del proyecto. */
+  @media (max-width: 760px) {
+    /* Rejilla en vez de flex con base calculada: `flex: 1 1 calc(…)` se
+       minifica a `flex: calc(…)`, que el navegador descarta, y los
+       elementos vuelven a repartirse por su contenido. Con grid el
+       reparto es explícito y no hay atajo que lo rompa. */
+    .cifras-fila {
+      display: grid;
+      /* Se ciñen al contenido en vez de repartir el ancho: con `1fr`
+         cada celda ocupaba la mitad y la cifra dejaba un hueco enorme
+         a su derecha. El tope de 170px conserva el salto de línea de
+         los descriptores largos. */
+      grid-template-columns: repeat(2, fit-content(170px));
+      justify-content: center;
+      column-gap: 24px;
+    }
+  }
+
+  .cifras-fila li {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+  }
+
+  .cifra {
+    font-family: var(--font-serif);
+    font-weight: 300; /* Light, con su propio @font-face */
+    font-size: 3rem; /* 48px */
+    line-height: 3.6875rem; /* 59px */
+    color: var(--neutral-800);
+    white-space: nowrap;
+  }
+
+  /* La tipografía la pone `caption`; aquí solo el color. */
+  .cifra-descriptor {
+    color: var(--neutral-600);
+  }

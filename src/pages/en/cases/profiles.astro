@@ -1,0 +1,310 @@
+---
+import CaseLayout from '../../../layouts/CaseLayout.astro';
+import ArtefactoImagen from '../../../components/ArtefactoImagen.astro';
+import { ARTEFACTOS } from '../../../casos/perfiles';
+import WizardArtefacto from '../../../components/wizard/WizardArtefacto.astro';
+import FiguraVariable from '../../../components/wizard/FiguraVariable.astro';
+import FiguraPesos from '../../../components/wizard/FiguraPesos.astro';
+import FiguraTipo from '../../../components/wizard/FiguraTipo.astro';
+import Seccion from '../../../components/Seccion.astro';
+import { textos } from '../../../i18n/t';
+
+/* Behind the password, like its Spanish twin: rendered on every request
+   so the middleware can check the cookie. */
+export const prerender = false;
+
+const t = textos('en');
+
+const meta = [
+	{ label: 'Role', value: 'Product Designer, the only designer on the project' },
+	{ label: 'Team', value: 'Design lead on the model decisions, backend on the maths' },
+];
+
+/*
+ * Product names stay in English because they were in English in the real
+ * product: Specific profile, Open average, Modules, Min. score. The
+ * artefacts still carry their Spanish labels burned into the vector; the
+ * alt text is what explains them to an English reader.
+ */
+const artefacto1Alt = "Panorama's Profile Workspace with one configured profile";
+const artefacto2Alt = 'Diagram: the profile as an optional layer between the project and the report';
+const artefacto3Alt =
+	'Diagram of the rounding: the continuous scale above and the five levels below, with 4.45 and 4.50 falling into different levels';
+const artefacto12Alt =
+	'Diagram of the state system: the alert travels up from the variables to the module and from the module to the profile, with the resolved state in green';
+const artefacto13Alt =
+	'Profile Workspace with two profiles: Sales Profile, already configured, and New Profile, still to be set up, each with its Set up button';
+const artefacto4Alt =
+	'Diagram of the decision chain: profile, sections, modules, variables and weight, matched to the steps of the wizard';
+---
+
+<CaseLayout
+	title="Redesigning the search for precise profiles on a platform that assesses thousands of people"
+	year="2025"
+	meta={meta}
+	description="How we turned profile setup in Panorama into something a client could use without being walked through it."
+>
+	<p class="caption case-nota" slot="cabecera">{t.caso.confidencialidad}</p>
+
+	<Seccion number={1} title="The context">
+		<p>
+			Panorama is an assessment platform that The Key Talent offered to its clients. Clients can
+			create projects in which a set of variables is assessed with different tools.
+		</p>
+		<p>
+			Inside a project's configuration panel there is a section for finding or defining a
+			particular combination of results that the company running the project wants the people it
+			assesses to have — in other words, it measures how close or how far each person is from a
+			given profile. This case is about that part of the setup: about how we took it from a
+			feature that had to be explained, or configured by an assistant, to one that could be used
+			without help.
+		</p>
+		<p>
+			I worked as the only product designer, supervised by the design lead: we took the model
+			decisions between the two of us, and everything touching the maths we worked out with the
+			backend team.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.workspace} alt={artefacto1Alt} />
+	</Seccion>
+
+	<Seccion number={2} title="What a profile is">
+		<p>
+			An assessment project measures variables of the participants: competencies, knowledge,
+			skills. That alone is enough to assess people and generate reports.
+		</p>
+		<p>
+			The profile is a layer on top of that, and it is optional: a project could work without a
+			single one. Creating a profile means defining what you are looking for — which variables
+			matter, how much each one matters and what results are expected — and that definition is
+			then reflected in every participant's report: whether that person fits the profile or not.
+		</p>
+		<p>
+			For example: in a sales recruitment process, a "Sales" profile can combine communication,
+			problem solving and customer focus, each with its expected range and its weight. Each
+			candidate's report shows their fit with that profile.
+		</p>
+		<p>
+			The initial problem was that these profiles returned very generous results. A lot of people
+			fell inside the profile, and that came down to a series of roundings happening underneath.
+		</p>
+		<p>
+			(The second problem was setting one up: building a profile properly meant understanding how
+			the platform calculated internally, and that made setup need someone from The Key Talent
+			alongside.)
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.capa} alt={artefacto2Alt} />
+	</Seccion>
+
+	<Seccion number={3} title="The brief">
+		<p>
+			The brief was narrow: make profiles measure properly — there were known problems with the
+			thresholds — and give them a better visual layer while we were at it.
+		</p>
+		<p>
+			The context was larger. The platform had not been born as a SaaS and was moving towards
+			clients configuring their own projects unaided. We realised that project setup, and profile
+			setup in particular, was one of the points where that move got stuck. So we decided not to
+			stop at the brief and to rethink the whole model: how a profile is defined, how it is built,
+			what it contains and how many fit in a project.
+		</p>
+	</Seccion>
+
+	<Seccion number={4} title="What was there">
+		<p>
+			To begin with, this section had another name: it was called Formulas. That made no sense to
+			a user, because it does not describe any goal the user has. So we renamed it Profiles.
+		</p>
+		<p>
+			There was a single way of calculating. Levels from 1 to 5 were defined per variable, and the
+			system checked whether the person fell inside or outside the band on each of the defined
+			variables. It worked, but it had two problems: the rounding thresholds were far too coarse,
+			and the setup process was confusing, to the point where the norm was for someone from The
+			Key Talent to build it for the client.
+		</p>
+	</Seccion>
+
+	<Seccion number={5} title="The rounding problem">
+		<p>
+			Levels 1 to 5 are a rounding of a score. A 4.45 becomes level 4 and a 4.50 becomes level 5:
+			five hundredths put them in different levels. A 4.50 and a 5.00, on the other hand, land in
+			the same one.
+		</p>
+		<p>
+			With a cut that coarse, too many people made it into every profile. An instrument whose
+			whole job was to discriminate between candidates had stopped discriminating.
+		</p>
+		<p>
+			The answer was to define the profile on the real score instead of on the level. We worked it
+			through at length with backend: it was a change of paradigm and it carried more work than it
+			looked.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.redondeo} alt={artefacto3Alt} />
+	</Seccion>
+
+	<Seccion number={6} title="The ranges that filtered nothing">
+		<p>
+			Looking at how real profiles were configured, a pattern showed up: some people set ranges of
+			1 to 5 on every variable. That is, they defined ranges that filtered nothing at all.
+		</p>
+		<p>
+			It was not misuse. These were people who were not after a strict profile: they were after an
+			average of the whole — which was the final result the profile calculation produced, since
+			profiles returned a score on a scale — and the system had no way of expressing that. So they
+			expressed it however they could.
+		</p>
+	</Seccion>
+
+	<Seccion number={7} title="Two kinds of module">
+		<p>
+			The first distinction we had to make was to create a primary unit of calculation and a place
+			for it to live. We defined the types of variable as "places": competencies, knowledge and
+			skills.
+		</p>
+		<p>
+			Once we had the containers, we introduced the smallest unit that makes up the formula that
+			calculates the profile: modules. A profile is made of modules, and each module has a type of
+			calculation:
+		</p>
+		<ul class="lista">
+			<li><strong>Specific profile</strong>: each variable has to fall within a given range.</li>
+			<li>
+				<strong>Open average</strong>: what matters is the whole: the average of the module's
+				variables is calculated, with no ranges.
+			</li>
+		</ul>
+		<p>
+			The first is what the platform already did, now with a name. The second is new, and it picks
+			up exactly what the people with the wide-open ranges were trying to do.
+		</p>
+		<p>
+			Since the type is chosen per module, one profile can combine both: competencies assessed with
+			strict ranges and knowledge with an average.
+		</p>
+		<p>
+			This gave profiles a lot more power. Before, a profile was a single combination of variables
+			with defined ranges. Now it could be made of several combinations — the modules, each with
+			its own way of calculating — which opened the door to more complex, more specific profiles.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.cadena} alt={artefacto4Alt} />
+	</Seccion>
+
+	<Seccion number={8} title="The setup journey">
+		<p>
+			With the model defined, setup was reorganised as a guided process of four steps: Modules,
+			Variables, Weights and Review. The order was not decorative: it is the order in which the
+			decisions have to be taken, because they depend on one another. You cannot choose variables
+			without having decided how they are calculated (the module type), and you cannot hand out
+			weights without knowing how many modules there are.
+		</p>
+		<WizardArtefacto slot="artefactos" />
+	</Seccion>
+
+	<Seccion number={9} title="The variables and the radar">
+		<p>
+			Configuring ranges is, at heart, filling in a table of numbers, and a table of numbers cannot
+			be judged at a glance. That is why the module's radar redraws in real time as the minimums
+			and maximums move: the shape of the profile appears as it is being defined.
+		</p>
+		<p>The rules around it:</p>
+		<ul class="lista">
+			<li>Minimums and maximums can only be edited if the variable is selected.</li>
+			<li>
+				By default they start at the minimum and maximum of the project's scale — the scale varies
+				from project to project.
+			</li>
+			<li>
+				In Open average modules the radar shows only the variables, with no ranges, because ranges
+				do not apply there.
+			</li>
+		</ul>
+		<FiguraVariable slot="artefactos" />
+	</Seccion>
+
+	<Seccion number={10} title="The weights">
+		<p>
+			Each module carries a weight in the profile, and the weights have to add up to 100%. On
+			arriving at this step they come split evenly.
+		</p>
+		<p>
+			During setup it is normal to play with the weights. And after moving a lot of them, squaring
+			the 100% by hand can get uncomfortable. That is why we decided to include a "Reset weights":
+			it returns the split to its even starting point and you begin again. While the total is not
+			100%, it is flagged in red and you cannot move on.
+		</p>
+		<FiguraPesos slot="artefactos" />
+	</Seccion>
+
+	<Seccion number={11} title="Switching the module type">
+		<p>
+			The module type can be switched while the module is empty. If the module already has ranges
+			defined and it is switched to Open average, that range information is lost — the two types
+			store different things — so we defined a system for validating destructive decisions. From
+			the Weights step onwards the module type can no longer be switched unless you go back.
+		</p>
+		<p>
+			The Review step follows the same line: nothing is edited there. It shows the complete profile
+			— every module unfolded with its radar, its type and its weight — to be checked before
+			finishing, but any change sends you back to the step it belongs to. Every decision is taken
+			in its place, and only in its place.
+		</p>
+		<FiguraTipo slot="artefactos" />
+	</Seccion>
+
+	<Seccion number={12} title="When a profile is ready">
+		<p>
+			An incomplete profile is not discovered at the end, it is flagged from the start. We marked
+			with an alert the modules with configuration pending, with the causes spelled out (no
+			variables selected, or variables with no target score), and with a green mark when everything
+			is ready. The state shows on the module, on the step and in the workspace.
+		</p>
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.estados}
+			alt={artefacto12Alt}
+			pie="The state travels up on its own: from the module to the step and to the profile."
+		/>
+	</Seccion>
+
+	<Seccion number={13} title="Several profiles in one project">
+		<p>
+			Here we realised we needed a place for those profiles to live, so we created the "Profile
+			Workspace". A place where you could physically see the project's profiles, as objects, with
+			their configuration states.
+		</p>
+		<p>
+			Before, one or two profiles fitted per project. Clients were looking for more than one
+			profile in the same process, so the profile became an entity of the project: it is created,
+			duplicated, hidden, deleted, and it can be previewed from the workspace without going in to
+			edit it.
+		</p>
+		<ArtefactoImagen slot="artefactos" artefacto={ARTEFACTOS.varios} alt={artefacto13Alt} />
+	</Seccion>
+
+	<Seccion number={14} title="What made it to production">
+		<p>
+			Almost everything made it to production. The profile workspace was still pending deployment
+			when I left the company.
+		</p>
+	</Seccion>
+
+	<Seccion number={15} title="What I take away">
+		<ul class="lista">
+			<li>
+				Naming things is part of design. While the platform had only one way of calculating, that
+				way had no name, and with no name it could not be explained in the interface or offered an
+				alternative. "Formulas" became "profiles" because that was what people came looking for.
+			</li>
+			<li>
+				A repeated workaround is a request nobody has put into words. The people opening their
+				ranges all the way were not using the tool badly: they were asking, without knowing it,
+				for an average, with the means they had.
+			</li>
+			<li>
+				Never stop at the brief; ask whether there is a layer underneath — even a conceptual one —
+				that is failing. The brief asked for the measurement to be fixed and the visuals improved.
+				To do either properly we had to go one layer down: to what was being measured, and how.
+			</li>
+		</ul>
+	</Seccion>
+</CaseLayout>
+
