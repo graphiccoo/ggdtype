@@ -1,0 +1,67 @@
+import { POR_DEFECTO, idiomaDe, type Idioma } from './idiomas';
+
+/*
+ * El mapa de rutas equivalentes: única fuente de verdad del i18n.
+ *
+ * De aquí salen el selector de idioma, las etiquetas hreflang y lo que
+ * el sitemap declara como alternativas. Si una página no tiene todavía
+ * traducción, se deja su idioma sin entrada y todo lo demás se entera
+ * por el mismo sitio, en vez de por una lista paralela que se olvida.
+ *
+ * Las rutas se escriben sin barra final, salvo la raíz de cada idioma.
+ */
+export interface Equivalencia {
+	es: string;
+	/* Sin `en` todavía: esa página solo existe en español. */
+	en?: string;
+}
+
+export const RUTAS: Equivalencia[] = [
+	{ es: '/', en: '/en/' },
+	{ es: '/about', en: '/en/about' },
+	{ es: '/otros-trabajos', en: '/en/other-work' },
+	{ es: '/casos/informes-automaticos', en: '/en/cases/automated-reports' },
+	{ es: '/casos/perfiles', en: '/en/cases/profiles' },
+];
+
+const normalizar = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
+
+/* `/en` y `/en/` son la misma página; la raíz de cada idioma es el
+   único sitio donde la barra final cuenta como parte del nombre. */
+const raizDe = (idioma: Idioma) => (idioma === POR_DEFECTO ? '/' : `/${idioma}/`);
+
+function entradaDe(pathname: string): Equivalencia | undefined {
+	const ruta = normalizar(pathname);
+	return RUTAS.find(
+		(entrada) => normalizar(entrada.es) === ruta || (entrada.en && normalizar(entrada.en) === ruta),
+	);
+}
+
+/*
+ * A dónde lleva el selector de idioma desde esta página.
+ *
+ * Fallback, documentado en un solo sitio: si la página no existe en el
+ * idioma pedido, se va a la portada de ese idioma —nunca a un 404, y
+ * nunca en silencio: `traducida` es false y quien lo pinta avisa de que
+ * ese contenido solo está en el otro idioma.
+ */
+export function equivalente(pathname: string, destino: Idioma) {
+	const entrada = entradaDe(pathname);
+	const href = entrada?.[destino];
+	if (href) return { href, traducida: true };
+	return { href: raizDe(destino), traducida: false };
+}
+
+/*
+ * Las alternativas de esta página, para hreflang. Solo las que existen
+ * de verdad: declarar una traducción que no está es mentir al buscador.
+ * Devuelve undefined si la página no está en el mapa (por ejemplo la
+ * pantalla de acceso, que además va con noindex).
+ */
+export function alternativas(pathname: string): Equivalencia | undefined {
+	return entradaDe(pathname);
+}
+
+/* Las páginas de caso son SSR y las sirve el middleware por rewrite: su
+   idioma sale de la ruta pedida, no de la plantilla. */
+export { idiomaDe };

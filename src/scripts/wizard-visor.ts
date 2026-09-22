@@ -1,3 +1,4 @@
+import { textosCliente } from './textos-cliente';
 /*
  * El configurador dentro de su overlay.
  *
@@ -36,7 +37,7 @@ export function montarVisorWizard() {
 		boton.type = 'button';
 		boton.className = aspa.className;
 		boton.innerHTML = aspa.innerHTML;
-		boton.setAttribute('aria-label', 'Cerrar el configurador');
+		boton.setAttribute('aria-label', textosCliente().cerrarConfigurador);
 		aspa.replaceWith(boton);
 		boton.addEventListener('click', () => cerrarVisor());
 	}

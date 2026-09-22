@@ -1,4 +1,5 @@
 ---
+import { textos } from '../../i18n/t';
 /*
  * El configurador en la página: una puerta que lo abre a proporción
  * completa, el mismo patrón que el informe con su visor de PDF.
@@ -10,6 +11,8 @@
  */
 import Puerta from '../Puerta.astro';
 import Wizard from './Wizard.astro';
+
+const t = textos(Astro.url);
 ---
 
 <figure class="artefacto-figura col-artifact" data-wz-puerta hidden>
@@ -18,7 +21,7 @@ import Wizard from './Wizard.astro';
 		nota="Los 4 pasos del wizard, reconstruidos. Con algo de interacción."
 		accion="Ver funcionamiento"
 		data-wz-abrir
-		aria-label="Ver el configurador en funcionamiento"
+		aria-label={t.wizard.abrir}
 	/>
 </figure>
 
@@ -26,7 +29,7 @@ import Wizard from './Wizard.astro';
 	<Wizard />
 </div>
 
-<dialog class="wz-overlay" aria-label="El configurador, en funcionamiento" data-wz-dialogo>
+<dialog class="wz-overlay" aria-label={t.wizard.dialogo} data-wz-dialogo>
 	<div class="wz-overlay-caja" data-wz-destino></div>
 	<button class="wz-overlay-cerrar" type="button" data-wz-cerrar>
 		<span class="body-ui">Cerrar</span>

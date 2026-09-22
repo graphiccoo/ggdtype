@@ -9,10 +9,13 @@
  * cosa que viva dentro desaparece en ese momento.
  */
 import ReticulaHederas from './ReticulaHederas.astro';
+import { textos } from '../i18n/t';
+
+const t = textos(Astro.url);
 ---
 
 <div class="cargando-hederas">
-	<ReticulaHederas lineas={['CARGANDO']} anuncio="Cargando el documento" />
+	<ReticulaHederas lineas={['CARGANDO']} anuncio={t.pdf.cargando} />
 </div>
 
 <style>

@@ -15,6 +15,9 @@ import PasoVariables from './PasoVariables.astro';
 import PasoWeights from './PasoWeights.astro';
 import PasoReview from './PasoReview.astro';
 import { PASOS, PERFIL } from '../../data/wizard-perfiles';
+import { textos } from '../../i18n/t';
+
+const t = textos(Astro.url);
 ---
 
 <figure class="artefacto-figura">
@@ -77,7 +80,7 @@ import { PASOS, PERFIL } from '../../data/wizard-perfiles';
 
 								{/* Sin JS cada paso apilado lleva su pie; con JS lo lleva
 								    el de fuera, que cambia con el paso activo. */}
-								<p class="body-ui wz-pie wz-pie-panel">{paso.pie}</p>
+								<p class="body-ui wz-pie wz-pie-panel">{t.wizard.pasos[paso.clave]}</p>
 							</section>
 						))
 					}
@@ -93,7 +96,7 @@ import { PASOS, PERFIL } from '../../data/wizard-perfiles';
 			</div>
 		</div>
 
-		<p class="body-ui wz-pie" data-wz-pie hidden>{PASOS[0].pie}</p>
+		<p class="body-ui wz-pie" data-wz-pie hidden>{t.wizard.pasos[PASOS[0].clave]}</p>
 	</div>
 </figure>
 

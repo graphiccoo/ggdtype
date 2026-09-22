@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CabeceraSitio from './CabeceraSitio.astro';
+import { idiomaDe } from '../i18n/idiomas';
+import { textos } from '../i18n/t';
+
+interface Props {
+	/* La prosa es de cada idioma; el armazón, común. */
+	parrafos: string[];
+}
+
+const { parrafos } = Astro.props;
+const t = textos(idiomaDe(Astro.url));
+
+const contacto = [
+	/* Sin `externo`: un mailto abriría una pestaña vacía antes de lanzar
+	   el cliente de correo. */
+	{ texto: 'Email', href: 'mailto:graphiccoo@gmail.com', externo: false },
+	{
+		texto: 'LinkedIn',
+		href: 'https://www.linkedin.com/in/guillermo-gonzalez-delgado-ggdtype/',
+		externo: true,
+	},
+];
+---
+
+<BaseLayout title={t.sobreMi.metaTitulo} description={t.sobreMi.metaDescripcion}>
+	<main class="about col-text">
+		<CabeceraSitio />
+
+		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
+		     vistas y replayear su entrada en cada navegación se ve como un
+		     parpadeo. Solo anima lo que cambia. -->
+		<div class="about-contenido reveal-stagger">
+			<div class="about-cuerpo body-ui">
+			{parrafos.map((parrafo) => <p>{parrafo}</p>)}
+			</div>
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	:global(body) {
+		background: var(--neutral-50);
+	}
+
+	.about {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		padding-top: var(--page-top);
+	}
+
+	/* Entre párrafos, la misma separación que en el cuerpo del caso. */
+	.about-cuerpo {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		color: var(--color-ink);
+	}
+
+	/* El contenido que sí anima. Conserva el ritmo de 40px que antes daba
+	   el <main>, ahora que la cabecera vive fuera de este contenedor. */
+	.about-contenido {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+
+	.about-contacto {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.about-contacto-etiqueta {
+		color: var(--neutral-500);
+	}
+
+	.about-enlaces {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+	}
+
+	.about-enlace {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	.about-enlace:hover,
+	.about-enlace:focus-visible {
+		text-decoration: underline;
+	}
+
+	.about-enlace svg {
+		display: block;
+		flex: none;
+		width: 14px;
+		height: 14px;
+	}
+</style>

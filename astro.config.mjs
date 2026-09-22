@@ -19,14 +19,35 @@ export default defineConfig({
 	/* El sitemap solo lista lo público. Los casos protegidos y el login
 	   ya son SSR, así que hoy no llegarían aquí de todos modos, pero el
 	   filtro es explícito para que un caso nuevo no se cuele por olvido. */
+	/* Español sin prefijo e inglés en /en/. No hay redirección por
+	   Accept-Language: el cambio de idioma es siempre explícito. */
+	i18n: {
+		defaultLocale: 'es',
+		locales: ['es', 'en'],
+		routing: { prefixDefaultLocale: false },
+	},
 	integrations: [
 		sitemap({
+			/* Declara las alternativas hreflang de cada URL listada. */
+			i18n: {
+				defaultLocale: 'es',
+				locales: { es: 'es-ES', en: 'en' },
+			},
+			/* El sitemap solo lista lo público e indexable, en los dos
+			   idiomas: fuera los casos y la pantalla de acceso, que piden
+			   contraseña, y fuera /otros-trabajos, que lleva noindex
+			   mientras esté en construcción. */
 			filter: (pagina) => {
 				const { pathname } = new URL(pagina);
+				const sinIdioma = pathname.replace(/^\/en(?=\/|$)/, '') || '/';
 				return (
-					!pathname.startsWith('/casos/') &&
-					!pathname.startsWith('/acceso') &&
-					!pathname.startsWith('/api/')
+					!sinIdioma.startsWith('/casos/') &&
+					!sinIdioma.startsWith('/cases/') &&
+					!sinIdioma.startsWith('/acceso') &&
+					!sinIdioma.startsWith('/access') &&
+					!sinIdioma.startsWith('/api/') &&
+					!sinIdioma.startsWith('/otros-trabajos') &&
+					!sinIdioma.startsWith('/other-work')
 				);
 			},
 		}),

@@ -8,6 +8,7 @@
  * se redibuja.
  */
 import CampoRango from './CampoRango.astro';
+import { textos } from '../../i18n/t';
 import { arana } from '../../lib/arana';
 import { ESCALA, MODULOS } from '../../data/wizard-perfiles';
 
@@ -30,6 +31,8 @@ const svgInicial = arana(
 		titulo: `Rangos del módulo ${modulo.nombre}`,
 	},
 );
+
+const t = textos(Astro.url);
 ---
 
 <figure class="artefacto-figura col-artifact" slot="artefactos">
@@ -92,9 +95,7 @@ const svgInicial = arana(
 		</div>
 	</div>
 
-	<p class="body-ui wz-pie-figura">
-		Una sola variable: mueve su rango y la banda se redibuja.
-	</p>
+	<p class="body-ui wz-pie-figura">{t.wizard.figuras.variable}</p>
 </figure>
 
 <style>

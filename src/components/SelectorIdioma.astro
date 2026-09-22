@@ -1,0 +1,100 @@
+---
+/*
+ * Selector de idioma: un segmentado ES/EN.
+ *
+ * Son dos enlaces, no un control: sin JavaScript funciona igual, y cada
+ * idioma de cada página tiene su URL, que se puede compartir.
+ *
+ * A dónde lleva cada uno lo decide el mapa de rutas. Si la página no
+ * existe en el otro idioma, el enlace va a la portada de ese idioma y lo
+ * dice en su `title`, en vez de llevar a un 404 o desaparecer sin
+ * explicación.
+ */
+import { ETIQUETA, IDIOMAS, idiomaDe, type Idioma } from '../i18n/idiomas';
+import { equivalente } from '../i18n/rutas';
+import { textos } from '../i18n/t';
+
+const actual = idiomaDe(Astro.url);
+const t = textos(actual);
+
+const aviso: Record<Idioma, string> = {
+	es: t.idioma.soloEnEspanol,
+	en: t.idioma.soloEnIngles,
+};
+
+const segmentos = IDIOMAS.map((idioma) => {
+	const { href, traducida } = equivalente(Astro.url.pathname, idioma);
+	return {
+		idioma,
+		href,
+		activo: idioma === actual,
+		/* La página no está en ese idioma: el enlace lleva a su portada y
+		   el title lo explica. */
+		aviso: traducida ? undefined : aviso[actual],
+	};
+});
+---
+
+<nav class="idiomas" aria-label={t.idioma.etiqueta}>
+	{
+		segmentos.map((segmento) => (
+			<a
+				class:list={['idioma', segmento.activo && 'is-activo']}
+				href={segmento.href}
+				hreflang={segmento.idioma}
+				lang={segmento.idioma}
+				title={segmento.aviso}
+				aria-current={segmento.activo ? 'true' : undefined}
+			>
+				{ETIQUETA[segmento.idioma]}
+			</a>
+		))
+	}
+</nav>
+
+<style>
+	/* El carril: sin borde, solo el fondo. */
+	.idiomas {
+		display: inline-flex;
+		align-items: center;
+		width: fit-content;
+		border-radius: 8px;
+		background: var(--neutral-100);
+	}
+
+	/*
+	 * Cada segmento mide 50x36, que es lo que mide en el component set:
+	 * el conjunto son 100. Los 36 de alto salen del padding vertical de 8
+	 * más la línea de 20; el ancho va fijo, porque con los 24 de padding
+	 * horizontal que decía la especificación el segmento se iría a 67 y
+	 * el carril a 134.
+	 */
+	.idioma {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 50px;
+		padding-block: 8px;
+		border-radius: 8px;
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.9375rem; /* 15px */
+		line-height: 1.25rem; /* 20px */
+		color: var(--neutral-400);
+		text-decoration: none;
+	}
+
+	/* El activo se levanta del carril: fondo blanco y el resplandor de
+	   marca, que ya existe como token. */
+	.idioma.is-activo {
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		color: var(--orange-700);
+	}
+
+	/* El inactivo solo cambia de tinta al señalarlo: el fondo blanco es
+	   del estado activo y usarlo aquí confundiría los dos. */
+	.idioma:not(.is-activo):hover {
+		color: var(--neutral-600);
+	}
+</style>

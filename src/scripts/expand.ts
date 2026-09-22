@@ -1,4 +1,5 @@
 import { createGracePeriod } from './hover';
+import { textosCliente } from './textos-cliente';
 import { createScrollLock } from './scroll-lock';
 import { prefersReducedMotion } from './scroll';
 
@@ -29,6 +30,7 @@ const LENS_CLAMP = false;
 const EXPAND_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 1H1v5M10 1h5v5M15 10v5h-5M1 10v5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 export function initExpandableArtefactos() {
+	const textos = textosCliente();
 	const figures = document.querySelectorAll<HTMLElement>('figure[data-expandable]');
 	if (figures.length === 0) return;
 
@@ -280,8 +282,8 @@ export function initExpandableArtefactos() {
 		const button = document.createElement('button');
 		button.type = 'button';
 		button.className = 'expand-trigger';
-		button.setAttribute('aria-label', 'Ampliar imagen del artefacto');
-		button.innerHTML = `<span class="body-ui">Expandir</span>${EXPAND_ICON}`;
+		button.setAttribute('aria-label', textos.ampliar);
+		button.innerHTML = `<span class="body-ui">${textos.expandir}</span>${EXPAND_ICON}`;
 		button.addEventListener('click', () => open(button, frame));
 
 		frame.appendChild(button);

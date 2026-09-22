@@ -8,25 +8,25 @@
  * tipo de pantalla completa.
  */
 import ReticulaHederas from './ReticulaHederas.astro';
+import { textos } from '../i18n/t';
+
+const t = textos(Astro.url);
 ---
 
-<dialog class="obras" aria-label="Type Specimen Generator: caso en construcción">
+<dialog class="obras" aria-label={t.obras.dialogo}>
 	<div class="obras-contenido">
 		<div class="obras-hederas">
 			<ReticulaHederas
 				lineas={['UNDER', 'CONSTRUCTION']}
-				anuncio="Caso en construcción"
+				anuncio={t.obras.anuncio}
 				simbolo="hedera-obras"
 			/>
 		</div>
-		<p class="caption obras-pie">
-			Diseñé un plugin de Figma que genera specimens tipográficos. El caso se está escribiendo;
-			los otros dos ya se pueden leer.
-		</p>
+		<p class="caption obras-pie">{t.obras.pie}</p>
 	</div>
 
-	<button class="obras-cerrar" type="button" aria-label="Cerrar">
-		<span class="body-ui">Cerrar</span>
+	<button class="obras-cerrar" type="button" aria-label={t.obras.cerrar}>
+		<span class="body-ui">{t.obras.cerrar}</span>
 		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 			<path
 				d="M3 3L13 13M13 3L3 13"

@@ -1,0 +1,105 @@
+/*
+ * El chrome del sitio en español: menú, overlays, avisos y los textos de
+ * las piezas que comparten los dos idiomas (el configurador y sus
+ * figuras viven en los dos casos y no se duplican).
+ *
+ * Es el diccionario de referencia: `ui.en.ts` se declara con su tipo, así
+ * que al añadir una clave aquí el inglés deja de compilar hasta que se
+ * traduce. No hay claves sueltas que se queden atrás en silencio.
+ *
+ * Lo que NO está aquí: la UI y los datos del producto Panorama (Modules,
+ * Specific profile, Min. score, Sales…). Estaban en inglés en el producto
+ * real y se quedan en inglés también en la versión española: traducirlos
+ * falsearía la evidencia.
+ */
+export const ui = {
+	menu: {
+		trabajo: 'Trabajo',
+		otrosTrabajos: 'Otros trabajos',
+		sobreMi: 'Sobre mí',
+		irAlInicio: 'Ir a la página de inicio',
+	},
+	idioma: {
+		etiqueta: 'Idioma',
+		soloEnEspanol: 'Este contenido solo está en español',
+		soloEnIngles: 'Este contenido solo está en inglés',
+	},
+	portada: {
+		metaTitulo: 'Guillermo González Delgado — Digital product designer',
+		metaDescripcion:
+			'Diseñador de producto digital. Seis años diseñando SaaS B2B y producto interno para grandes empresas.',
+	},
+	sobreMi: {
+		metaTitulo: 'Sobre mí — Guillermo González Delgado',
+		metaDescripcion:
+			'Quién soy, de dónde vengo y cómo trabajo. Diseñador de producto digital con base en la tipografía y el diseño de sistemas.',
+		contacto: 'Contáctame',
+	},
+	home: {
+		abrir: 'Abrir',
+		cerrarVistaPrevia: 'Cerrar vista previa',
+		saludo: 'Hi, I am',
+		rol: 'Digital product designer',
+	},
+	caso: {
+		volver: 'Volver a la portada',
+		volverArriba: 'Volver arriba',
+		confidencialidad:
+			'Los nombres, marcas y datos de las capturas son ficticios y los materiales están anonimizados; las decisiones que se cuentan son las reales.',
+	},
+	artefacto: {
+		expandir: 'Expandir',
+		ampliar: 'Ampliar imagen del artefacto',
+		ampliado: 'Artefacto ampliado',
+		cerrar: 'Cerrar',
+	},
+	pdf: {
+		dialogo: 'Documento a pantalla completa',
+		cerrar: 'Cerrar',
+		cerrarDocumento: 'Cerrar el documento',
+		cargando: 'Cargando el documento',
+		error: 'No se ha podido cargar el documento.',
+	},
+	obras: {
+		dialogo: 'Type Specimen Generator: caso en construcción',
+		anuncio: 'Caso en construcción',
+		cerrar: 'Cerrar',
+		pie: 'Diseñé un plugin de Figma que genera specimens tipográficos. El caso se está escribiendo; los otros dos ya se pueden leer.',
+	},
+	otrosTrabajos: {
+		titulo: 'Otros trabajos',
+		anuncio: 'Sección en construcción',
+		metaTitulo: 'Otros trabajos — Guillermo González Delgado',
+		metaDescripcion: 'Otros trabajos de Guillermo González Delgado. Sección en construcción.',
+	},
+	acceso: {
+		metaTitulo: 'Acceso — ggdtype',
+		metaDescripcion: 'Este contenido está protegido.',
+		titulo: 'Este proyecto está protegido',
+		nota: 'Introduce la contraseña para verlo.',
+		etiqueta: 'Contraseña',
+		error: 'La contraseña no es correcta.',
+		entrar: 'Entrar',
+	},
+	/* El configurador de Perfiles: los rótulos del producto se quedan en
+	   inglés; lo que se traduce son los pies, que son voz del autor. */
+	wizard: {
+		abrir: 'Ver el configurador en funcionamiento',
+		dialogo: 'El configurador, en funcionamiento',
+		cerrar: 'Cerrar',
+		cerrarConfigurador: 'Cerrar el configurador',
+		pasos: {
+			modules: 'Se decide cuántos módulos hay y cómo calcula cada uno.',
+			variables: 'Cada variable define su rango sobre la puntuación real. Muévelos.',
+			weights: 'Se reparte el peso de cada módulo. La suma debe ser 100%.',
+			review: 'Aquí no se edita nada: solo se revisa antes de terminar.',
+		},
+		figuras: {
+			variable: 'Una sola variable: mueve su rango y la banda se redibuja.',
+			pesos: 'Si la suma no es 100%, el sistema lo marca y no deja avanzar.',
+			tipo: 'Cambiar de tipo borra los rangos.',
+		},
+	},
+} as const;
+
+export type Ui = typeof ui;

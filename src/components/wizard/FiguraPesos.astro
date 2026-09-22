@@ -7,10 +7,13 @@
  * marcado lleva los mismos `data-wz-*` que el paso, así que la valida el
  * script del wizard sin una segunda copia de la regla.
  */
+import { textos } from '../../i18n/t';
 import BarraTotal from './BarraTotal.astro';
 import CampoPeso from './CampoPeso.astro';
 import TarjetaModulo from './TarjetaModulo.astro';
 import { MODULOS } from '../../data/wizard-perfiles';
+
+const t = textos(Astro.url);
 ---
 
 <figure class="artefacto-figura col-artifact" slot="artefactos">
@@ -32,9 +35,7 @@ import { MODULOS } from '../../data/wizard-perfiles';
 		</div>
 	</div>
 
-	<p class="body-ui wz-pie-figura">
-		Si la suma no es 100%, el sistema lo marca y no deja avanzar.
-	</p>
+	<p class="body-ui wz-pie-figura">{t.wizard.figuras.pesos}</p>
 </figure>
 
 <style>

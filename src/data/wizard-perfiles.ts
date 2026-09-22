@@ -87,13 +87,18 @@ export const unidadDe = (categoria: Categoria) => categoria.toLowerCase();
 
 /*
  * Los cuatro pasos. El encabezado y el texto son los del wizard real,
- * leídos de los frames; el pie es el del artefacto, en castellano, y va
- * por fuera del wizard.
+ * leídos de los frames, y por eso se quedan en inglés en los dos
+ * idiomas del sitio: son la evidencia del producto.
+ *
+ * El pie es voz del autor, así que no vive aquí sino en el diccionario:
+ * `clave` es con lo que se pide. Ver `i18n/ui.es.ts`.
  */
 export const PASOS = [
 	{
 		n: 1,
 		titulo: 'Modules',
+		/* Clave del pie en el diccionario, no el texto. */
+		clave: 'modules',
 		encabezado: '1. First step: Add your modules',
 		texto:
 			'Modules are the building blocks of your profile that will help you organize and distinguish significant sections of the profile when starting to construct it. You can add as many modules as necessary.',
@@ -102,31 +107,33 @@ export const PASOS = [
 			texto: 'Module Type',
 			despues: 'you need and name each module to reflect its contents.',
 		},
-		pie: 'Se decide cuántos módulos hay y cómo calcula cada uno.',
 	},
 	{
 		n: 2,
 		titulo: 'Variables',
+		/* Clave del pie en el diccionario, no el texto. */
+		clave: 'variables',
 		encabezado: "2. It's time to choose the right variables",
 		texto:
 			'The availability of variables depends on those added to the project in the Assessment table: Select which variables of each type you want to add to each specific module.',
 		/* La coletilla del frame, con enlace e icono de información. */
 		enlace: { antes: 'Remember you still can', texto: 'change the module type', despues: 'if you need it.' },
-		pie: 'Cada variable define su rango sobre la puntuación real. Muévelos.',
 	},
 	{
 		n: 3,
 		titulo: 'Weights',
+		/* Clave del pie en el diccionario, no el texto. */
+		clave: 'weights',
 		encabezado: '3. Importance is determined by weights',
 		texto:
 			"A higher weight corresponds to a greater impact on your profile's overall result, and vice versa. Assign weights to each module, ensuring that they sum up to a total of 100%.",
-		pie: 'Se reparte el peso de cada módulo. La suma debe ser 100%.',
 	},
 	{
 		n: 4,
 		titulo: 'Review',
+		/* Clave del pie en el diccionario, no el texto. */
+		clave: 'review',
 		encabezado: '4. Congratulations! Your profile is ready',
 		texto: 'You have now successfully completed and prepared your profile',
-		pie: 'Aquí no se edita nada: solo se revisa antes de terminar.',
 	},
 ] as const;

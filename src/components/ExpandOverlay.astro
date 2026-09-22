@@ -4,12 +4,15 @@
  * Se monta una sola vez (en CaseLayout) y lo reutilizan todos los
  * artefactos marcados con `data-expandable`.
  */
+import { textos } from '../i18n/t';
+
+const t = textos(Astro.url);
 ---
 
-<dialog class="expand" aria-label="Artefacto ampliado">
+<dialog class="expand" aria-label={t.artefacto.ampliado}>
 	<!-- La composición ampliada la inserta aquí el script, clonando el
 	     lienzo del artefacto: sirve igual con una imagen o con varias. -->
-	<button class="expand-close" type="button" aria-label="Cerrar">
+	<button class="expand-close" type="button" aria-label={t.artefacto.cerrar}>
 		<svg width="27" height="27" viewBox="0 0 27 27" fill="none" aria-hidden="true">
 			<path
 				d="M7 7L20 20M20 7L7 20"

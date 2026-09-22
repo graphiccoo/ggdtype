@@ -4,9 +4,12 @@
  * con `data-pdf="<url>"`. Ver `src/scripts/pdf-visor.ts`.
  */
 import CargandoHederas from './CargandoHederas.astro';
+import { textos } from '../i18n/t';
+
+const t = textos(Astro.url);
 ---
 
-<dialog class="pdf" aria-label="Documento a pantalla completa">
+<dialog class="pdf" aria-label={t.pdf.dialogo}>
 	{/*
 		Los dos avisos son HERMANOS de `.pdf-paginas`, no hijos: antes de
 		pintar, el visor vacía ese contenedor, y lo que viva dentro se va
@@ -16,11 +19,11 @@ import CargandoHederas from './CargandoHederas.astro';
 	<div class="pdf-cargando" hidden>
 		<CargandoHederas />
 	</div>
-	<p class="pdf-error body-ui" role="alert" hidden>No se ha podido cargar el documento.</p>
+	<p class="pdf-error body-ui" role="alert" hidden>{t.pdf.error}</p>
 
 	<div class="pdf-paginas"></div>
-	<button class="pdf-cerrar" type="button" aria-label="Cerrar el documento">
-		<span class="body-ui">Cerrar</span>
+	<button class="pdf-cerrar" type="button" aria-label={t.pdf.cerrarDocumento}>
+		<span class="body-ui">{t.pdf.cerrar}</span>
 		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 			<path
 				d="M3 3L13 13M13 3L3 13"

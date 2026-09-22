@@ -1,31 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { idiomaDe } from '../i18n/idiomas';
+import { textos } from '../i18n/t';
 
 export const prerender = false;
 
 /* Al llegar por rewrite desde el middleware, locals trae la ruta
    original. Si alguien entra directo a /acceso, se vuelve a la home. */
 const target = Astro.locals.loginTarget ?? Astro.url.searchParams.get('redirect') ?? '/';
+
+/* El idioma sale de la ruta pedida, no de la plantilla: al llegar por
+   rewrite, `Astro.url` ya es /acceso y habría perdido el /en/. */
+const idioma = idiomaDe(target);
+const t = textos(idioma);
 const failed = Astro.url.searchParams.get('error') === '1';
 ---
 
-<BaseLayout
-	title="Acceso — ggdtype"
-	description="Este contenido está protegido."
-	noindex
->
+<BaseLayout title={t.acceso.metaTitulo} description={t.acceso.metaDescripcion} idioma={idioma} noindex>
 	<main class="acceso">
 		<div class="acceso-tarjeta">
 			<div class="acceso-encabezado">
-				<h1 class="h3">Este proyecto está protegido</h1>
-				<p class="body-ui acceso-nota">Introduce la contraseña para verlo.</p>
+				<h1 class="h3">{t.acceso.titulo}</h1>
+				<p class="body-ui acceso-nota">{t.acceso.nota}</p>
 			</div>
 
 			<form class="acceso-form" method="post" action="/api/login">
 				<input type="hidden" name="redirect" value={target} />
 
 				<div class="acceso-campo">
-					<label class="h5" for="password">Contraseña</label>
+					<label class="h5" for="password">{t.acceso.etiqueta}</label>
 					<input
 						class="acceso-input"
 						id="password"
@@ -40,13 +43,13 @@ const failed = Astro.url.searchParams.get('error') === '1';
 				{
 					failed && (
 						<p class="body-ui acceso-error" role="alert">
-							La contraseña no es correcta.
+							{t.acceso.error}
 						</p>
 					)
 				}
 
 				<button class="naked-button acceso-entrar" type="submit">
-					Entrar
+					{t.acceso.entrar}
 					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 						<path
 							d="M2 8h11M9 4l4 4-4 4"

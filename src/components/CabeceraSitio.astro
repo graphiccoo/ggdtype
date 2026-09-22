@@ -4,18 +4,30 @@
  * Otros trabajos y Sobre mí. El activo sale de la ruta, así que
  * no hay que marcarlo a mano en cada página.
  */
+import SelectorIdioma from './SelectorIdioma.astro';
+import { idiomaDe } from '../i18n/idiomas';
+import { equivalente } from '../i18n/rutas';
+import { textos } from '../i18n/t';
+
 const aqui = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
+const idioma = idiomaDe(Astro.url);
+const t = textos(idioma);
+
+/* Las rutas salen del mapa de equivalencias, así que el menú del inglés
+   no es una segunda lista que se pueda quedar atrás. */
+const enlace = (rutaEs: string) => equivalente(rutaEs, idioma).href;
+
 const menu = [
-	{ texto: 'Trabajo', href: '/' },
-	{ texto: 'Otros trabajos', href: '/otros-trabajos' },
-	{ texto: 'Sobre mí', href: '/about' },
+	{ texto: t.menu.trabajo, href: enlace('/') },
+	{ texto: t.menu.otrosTrabajos, href: enlace('/otros-trabajos') },
+	{ texto: t.menu.sobreMi, href: enlace('/about') },
 ];
 ---
 
-<div class="home-header" transition:persist="cabecera">
+<div class="home-header" transition:persist={`cabecera-${idioma}`}>
 	<div class="home-intro">
-		<a class="home-avatar-enlace" href="/" aria-label="Ir a la página de inicio">
+		<a class="home-avatar-enlace" href={enlace('/')} aria-label={t.menu.irAlInicio}>
 			<!-- Va en lo alto de la página: carga inmediata y prioridad alta.
 			     Sin `loading="lazy"`, que aquí sería contraproducente. -->
 			<img
@@ -28,32 +40,44 @@ const menu = [
 				decoding="sync"
 			/>
 		</a>
-		<p class="home-greeting">Hi, I am</p>
+		<p class="home-greeting">{t.home.saludo}</p>
 	</div>
 	<div class="home-identity">
 		<h1 class="h4">Guillermo González Delgado</h1>
-		<p class="lead home-role">Digital product designer</p>
+		<p class="lead home-role">{t.home.rol}</p>
 	</div>
 </div>
 
-<nav class="home-menu" transition:persist="menu">
-	{
-		menu.map((item) => {
-			/* El marcado inicial evita que la primera pintada salga sin
-			   activo; a partir de ahí lo mantiene el script. */
-			const activo = item.href !== '#' && item.href.replace(/\/+$/, '') === (aqui === '/' ? '' : aqui);
-			return (
-				<a
-					class:list={['h5', 'home-menu-item', activo && 'is-active']}
-					href={item.href}
-					aria-current={activo ? 'page' : undefined}
-				>
-					{item.texto}
-				</a>
-			);
-		})
-	}
-</nav>
+{/*
+	El selector va sobre el menú, alineado con la columna, y fuera del
+	`persist`: al cambiar de idioma tiene que repintarse.
+
+	La clave del `persist` lleva el idioma. Sin eso, el nodo que sobrevive
+	a la navegación es el del idioma anterior y el menú se quedaría con
+	sus rótulos: se persiste dentro de un idioma, no entre idiomas.
+*/}
+<div class="home-nav">
+	<SelectorIdioma />
+
+	<nav class="home-menu" transition:persist={`menu-${idioma}`}>
+		{
+			menu.map((item) => {
+				/* El marcado inicial evita que la primera pintada salga sin
+				   activo; a partir de ahí lo mantiene el script. */
+				const activo = item.href.replace(/\/+$/, '') === (aqui === '/' ? '' : aqui);
+				return (
+					<a
+						class:list={['h5', 'home-menu-item', activo && 'is-active']}
+						href={item.href}
+						aria-current={activo ? 'page' : undefined}
+					>
+						{item.texto}
+					</a>
+				);
+			})
+		}
+	</nav>
+</div>
 
 <style>
 	.home-header {
@@ -124,6 +148,16 @@ const menu = [
 
 	.home-role {
 		color: var(--neutral-500);
+	}
+
+	/* El selector y el menú van juntos: los 16px los separan entre sí,
+	   mientras que los 40 del contenedor separan el bloque de la
+	   cabecera. */
+	.home-nav {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
 	}
 
 	.home-menu {

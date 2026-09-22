@@ -1,0 +1,405 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/projects';
+import { idiomaDe } from '../i18n/idiomas';
+import { equivalente } from '../i18n/rutas';
+import { textos } from '../i18n/t';
+import CabeceraSitio from './CabeceraSitio.astro';
+import PortadaCaso from './PortadaCaso.astro';
+import ObrasOverlay from './ObrasOverlay.astro';
+import portadaInformes from '../assets/portadas/Portada_informes.svg';
+import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
+import portadaTsg from '../assets/portadas/Portada_TSG.svg';
+
+const idioma = idiomaDe(Astro.url);
+const t = textos(idioma);
+
+/* Portada de cada caso, emparejada con su fila de la lista: por ruta, o
+   por la clave `obras` cuando el caso no tiene página todavía. */
+const portadas: {
+	href: string;
+	titulo: Record<'es' | 'en', string>;
+	imagen?: ImageMetadata;
+	aura?: 'calida' | 'fria' | 'verde';
+	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
+	fondoCompleto?: boolean;
+}[] = [
+	{
+		href: '/casos/informes-automaticos',
+		titulo: {
+			es: 'Sistema de Informes para una plataforma de talento',
+			en: 'Report system for a talent platform',
+		},
+		imagen: portadaInformes,
+	},
+	{
+		href: '/casos/perfiles',
+		titulo: {
+			es: 'Creación de perfiles para una plataforma de talento',
+			en: 'Profile building for a talent platform',
+		},
+		imagen: portadaPerfiles,
+		aura: 'fria',
+	},
+	/* Sin página todavía: se empareja por `data-obras` en vez de por ruta.
+	   La fila abre el overlay de UNDER CONSTRUCTION. */
+	{
+		href: 'obras',
+		titulo: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
+		imagen: portadaTsg,
+		aura: 'verde',
+	},
+];
+
+---
+
+<BaseLayout title={t.portada.metaTitulo} description={t.portada.metaDescripcion}>
+	<main class="home col-text">
+		<CabeceraSitio />
+
+		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
+		     vistas y replayear su entrada en cada navegación se ve como un
+		     parpadeo. Solo anima lo que cambia. -->
+		<div class="reveal-stagger">
+			<div class="home-work">
+			<div class="home-list">
+				<div class="home-highlight" aria-hidden="true"></div>
+				<ul class="home-rows">
+					{
+						projects.map((project) => (
+							<li>
+								{project.href ? (
+									<a
+							class="home-row"
+							href={equivalente(project.href, idioma).href}
+							data-title={project.title[idioma]}
+						>
+										<span class="h5 home-row-title">{project.title[idioma]}</span>
+										<span class="h5 home-row-meta">
+											<span>{project.label[idioma]}</span>
+											<span>{project.year}</span>
+										</span>
+									</a>
+								) : (
+									/* Sin JS no hay overlay que abrir: la fila queda como
+									   texto. El script la convierte en <button>. */
+									<span class="home-row" data-title={project.title[idioma]} data-obras>
+										<span class="h5 home-row-title">{project.title[idioma]}</span>
+										<span class="h5 home-row-meta">
+											<span>{project.label[idioma]}</span>
+											<span>{project.year}</span>
+										</span>
+									</span>
+								)}
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<aside class="home-preview reveal-skip" hidden>
+				<div class="home-preview-content">
+					<div class="home-preview-bar">
+						<div class="home-preview-id">
+							<button class="home-preview-close" type="button" aria-label={t.home.cerrarVistaPrevia}>
+								<svg
+									width="13.8029"
+									height="13.8029"
+									viewBox="0 0 13.8029 13.8029"
+									fill="none"
+									xmlns="http://www.w3.org/2000/svg"
+									aria-hidden="true"
+								>
+									<rect width="13.8029" height="13.8029" rx="6.90147" fill="#E85420"></rect>
+									<path
+										fill-rule="evenodd"
+										clip-rule="evenodd"
+										d="M9.31749 4.00005C9.31768 4.00011 9.31785 4.0002 9.31819 4.00055L9.8024 4.48475C9.80274 4.48509 9.80283 4.48525 9.80289 4.48545C9.80296 4.48564 9.80296 4.48585 9.80289 4.48603C9.80283 4.48623 9.80274 4.48639 9.8024 4.48673L7.38765 6.90147L9.8024 9.31621C9.80274 9.31655 9.80283 9.31672 9.80289 9.31691C9.80295 9.3171 9.80295 9.3173 9.80289 9.3175C9.80283 9.31768 9.80274 9.31785 9.8024 9.31819L9.31819 9.8024C9.31785 9.80274 9.31769 9.80283 9.31749 9.80289C9.3173 9.80296 9.3171 9.80296 9.31691 9.80289C9.31672 9.80283 9.31656 9.80274 9.31621 9.8024L6.90147 7.38765L4.48673 9.8024C4.48639 9.80274 4.48623 9.80283 4.48603 9.80289C4.48584 9.80295 4.48564 9.80295 4.48545 9.80289C4.48526 9.80283 4.48509 9.80274 4.48475 9.8024L4.00055 9.31819C4.0002 9.31785 4.00011 9.31769 4.00005 9.31749C3.99998 9.3173 3.99998 9.3171 4.00005 9.31691C4.00011 9.31672 4.0002 9.31656 4.00055 9.31621L6.41528 6.90147L4.00055 4.48673C4.0002 4.48639 4.00011 4.48623 4.00005 4.48603C3.99999 4.48584 3.99999 4.48564 4.00005 4.48545C4.00011 4.48526 4.0002 4.48509 4.00055 4.48475L4.48475 4.00055C4.48509 4.0002 4.48525 4.00011 4.48545 4.00005C4.48564 3.99998 4.48585 3.99998 4.48603 4.00005C4.48623 4.00011 4.48639 4.0002 4.48673 4.00055L6.90147 6.41528L9.31621 4.00055C9.31655 4.0002 9.31672 4.00011 9.31691 4.00005C9.3171 3.99999 9.3173 3.99999 9.3175 4.00005H9.31749Z"
+										fill="white"></path>
+								</svg>
+							</button>
+							<span class="body-ui home-preview-name"></span>
+						</div>
+						<a class="home-preview-open" href="#">{t.home.abrir}</a>
+					</div>
+						{/*
+						Una portada por proyecto, todas montadas y solo una visible:
+						el panel es único y cambia de contenido al pasar de fila. Las
+						que no tienen ilustración propia todavía muestran el mismo
+						rectángulo gris que los artefactos sin exportar.
+					*/}
+					<div class="home-preview-portada">
+						{
+							portadas.map((entrada) => (
+								<div class="home-preview-caso" data-para={entrada.href} hidden>
+									{entrada.imagen ? (
+										<PortadaCaso
+											imagen={entrada.imagen}
+											titulo={entrada.titulo[idioma]}
+											aura={entrada.aura}
+											fondoCompleto={entrada.fondoCompleto}
+										/>
+									) : (
+										<div class="home-preview-pendiente">
+											<span class="body-ui home-preview-pendiente-label">{entrada.titulo[idioma]}</span>
+										</div>
+									)}
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</aside>
+			</div>
+		</div>
+	</main>
+	<ObrasOverlay />
+</BaseLayout>
+
+<style>
+	:global(body) {
+		background: var(--neutral-50);
+	}
+
+	.home {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		padding-top: var(--page-top);
+	}
+
+	/* Lista de proyectos */
+
+	.home-work {
+		position: relative;
+		width: fit-content;
+	}
+
+	/* Las tarjetas sobresalen 16px a la izquierda para que el texto siga
+	   alineado con el borde de la columna de 466px. */
+	.home-list {
+		position: relative;
+		margin-left: -16px;
+	}
+
+	/* Resaltado único que se desplaza por detrás de las filas. El alto y la
+	   posición los mide el script sobre la fila real: así no hay ningún
+	   valor replicado que se pueda descuadrar. */
+	.home-highlight {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		border-radius: 16px;
+		background: var(--color-white);
+		box-shadow: 6px 6px 12px 0 rgba(30, 30, 30, 0.08);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			transform 180ms ease-out,
+			opacity 120ms ease-out;
+	}
+
+	.home-highlight.is-visible {
+		opacity: 1;
+	}
+
+	.home-rows {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* Sin alto fijo: lo dan el contenido y el padding, así que sigue a la
+	   tipografía sin que haya que tocar nada. */
+	.home-row {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 12px 16px;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	/* La fila del caso en obras es un <button>: se le quita todo lo del
+	   navegador para que se vea igual que las filas enlace. */
+	button.home-row {
+		width: 100%;
+		border: 0;
+		background: none;
+		font: inherit;
+		color: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+
+	/* La tipografía de las dos líneas la pone `h5`. Aquí solo el color,
+	   que es lo que las distingue entre sí. */
+	.home-row-title {
+		color: var(--color-ink);
+	}
+
+	.home-row-meta {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: var(--neutral-500);
+	}
+
+	/* Vista previa */
+
+	/* --preview-y alinea el borde superior del panel con el de la fila
+	   activa, medida por el script. Los 4px extra son solo la entrada. */
+	.home-preview {
+		--preview-y: 0px;
+		/* La entrada de la portada espera al fundido del panel: si arranca
+		   antes, su primer tercio transcurre con el panel casi invisible.
+		   El fundido son 180ms —la transición de abajo y FADE en el
+		   script—, y estos 60 de más dejan que el panel se asiente. */
+		--portada-retardo: 240ms;
+
+		position: absolute;
+		top: 0;
+		left: calc(100% + 11px);
+		width: 466px;
+		height: 489px;
+		padding: 8px;
+		border-radius: 16px;
+		background: var(--color-white);
+		box-shadow: 8px 8px 12px 0 rgba(30, 30, 30, 0.16);
+		opacity: 0;
+		transform: translateY(calc(var(--preview-y) + 4px));
+		transition:
+			opacity 180ms ease-out,
+			transform 180ms ease-out;
+	}
+
+	.home-preview.is-open {
+		opacity: 1;
+		transform: translateY(var(--preview-y));
+	}
+
+	.home-preview[hidden] {
+		display: none;
+	}
+
+	/* Sin transición: el marco es una ventana estable, solo cambia lo de dentro. */
+	.home-preview-content {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		height: 100%;
+	}
+
+	.home-preview-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 24px;
+	}
+
+	.home-preview-id {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding-left: 4px;
+	}
+
+	.home-preview-close {
+		display: block;
+		width: 13.8029px;
+		height: 13.8029px;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	.home-preview-close svg {
+		display: block;
+	}
+
+	.home-preview-name {
+		color: #000000;
+	}
+
+	/* PENDIENTE DE TOKEN: en Figma es la variable "Button"
+	   (Geist Medium 12/16, tracking 1%). */
+	.home-preview-open {
+		padding: 4px 16px;
+		border-radius: 999px;
+		background: var(--neutral-300);
+		font-family: var(--font-sans);
+		font-weight: 500;
+		font-size: 0.75rem; /* 12px */
+		line-height: 1rem; /* 16px */
+		letter-spacing: 0.01em;
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	/* Mismo gris y misma etiqueta centrada que un artefacto sin exportar. */
+	.home-preview-pendiente {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		padding: 24px;
+		border-radius: 8px;
+		background: #d9d9d9;
+	}
+
+	.home-preview-pendiente-label {
+		text-align: center;
+		color: var(--neutral-500);
+	}
+
+	.home-preview-caso[hidden] {
+		display: none;
+	}
+
+	.home-preview-caso,
+	.home-preview-caso > :global(*) {
+		height: 100%;
+	}
+
+	/* La portada ocupa lo que queda del panel bajo la barra. */
+	.home-preview-portada {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+
+	.home-preview-portada > :global(*) {
+		width: 100%;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.home-highlight,
+		.home-preview {
+			transition: none;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.home-work {
+			width: auto;
+		}
+
+		.home-list {
+			margin-left: 0;
+		}
+
+		.home-highlight,
+		.home-preview {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	import { montarHome, desmontarHome } from '../scripts/home';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdHome', montarHome);
+	document.addEventListener('astro:before-swap', desmontarHome);
+</script>

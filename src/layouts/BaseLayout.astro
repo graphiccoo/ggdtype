@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import { ATRIBUTO_LANG, OG_LOCALE, POR_DEFECTO, idiomaDe, type Idioma } from '../i18n/idiomas';
+import { alternativas } from '../i18n/rutas';
 
 interface Props {
 	title: string;
@@ -13,6 +15,9 @@ interface Props {
 	   tenga contenido. Solo eso; los enlaces se siguen y la tarjeta
 	   social se mantiene, que no hay nada que proteger. */
 	enConstruccion?: boolean;
+	/* Solo para la pantalla de acceso: llega por rewrite, así que su URL
+	   ya no lleva el prefijo del idioma y hay que decírselo. */
+	idioma?: Idioma;
 }
 
 const {
@@ -21,21 +26,45 @@ const {
 	tipo = 'website',
 	noindex = false,
 	enConstruccion = false,
+	idioma: idiomaPedido,
 } = Astro.props;
 
 /* `site` está configurado en astro.config.mjs, así que las URL salen
    absolutas sin escribir el dominio a mano. */
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const imagen = new URL('/images/og-image.png', Astro.site).href;
+
+const idioma = idiomaPedido ?? idiomaDe(Astro.url);
+
+/*
+ * hreflang. Solo se declaran las traducciones que existen de verdad —el
+ * mapa de rutas es quien lo sabe—, y el x-default apunta al español, que
+ * es el idioma por defecto del sitio. Lo protegido no lleva ninguna: ya
+ * va con noindex y no debe aparecer en ningún índice.
+ */
+const equivalentes = noindex ? undefined : alternativas(Astro.url.pathname);
+const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
 ---
 
-<html lang="es">
+<html lang={ATRIBUTO_LANG[idioma]}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
+		{!noindex && <link rel="canonical" href={url} />}
+		{
+			equivalentes && (
+				<>
+					<link rel="alternate" hreflang="es" href={absoluta(equivalentes.es)} />
+					{equivalentes.en && (
+						<link rel="alternate" hreflang="en" href={absoluta(equivalentes.en)} />
+					)}
+					<link rel="alternate" hreflang="x-default" href={absoluta(equivalentes.es)} />
+				</>
+			)
+		}
 		{enConstruccion && !noindex && <meta name="robots" content="noindex" />}
 
 		{
@@ -54,7 +83,16 @@ const imagen = new URL('/images/og-image.png', Astro.site).href;
 						property="og:image:alt"
 						content="Guillermo González Delgado — Digital product designer"
 					/>
-					<meta property="og:locale" content="es_ES" />
+					<meta property="og:locale" content={OG_LOCALE[idioma]} />
+					{
+						equivalentes &&
+							(idioma === POR_DEFECTO ? equivalentes.en : equivalentes.es) && (
+								<meta
+									property="og:locale:alternate"
+									content={idioma === POR_DEFECTO ? OG_LOCALE.en : OG_LOCALE.es}
+								/>
+							)
+					}
 					<meta property="og:site_name" content="Guillermo González Delgado" />
 
 					<meta name="twitter:card" content="summary_large_image" />

@@ -1,6 +1,10 @@
+import type { Idioma } from '../i18n/idiomas';
+
 export interface Project {
-	title: string;
-	label: string;
+	/* Título y etiqueta por idioma: la fila de la home es lo único del
+	   listado que cambia de lengua. */
+	title: Record<Idioma, string>;
+	label: Record<Idioma, string>;
 	year: string;
 	/* Sin href el caso aún no tiene página: la fila abre el overlay de
 	   UNDER CONSTRUCTION en lugar de navegar. */
@@ -14,20 +18,20 @@ export interface Project {
  */
 export const projects: Project[] = [
 	{
-		title: 'Informes de plataforma de talento',
-		label: 'Panorama',
+		title: { es: 'Informes de plataforma de talento', en: 'Talent platform reports' },
+		label: { es: 'Panorama', en: 'Panorama' },
 		year: '2023 - 2025',
 		href: '/casos/informes-automaticos',
 	},
 	{
-		title: 'Perfiles',
-		label: 'Panorama',
+		title: { es: 'Perfiles', en: 'Profiles' },
+		label: { es: 'Panorama', en: 'Panorama' },
 		year: '2025',
 		href: '/casos/perfiles',
 	},
 	{
-		title: 'Type Specimen Generator',
-		label: 'Personal project',
+		title: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
+		label: { es: 'Proyecto personal', en: 'Personal project' },
 		year: '2026',
 	},
 ];

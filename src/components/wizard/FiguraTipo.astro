@@ -9,6 +9,7 @@
  */
 import Icono from './Icono.astro';
 import TarjetaModulo from './TarjetaModulo.astro';
+import { textos } from '../../i18n/t';
 import { arana } from '../../lib/arana';
 import { ESCALA, MODULOS } from '../../data/wizard-perfiles';
 
@@ -26,6 +27,8 @@ const svgInicial = arana(
 		titulo: `Rangos del módulo ${modulo.nombre}`,
 	},
 );
+
+const t = textos(Astro.url);
 ---
 
 <figure class="artefacto-figura col-artifact" slot="artefactos">
@@ -92,7 +95,7 @@ const svgInicial = arana(
 		</div>
 	</div>
 
-	<p class="body-ui wz-pie-figura">Cambiar de tipo borra los rangos.</p>
+	<p class="body-ui wz-pie-figura">{t.wizard.figuras.tipo}</p>
 </figure>
 
 <style>
