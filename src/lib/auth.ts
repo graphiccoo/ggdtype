@@ -46,8 +46,13 @@ export function hasAccess(cookie: string | undefined): boolean {
  * y publicarlo obliga a escribirlo abajo a propósito. Con la lista al
  * revés —enumerar lo protegido— bastaba con no dar de alta una página
  * para publicar material de cliente sin darse cuenta.
+ *
+ * Un prefijo por idioma: los casos en inglés cuelgan de `/en/cases`, y
+ * sin esta segunda entrada se servirían sin contraseña. Al añadir un
+ * idioma hay que añadir aquí su prefijo de casos; la prueba de los seis
+ * caminos lo vigila.
  */
-const PREFIJOS_PROTEGIDOS = ['/casos'];
+const PREFIJOS_PROTEGIDOS = ['/casos', '/en/cases'];
 
 /*
  * Excepciones públicas dentro de un prefijo protegido. Hoy no hay
