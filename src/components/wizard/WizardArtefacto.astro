@@ -17,9 +17,9 @@ const t = textos(Astro.url);
 
 <figure class="artefacto-figura col-artifact" data-wz-puerta hidden>
 	<Puerta
-		titulo="El configurador, en funcionamiento"
-		nota="Los 4 pasos del wizard, reconstruidos. Con algo de interacción."
-		accion="Ver funcionamiento"
+		titulo={t.wizard.puertaTitulo}
+		nota={t.wizard.puertaNota}
+		accion={t.wizard.puertaAccion}
 		data-wz-abrir
 		aria-label={t.wizard.abrir}
 	/>
@@ -32,7 +32,7 @@ const t = textos(Astro.url);
 <dialog class="wz-overlay" aria-label={t.wizard.dialogo} data-wz-dialogo>
 	<div class="wz-overlay-caja" data-wz-destino></div>
 	<button class="wz-overlay-cerrar" type="button" data-wz-cerrar>
-		<span class="body-ui">Cerrar</span>
+		<span class="body-ui">{t.wizard.cerrar}</span>
 		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 			<path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
 			></path>

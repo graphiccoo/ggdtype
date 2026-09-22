@@ -84,6 +84,9 @@ export const ui = {
 	/* El configurador de Perfiles: los rótulos del producto se quedan en
 	   inglés; lo que se traduce son los pies, que son voz del autor. */
 	wizard: {
+		puertaTitulo: 'El configurador, en funcionamiento',
+		puertaNota: 'Los 4 pasos del wizard, reconstruidos. Con algo de interacción.',
+		puertaAccion: 'Ver funcionamiento',
 		abrir: 'Ver el configurador en funcionamiento',
 		dialogo: 'El configurador, en funcionamiento',
 		cerrar: 'Cerrar',

@@ -79,6 +79,9 @@ export const ui: Deep<Ui> = {
 		entrar: 'Enter',
 	},
 	wizard: {
+		puertaTitulo: 'The configurator, working',
+		puertaNota: 'The 4 steps of the wizard, rebuilt. With some interaction.',
+		puertaAccion: 'See it working',
 		abrir: 'See the configurator working',
 		dialogo: 'The configurator, working',
 		cerrar: 'Close',
