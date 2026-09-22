@@ -33,7 +33,36 @@ const contacto = [
 		     parpadeo. Solo anima lo que cambia. -->
 		<div class="about-contenido reveal-stagger">
 			<div class="about-cuerpo body-ui">
-			{parrafos.map((parrafo) => <p>{parrafo}</p>)}
+				{parrafos.map((parrafo) => <p>{parrafo}</p>)}
+			</div>
+
+			<div class="about-contacto">
+				<p class="caption about-contacto-etiqueta">{t.sobreMi.contacto}</p>
+				<ul class="about-enlaces">
+					{
+						contacto.map((enlace) => (
+							<li>
+								<a
+									class="body-ui about-enlace"
+									href={enlace.href}
+									target={enlace.externo ? '_blank' : undefined}
+									rel={enlace.externo ? 'noopener noreferrer' : undefined}
+								>
+									{enlace.texto}
+									<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+										<path
+											d="M5 2H2v10h10V9M8.5 1.5H12.5V5.5M12.5 1.5L6.5 7.5"
+											stroke="currentColor"
+											stroke-width="1.4"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										/>
+									</svg>
+								</a>
+							</li>
+						))
+					}
+				</ul>
 			</div>
 		</div>
 	</main>

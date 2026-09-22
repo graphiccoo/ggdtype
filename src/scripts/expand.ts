@@ -34,9 +34,16 @@ export function initExpandableArtefactos() {
 	const figures = document.querySelectorAll<HTMLElement>('figure[data-expandable]');
 	if (figures.length === 0) return;
 
-	const dialog = document.querySelector<HTMLDialogElement>('.expand');
-	const closeButton = dialog?.querySelector<HTMLButtonElement>('.expand-close');
-	if (!dialog || !closeButton) return;
+	const posible = document.querySelector<HTMLDialogElement>('.expand');
+	const posibleCierre = posible?.querySelector<HTMLButtonElement>('.expand-close');
+	if (!posible || !posibleCierre) return;
+
+	/* Copiadas a constantes ya comprobadas: las funciones de abajo se
+	   declaran con `function` y se izan, así que dentro de ellas el
+	   compilador no puede dar por buena la comprobación de arriba. Con
+	   esto desaparecen los `!` que había repartidos por el archivo. */
+	const dialog: HTMLDialogElement = posible;
+	const closeButton: HTMLButtonElement = posibleCierre;
 
 	let trigger: HTMLButtonElement | null = null;
 	let closingTimer = 0;
@@ -67,11 +74,11 @@ export function initExpandableArtefactos() {
 		   se reutiliza el diálogo, porque showModal() sobre uno ya abierto
 		   lanza InvalidStateError. */
 		window.clearTimeout(closingTimer);
-		const wasOpen = dialog!.open;
+		const wasOpen = dialog.open;
 		isClosing = false;
 
 		dialog.querySelector('.expand-content')?.remove();
-		dialog.insertBefore(compose(frame), closeButton!);
+		dialog.insertBefore(compose(frame), closeButton);
 		trigger = source;
 
 		if (!wasOpen) {
@@ -79,30 +86,30 @@ export function initExpandableArtefactos() {
 			/* showModal() da capa superior, Escape y trampa de foco nativas. */
 			dialog.showModal();
 		}
-		closeButton!.focus();
+		closeButton.focus();
 
 		if (prefersReducedMotion()) {
-			dialog!.classList.add('is-open');
+			dialog.classList.add('is-open');
 			return;
 		}
-		requestAnimationFrame(() => dialog!.classList.add('is-open'));
+		requestAnimationFrame(() => dialog.classList.add('is-open'));
 	}
 
 	function close() {
-		if (!dialog!.open || isClosing) return;
+		if (!dialog.open || isClosing) return;
 		isClosing = true;
 
 		const finish = () => {
 			isClosing = false;
-			dialog!.close();
+			dialog.close();
 			scroll.unlock();
-			dialog!.querySelector('.expand-content')?.remove();
+			dialog.querySelector('.expand-content')?.remove();
 			hideLens();
 			trigger?.focus();
 			trigger = null;
 		};
 
-		dialog!.classList.remove('is-open');
+		dialog.classList.remove('is-open');
 		if (prefersReducedMotion()) {
 			finish();
 			return;
@@ -135,7 +142,7 @@ export function initExpandableArtefactos() {
 		lens = document.createElement('div');
 		lens.className = 'expand-lens';
 		lens.setAttribute('aria-hidden', 'true');
-		dialog!.appendChild(lens);
+		dialog.appendChild(lens);
 		return lens;
 	}
 
