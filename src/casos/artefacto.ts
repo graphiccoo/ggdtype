@@ -4,8 +4,15 @@
  * una sola vez por caso y las páginas solo ponen el texto.
  */
 export interface Artefacto {
-	/* Ruta dentro de private/media. Dos entradas cuando el artefacto son
-	   dos páginas enfrentadas. */
+	/*
+	 * Ruta dentro de private/media. Dos entradas cuando el artefacto son
+	 * dos páginas enfrentadas.
+	 *
+	 * Convenio de nombres: `Artefacto_NN.svg`, con dos dígitos siempre y
+	 * una letra detrás cuando un mismo artefacto son varias piezas
+	 * (`_06a`, `_06b`). La traducción es el mismo nombre con `.en` antes
+	 * de la extensión; ver `lib/media.ts`.
+	 */
 	archivo: string | string[];
 	ancho: number;
 	alto: number;

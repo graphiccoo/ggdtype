@@ -6,17 +6,17 @@ import type { Artefacto } from './artefacto';
  * uno, se añade aquí y las dos páginas lo montan igual.
  */
 export const ARTEFACTOS = {
-	lectores: { archivo: 'informe/Artefacto_1.svg', ancho: 874, alto: 732 },
+	lectores: { archivo: 'informe/Artefacto_01.svg', ancho: 874, alto: 732 },
 	variabilidad: {
-		archivo: 'informe/Artefacto_2.svg',
+		archivo: 'informe/Artefacto_02.svg',
 		ancho: 700,
 		alto: 471,
 		expandible: true,
 		sinLupa: true,
 	},
-	arbol: { archivo: 'informe/Artefacto_3.svg', ancho: 694, alto: 412, expandible: true },
+	arbol: { archivo: 'informe/Artefacto_03.svg', ancho: 694, alto: 412, expandible: true },
 	redistribucion: {
-		archivo: 'informe/Artefacto_4.svg',
+		archivo: 'informe/Artefacto_04.svg',
 		ancho: 694,
 		alto: 532,
 		expandible: true,
@@ -24,29 +24,29 @@ export const ARTEFACTOS = {
 		enProsa: true,
 	},
 	journey: {
-		archivo: 'informe/Artefacto_4.1.svg',
+		archivo: 'informe/Artefacto_04b.svg',
 		ancho: 694,
 		alto: 509,
 		expandible: true,
 		zoom: 1.25,
 	},
-	vacios: { archivo: 'informe/artefacto_5.svg', ancho: 694, alto: 325, enProsa: true },
+	vacios: { archivo: 'informe/Artefacto_05.svg', ancho: 694, alto: 325, enProsa: true },
 	/* Dos páginas enfrentadas: el mismo informe lleno y a medias. */
 	estados: {
-		archivo: ['informe/Artefacto6_1.svg', 'informe/Artefacto6_2.svg'],
+		archivo: ['informe/Artefacto_06a.svg', 'informe/Artefacto_06b.svg'],
 		ancho: 340,
 		alto: 520,
 		expandible: true,
 	},
-	catalogo: { archivo: 'informe/Artefacto_7.svg', ancho: 700, alto: 599, expandible: true },
+	catalogo: { archivo: 'informe/Artefacto_07.svg', ancho: 700, alto: 599, expandible: true },
 	impreso: {
-		archivo: 'informe/Artefacto_8.svg',
+		archivo: 'informe/Artefacto_08.svg',
 		ancho: 694,
 		alto: 330,
 		expandible: true,
 		zoom: 1.6,
 	},
-	proceso: { archivo: 'informe/Artefacto_9.svg', ancho: 767, alto: 450 },
+	proceso: { archivo: 'informe/Artefacto_09.svg', ancho: 767, alto: 450 },
 } satisfies Record<string, Artefacto>;
 
 /* El PDF que abre el visor. Está en inglés, como el producto real, y no

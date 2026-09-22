@@ -24,7 +24,9 @@ const CASOS = [
 	'/en/cases/profiles',
 	'/en/cases/automated-reports',
 ];
-const MEDIA = '/api/media/perfiles/Artefacto_1.svg';
+/* Uno cualquiera, para ver que sin sesión no se sirve. Con sesión se
+   comprueban todos los de las cuatro páginas, uno a uno. */
+const MEDIA = '/api/media/perfiles/Artefacto_01.svg';
 
 function cookie() {
 	try {
@@ -44,7 +46,10 @@ async function pedir(ruta, galleta) {
 	});
 	const cuerpo = res.headers.get('content-type')?.includes('text/html') ? await res.text() : '';
 	const titulo = cuerpo.match(/<title>([^<]*)/)?.[1] ?? '';
-	return { estado: res.status, titulo, esAcceso: /Acceso|Access/.test(titulo) };
+	/* Los artefactos de la página, para pedirlos después uno a uno: un
+	   renombrado a medias no se ve en el HTML, solo al servirlos. */
+	const medios = [...new Set(cuerpo.match(/\/api\/media\/[^"']+/g) ?? [])];
+	return { estado: res.status, titulo, medios, esAcceso: /Acceso|Access/.test(titulo) };
 }
 
 let fallos = 0;
@@ -75,9 +80,18 @@ if (!galleta) {
 	for (const ruta of CASOS) {
 		const r = await pedir(ruta, galleta);
 		linea(r.estado === 200 && !r.esAcceso, `${ruta} → ${r.estado} · ${r.titulo}`);
+
+		/* Todos los artefactos de esa página, pedidos de verdad. */
+		const rotos = [];
+		for (const medio of r.medios) {
+			const m = await pedir(medio, galleta);
+			if (m.estado !== 200) rotos.push(`${medio} → ${m.estado}`);
+		}
+		linea(
+			r.medios.length > 0 && rotos.length === 0,
+			`   ${r.medios.length} artefacto(s)${rotos.length ? ': ' + rotos.join(', ') : ' servidos'}`,
+		);
 	}
-	const r = await pedir(MEDIA, galleta);
-	linea(r.estado === 200, `${MEDIA} → ${r.estado} — artefacto servido`);
 }
 
 console.log(fallos ? `\n${fallos} fallo(s)\n` : '\nTodo en orden\n');
