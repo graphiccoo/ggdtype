@@ -94,5 +94,55 @@ if (!galleta) {
 	}
 }
 
+/*
+ * Enlaces internos: el idioma solo vive en la URL, así que un enlace
+ * escrito a mano saca al lector de su idioma sin que nada lo avise. Se
+ * rastrean las seis páginas de cada idioma y se comprueba que ninguna
+ * enlaza al otro. La única excepción es el selector, que vive en la
+ * portada y su trabajo es justo ese.
+ */
+const PAGINAS = {
+	es: ['/', '/about', '/otros-trabajos', '/casos/perfiles', '/casos/informes-automaticos'],
+	en: ['/en/', '/en/about', '/en/other-work', '/en/cases/profiles', '/en/cases/automated-reports'],
+};
+
+const esDeIdioma = (ruta, idioma) =>
+	idioma === 'en' ? ruta === '/en' || ruta.startsWith('/en/') : !(ruta === '/en' || ruta.startsWith('/en/'));
+
+async function enlacesDe(ruta, galleta) {
+	const res = await fetch(base + ruta, { headers: galleta ? { cookie: galleta } : {} });
+	const html = await res.text();
+	return [...html.matchAll(/<a\b[^>]*?href="([^"]+)"/g)]
+		.map((m) => m[1])
+		/* Anclas, correo y enlaces externos no cambian de idioma. Las
+		   rutas de /api tampoco: son las mismas para los dos. */
+		.filter((href) => href.startsWith('/') && !href.startsWith('/api/'))
+		.map((href) => href.split('#')[0].split('?')[0])
+		.filter(Boolean);
+}
+
+if (galleta) {
+	for (const [idioma, rutas] of Object.entries(PAGINAS)) {
+		console.log(`\nEnlaces internos desde ${idioma === 'es' ? 'la portada española' : '/en/'}`);
+		/* La sexta es la pantalla de acceso, que se sirve en la ruta del
+		   caso cuando no hay sesión: se pide sin galleta a propósito. */
+		const conAcceso = [...rutas, { ruta: rutas[3], sinSesion: true }];
+		for (const entrada of conAcceso) {
+			const ruta = typeof entrada === 'string' ? entrada : entrada.ruta;
+			const sinSesion = typeof entrada === 'object';
+			const enlaces = await enlacesDe(ruta, sinSesion ? null : galleta);
+			/* El selector solo está en la portada, y solo ahí se permite
+			   cruzar de idioma. */
+			const permitido = ruta === '/' || ruta === '/en/';
+			const fugas = enlaces.filter((href) => !esDeIdioma(href, idioma) && !permitido);
+			const cruces = enlaces.filter((href) => !esDeIdioma(href, idioma) && permitido);
+			linea(
+				enlaces.length > 0 && fugas.length === 0,
+				`${ruta}${sinSesion ? ' (pantalla de acceso)' : ''} → ${enlaces.length} enlaces${fugas.length ? ' · SE VAN DEL IDIOMA: ' + [...new Set(fugas)].join(', ') : ''}${cruces.length ? ' · selector: ' + [...new Set(cruces)].join(', ') : ''}`,
+			);
+		}
+	}
+}
+
 console.log(fallos ? `\n${fallos} fallo(s)\n` : '\nTodo en orden\n');
 process.exit(fallos ? 1 : 0);

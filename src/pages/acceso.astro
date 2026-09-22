@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { idiomaDe } from '../i18n/idiomas';
+import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
 
 export const prerender = false;
@@ -12,6 +13,9 @@ const target = Astro.locals.loginTarget ?? Astro.url.searchParams.get('redirect'
 /* El idioma sale de la ruta pedida, no de la plantilla: al llegar por
    rewrite, `Astro.url` ya es /acceso y habría perdido el /en/. */
 const idioma = idiomaDe(target);
+/* La portada del idioma desde el que se pidió el caso: volver atrás no
+   puede sacar a nadie de su idioma. */
+const portada = equivalente('/', idioma).href;
 const t = textos(idioma);
 const failed = Astro.url.searchParams.get('error') === '1';
 ---
@@ -61,7 +65,7 @@ const failed = Astro.url.searchParams.get('error') === '1';
 				</button>
 			</form>
 
-			<a class="naked-button acceso-volver" href="/">Volver atrás</a>
+			<a class="naked-button acceso-volver" href={portada}>{t.acceso.volver}</a>
 		</div>
 	</main>
 </BaseLayout>

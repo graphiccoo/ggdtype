@@ -55,7 +55,7 @@ const portadas: {
 
 <BaseLayout title={t.portada.metaTitulo} description={t.portada.metaDescripcion}>
 	<main class="home col-text">
-		<CabeceraSitio />
+		<CabeceraSitio idiomas />
 
 		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
 		     vistas y replayear su entrada en cada navegación se ve como un
@@ -131,7 +131,14 @@ const portadas: {
 					<div class="home-preview-portada">
 						{
 							portadas.map((entrada) => (
-								<div class="home-preview-caso" data-para={entrada.href} hidden>
+								/* La clave es la ruta del idioma en curso, la misma que
+								   lleva la fila: emparejar por la ruta española dejaba el
+								   panel vacío en inglés. */
+								<div
+									class="home-preview-caso"
+									data-para={entrada.href === 'obras' ? 'obras' : equivalente(entrada.href, idioma).href}
+									hidden
+								>
 									{entrada.imagen ? (
 										<PortadaCaso
 											imagen={entrada.imagen}

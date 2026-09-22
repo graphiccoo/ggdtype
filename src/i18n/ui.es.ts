@@ -80,6 +80,7 @@ export const ui = {
 		etiqueta: 'Contraseña',
 		error: 'La contraseña no es correcta.',
 		entrar: 'Entrar',
+		volver: 'Volver atrás',
 	},
 	/* El configurador de Perfiles: los rótulos del producto se quedan en
 	   inglés; lo que se traduce son los pies, que son voz del autor. */

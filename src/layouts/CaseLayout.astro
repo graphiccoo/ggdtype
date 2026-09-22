@@ -3,7 +3,6 @@ import '../styles/caso.css';
 import BaseLayout from './BaseLayout.astro';
 import ExpandOverlay from '../components/ExpandOverlay.astro';
 import VisorPdf from '../components/VisorPdf.astro';
-import SelectorIdioma from '../components/SelectorIdioma.astro';
 import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
@@ -33,9 +32,6 @@ const portada = equivalente('/', idioma).href;
 		<div class="case-column">
 			<div class="case-content reveal-stagger">
 				<header class="case-header col-text">
-					{/* La barra: volver a la portada y, discreto, el idioma. Sin
-					    esto habría que salir del caso para cambiarlo. */}
-					<div class="case-barra">
 					<a class="case-back" href={portada} aria-label={t.caso.volver}>
 						<svg
 							class="case-back-icon"
@@ -51,9 +47,6 @@ const portada = equivalente('/', idioma).href;
 								fill="currentColor"></path>
 						</svg>
 					</a>
-
-						<SelectorIdioma />
-					</div>
 
 					<div class="case-headings">
 						<div class="case-titles">
@@ -145,15 +138,6 @@ const portada = equivalente('/', idioma).href;
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
-	}
-
-	/* El selector queda a la derecha del círculo de volver, en la misma
-	   línea: es la única barra que tiene un caso. */
-	.case-barra {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
 	}
 
 	/* El círculo y el resplandor los hace el CSS; el SVG solo lleva el

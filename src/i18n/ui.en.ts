@@ -77,6 +77,7 @@ export const ui: Deep<Ui> = {
 		etiqueta: 'Password',
 		error: 'That password is not correct.',
 		entrar: 'Enter',
+		volver: 'Go back',
 	},
 	wizard: {
 		puertaTitulo: 'The configurator, working',

@@ -9,6 +9,14 @@ import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
 
+interface Props {
+	/* El selector de idioma vive solo en la portada. Desde ahí se elige
+	   idioma; el resto de páginas ya navegan dentro del suyo. */
+	idiomas?: boolean;
+}
+
+const { idiomas = false } = Astro.props;
+
 const aqui = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const idioma = idiomaDe(Astro.url);
@@ -57,7 +65,7 @@ const menu = [
 	sus rótulos: se persiste dentro de un idioma, no entre idiomas.
 */}
 <div class="home-nav">
-	<SelectorIdioma />
+	{idiomas && <SelectorIdioma />}
 
 	<nav class="home-menu" transition:persist={`menu-${idioma}`}>
 		{
