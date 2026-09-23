@@ -9,14 +9,6 @@ import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
 
-interface Props {
-	/* El selector de idioma vive solo en la portada. Desde ahí se elige
-	   idioma; el resto de páginas ya navegan dentro del suyo. */
-	idiomas?: boolean;
-}
-
-const { idiomas = false } = Astro.props;
-
 const aqui = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const idioma = idiomaDe(Astro.url);
@@ -33,7 +25,18 @@ const menu = [
 ];
 ---
 
-<div class="home-header" transition:persist={`cabecera-${idioma}`}>
+{/*
+	Cabecera, selector y menú en un solo nodo persistido y con una sola
+	clave: así pasar de una pestaña a otra no los remonta y el selector no
+	parpadea. La clave lleva el idioma, porque entre idiomas sí hay que
+	repintar: si no, el nodo que sobrevive es el del idioma anterior.
+
+	La contrapartida de persistir: el nodo no se vuelve a renderizar, así
+	que los dos enlaces del selector se quedarían apuntando a la página de
+	la que se viene. El script de abajo los reescribe en cada navegación.
+*/}
+<div class="cabecera" transition:persist={`cabecera-${idioma}`}>
+	<div class="home-header">
 	<div class="home-intro">
 		<a class="home-avatar-enlace" href={enlace('/')} aria-label={t.menu.irAlInicio}>
 			<!-- Va en lo alto de la página: carga inmediata y prioridad alta.
@@ -54,20 +57,12 @@ const menu = [
 		<h1 class="h4">Guillermo González Delgado</h1>
 		<p class="lead home-role">{t.home.rol}</p>
 	</div>
-</div>
+	</div>
 
-{/*
-	El selector va sobre el menú, alineado con la columna, y fuera del
-	`persist`: al cambiar de idioma tiene que repintarse.
+	<div class="home-nav">
+		<SelectorIdioma />
 
-	La clave del `persist` lleva el idioma. Sin eso, el nodo que sobrevive
-	a la navegación es el del idioma anterior y el menú se quedaría con
-	sus rótulos: se persiste dentro de un idioma, no entre idiomas.
-*/}
-<div class="home-nav">
-	{idiomas && <SelectorIdioma />}
-
-	<nav class="home-menu" transition:persist={`menu-${idioma}`}>
+		<nav class="home-menu">
 		{
 			menu.map((item) => {
 				/* El marcado inicial evita que la primera pintada salga sin
@@ -83,11 +78,21 @@ const menu = [
 					</a>
 				);
 			})
-		}
-	</nav>
+			}
+		</nav>
+	</div>
 </div>
 
 <style>
+	/* Envuelve cabecera y navegación en un único hijo de la columna: los
+	   40px son los que antes ponía el `gap` de la página entre los dos
+	   bloques, así que el ritmo no cambia. */
+	.cabecera {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+
 	.home-header {
 		display: flex;
 		flex-direction: column;
@@ -194,6 +199,9 @@ const menu = [
 
 <script>
 	import { animateScrollToTop, prefersReducedMotion } from '../scripts/scroll';
+	import { IDIOMAS, idiomaDe } from '../i18n/idiomas';
+	import { equivalente } from '../i18n/rutas';
+	import { textos } from '../i18n/t';
 
 	/*
 	 * El <nav> sobrevive a la navegación por `transition:persist`, así que
@@ -248,6 +256,43 @@ const menu = [
 		{ capture: true },
 	);
 
+	/*
+	 * El selector vive dentro del nodo persistido, que no se vuelve a
+	 * renderizar: sin esto, en About seguiría apuntando a la portada, que
+	 * es de donde se venía. Se reescriben sus dos href —y el aviso de
+	 * cuando esa página no está traducida— en cada navegación, sin tocar
+	 * el nodo, que es lo que evitaría el parpadeo.
+	 *
+	 * Sin JavaScript no hay navegación en cliente: cada carga completa ya
+	 * llega del servidor con los enlaces correctos.
+	 */
+	function actualizarIdiomas() {
+		const nav = document.querySelector('.idiomas');
+		if (!nav) return;
+
+		const aqui = window.location.pathname;
+		const actual = idiomaDe(aqui);
+		const t = textos(actual);
+
+		IDIOMAS.forEach((idioma) => {
+			const enlace = nav.querySelector<HTMLAnchorElement>(`a[hreflang="${idioma}"]`);
+			if (!enlace) return;
+
+			const { href, traducida } = equivalente(aqui, idioma);
+			enlace.href = href;
+			enlace.classList.toggle('is-activo', idioma === actual);
+			if (idioma === actual) enlace.setAttribute('aria-current', 'true');
+			else enlace.removeAttribute('aria-current');
+
+			const aviso = actual === 'es' ? t.idioma.soloEnEspanol : t.idioma.soloEnIngles;
+			if (traducida) enlace.removeAttribute('title');
+			else enlace.setAttribute('title', aviso);
+		});
+	}
+
 	/* Se dispara también en la carga inicial, así que cubre los dos casos. */
-	document.addEventListener('astro:page-load', marcarActivo);
+	document.addEventListener('astro:page-load', () => {
+		marcarActivo();
+		actualizarIdiomas();
+	});
 </script>

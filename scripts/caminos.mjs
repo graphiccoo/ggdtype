@@ -106,8 +106,36 @@ const PAGINAS = {
 	en: ['/en/', '/en/about', '/en/other-work', '/en/cases/profiles', '/en/cases/automated-reports'],
 };
 
+/*
+ * El mapa de equivalencias, repetido aquí a propósito: si la prueba
+ * importara el del sitio, comprobaría que el código es igual a sí mismo.
+ * Estas son las rutas que se esperan, escritas a mano.
+ */
+const EQUIVALENTES = {
+	'/': '/en/',
+	'/about': '/en/about',
+	'/otros-trabajos': '/en/other-work',
+	'/casos/perfiles': '/en/cases/profiles',
+	'/casos/informes-automaticos': '/en/cases/automated-reports',
+};
+const HACIA_ES = Object.fromEntries(Object.entries(EQUIVALENTES).map(([es, en]) => [en, es]));
+
+/* Donde vive el selector: la cabecera de la columna, que es la de las
+   tres pestañas del menú. Ni en los casos ni en la pantalla de acceso. */
+const CON_SELECTOR = ['/', '/about', '/otros-trabajos', '/en/', '/en/about', '/en/other-work'];
+
 const esDeIdioma = (ruta, idioma) =>
 	idioma === 'en' ? ruta === '/en' || ruta.startsWith('/en/') : !(ruta === '/en' || ruta.startsWith('/en/'));
+
+async function selectorDe(ruta, galleta) {
+	const res = await fetch(base + ruta, { headers: galleta ? { cookie: galleta } : {} });
+	const html = await res.text();
+	const nav = html.match(/<nav class="idiomas"[\s\S]*?<\/nav>/)?.[0];
+	if (!nav) return null;
+	return Object.fromEntries(
+		[...nav.matchAll(/href="([^"]+)"[^>]*hreflang="(\w+)"/g)].map((m) => [m[2], m[1]]),
+	);
+}
 
 async function enlacesDe(ruta, galleta) {
 	const res = await fetch(base + ruta, { headers: galleta ? { cookie: galleta } : {} });
@@ -131,9 +159,9 @@ if (galleta) {
 			const ruta = typeof entrada === 'string' ? entrada : entrada.ruta;
 			const sinSesion = typeof entrada === 'object';
 			const enlaces = await enlacesDe(ruta, sinSesion ? null : galleta);
-			/* El selector solo está en la portada, y solo ahí se permite
-			   cruzar de idioma. */
-			const permitido = ruta === '/' || ruta === '/en/';
+			/* Cruzar de idioma solo lo hace el selector, y solo donde el
+			   selector vive. */
+			const permitido = CON_SELECTOR.includes(ruta) && !sinSesion;
 			const fugas = enlaces.filter((href) => !esDeIdioma(href, idioma) && !permitido);
 			const cruces = enlaces.filter((href) => !esDeIdioma(href, idioma) && permitido);
 			linea(
@@ -141,6 +169,32 @@ if (galleta) {
 				`${ruta}${sinSesion ? ' (pantalla de acceso)' : ''} → ${enlaces.length} enlaces${fugas.length ? ' · SE VAN DEL IDIOMA: ' + [...new Set(fugas)].join(', ') : ''}${cruces.length ? ' · selector: ' + [...new Set(cruces)].join(', ') : ''}`,
 			);
 		}
+	}
+}
+
+/*
+ * El selector: dónde aparece y a dónde lleva. Tiene que estar en las tres
+ * pestañas de cada idioma, faltar en los casos y en la pantalla de acceso,
+ * y apuntar a la página equivalente, nunca a la portada.
+ */
+if (galleta) {
+	console.log('\nSelector de idioma');
+	for (const ruta of CON_SELECTOR) {
+		const sel = await selectorDe(ruta, galleta);
+		const esperado = EQUIVALENTES[ruta] ?? HACIA_ES[ruta];
+		const otro = HACIA_ES[ruta] !== undefined ? 'es' : 'en';
+		const destino = sel?.[otro];
+		linea(
+			!!sel && destino === esperado,
+			`${ruta} → ${sel ? `${otro}: ${destino}` : 'FALTA el selector'}${sel && destino !== esperado ? ` · se esperaba ${esperado}` : ''}`,
+		);
+	}
+
+	for (const ruta of [...PAGINAS.es.slice(3), ...PAGINAS.en.slice(3)]) {
+		const conSesion = await selectorDe(ruta, galleta);
+		const sinSesion = await selectorDe(ruta, null);
+		linea(!conSesion, `${ruta} → sin selector${conSesion ? ' · APARECE y no debería' : ''}`);
+		linea(!sinSesion, `${ruta} (pantalla de acceso) → sin selector${sinSesion ? ' · APARECE y no debería' : ''}`);
 	}
 }
 
