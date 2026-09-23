@@ -10,6 +10,13 @@ export const prerender = false;
    el servidor estático no las sirva nunca por su cuenta. */
 const ROOT = path.join(process.cwd(), 'private', 'media');
 
+/*
+ * Lo que genera `scripts/optimizar-svg.mjs` en cada build. Se sirve desde
+ * aquí cuando existe, y si no, el export original: así un artefacto nuevo
+ * funciona aunque todavía no haya pasado por el optimizador.
+ */
+const OPTIMIZADO = path.join(process.cwd(), 'private', 'media-min');
+
 const TYPES: Record<string, string> = {
 	'.avif': 'image/avif',
 	'.gif': 'image/gif',
@@ -93,7 +100,12 @@ export const GET: APIRoute = async ({ params, cookies, request }) => {
 	if (!type) return new Response('Not found', { status: 404 });
 
 	try {
-		const info = await stat(target);
+		/* Se sirve la versión optimizada si existe; si no, el export tal
+		   cual salió de Figma. */
+		const optimizado = path.join(OPTIMIZADO, path.relative(ROOT, target));
+		const version = await stat(optimizado).catch(() => null);
+		const fichero = version?.isFile() ? optimizado : target;
+		const info = version?.isFile() ? version : await stat(target);
 		if (!info.isFile()) return new Response('Not found', { status: 404 });
 
 		const como = COMPRIMIBLES.has(extension) ? codificacion(request.headers.get('accept-encoding')) : null;
@@ -121,13 +133,13 @@ export const GET: APIRoute = async ({ params, cookies, request }) => {
 		}
 
 		if (!como) {
-			return new Response(new Uint8Array(await readFile(target)), { headers: comunes });
+			return new Response(new Uint8Array(await readFile(fichero)), { headers: comunes });
 		}
 
-		const clave = `${target}|${info.mtimeMs}|${como}`;
+		const clave = `${fichero}|${info.mtimeMs}|${como}`;
 		let cuerpo = cache.get(clave);
 		if (!cuerpo) {
-			cuerpo = comprimir(await readFile(target), como);
+			cuerpo = comprimir(await readFile(fichero), como);
 			guardar(clave, cuerpo);
 		}
 

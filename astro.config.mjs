@@ -61,7 +61,10 @@ export default defineConfig({
 	adapter: vercel({
 		/* Los assets privados no van en /public, así que hay que meterlos
 		   a mano en el bundle de la función que los sirve. */
-		includeFiles: filesIn('private/media'),
+		/* Los optimizados primero: es lo que sirve la función. Los
+		   originales siguen yendo, porque un artefacto recién añadido
+		   todavía no tiene versión optimizada. */
+		includeFiles: [...filesIn('private/media-min'), ...filesIn('private/media')],
 	}),
 	/* En producción /private no llega al estático, pero el dev server sí
 	   sirve archivos del root: aquí se bloquea explícitamente. Lo mismo
