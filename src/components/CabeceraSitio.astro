@@ -55,7 +55,24 @@ const menu = [
 				decoding="sync"
 			/>
 		</a>
-		<p class="home-greeting">{t.home.saludo}</p>
+		{/*
+			MARCADOR: sustituir por el SVG de la mano exportado de Figma,
+			de 32×32, manteniendo el `aria-hidden`. Es decorativo: quien no
+			ve la pantalla ya tiene el nombre en el <h1> de debajo.
+		*/}
+		<span class="home-saludo" aria-hidden="true">
+			<svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+				<rect
+					x="1"
+					y="1"
+					width="30"
+					height="30"
+					rx="7"
+					stroke="var(--neutral-300)"
+					stroke-width="2"
+					stroke-dasharray="4 4"></rect>
+			</svg>
+		</span>
 	</div>
 	<div class="home-identity">
 		<h1 class="h4">Guillermo González Delgado</h1>
@@ -104,11 +121,20 @@ const menu = [
 		gap: 16px;
 	}
 
+	/* El avatar y la mano, en la misma línea y centrados entre sí. */
 	.home-intro {
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 16px;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.home-saludo {
+		display: flex;
+		flex: none;
+	}
+
+	.home-saludo svg {
+		display: block;
 	}
 
 	/* El enlace calca la caja del avatar: sin padding ni márgenes, para
@@ -146,18 +172,8 @@ const menu = [
 		object-fit: cover;
 	}
 
-	/* PENDIENTE DE TOKEN: en Figma es Source Serif 4 SemiBold 20/30,
-	   tracking -2%. No corresponde a h4/h5/body-ui/lead. Valores
-	   transcritos del archivo, sin inventar nada. */
-	.home-greeting {
-		font-family: var(--font-serif);
-		font-weight: 600;
-		font-size: 1.25rem; /* 20px */
-		line-height: 1.875rem; /* 30px */
-		letter-spacing: -0.02em;
-		color: var(--color-ink);
-	}
-
+	/* El nombre lo pone `h4` (Geist SemiBold 16/20) y el subtítulo `lead`
+	   (Source Serif 4 Regular 13); aquí solo la separación entre los dos. */
 	.home-identity {
 		display: flex;
 		flex-direction: column;
@@ -175,7 +191,9 @@ const menu = [
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 16px;
+		/* Del selector al menú: 32, como el frame. Los 40 de arriba, del
+		   bloque de identidad al selector, los pone `.cabecera`. */
+		gap: 32px;
 	}
 
 	.home-menu {
@@ -284,8 +302,6 @@ const menu = [
 			inicio.setAttribute('aria-label', t.menu.irAlInicio);
 		}
 
-		const saludo = document.querySelector('.home-greeting');
-		if (saludo) saludo.textContent = t.home.saludo;
 		const rol = document.querySelector('.home-role');
 		if (rol) rol.textContent = t.home.rol;
 

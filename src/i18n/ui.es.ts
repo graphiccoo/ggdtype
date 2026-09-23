@@ -38,7 +38,6 @@ export const ui = {
 	home: {
 		abrir: 'Abrir',
 		cerrarVistaPrevia: 'Cerrar vista previa',
-		saludo: 'Hi, I am',
 		rol: 'Digital product designer',
 	},
 	caso: {

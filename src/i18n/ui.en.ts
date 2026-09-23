@@ -35,7 +35,6 @@ export const ui: Deep<Ui> = {
 	home: {
 		abrir: 'Open',
 		cerrarVistaPrevia: 'Close preview',
-		saludo: 'Hi, I am',
 		rol: 'Digital product designer',
 	},
 	caso: {

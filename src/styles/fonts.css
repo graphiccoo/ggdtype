@@ -9,10 +9,11 @@
  *   - SourceSerif4-It.otf.woff2       (itálica, misma familia óptica)
  *
  * Uso: h4/h5 y "body-ui bold" en Geist SemiBold, body-ui en Geist Regular,
- * el botón "Abrir" en Geist Medium, lead en Source Serif 4 Regular, las
- * cifras del artefacto 02 en Light y el
- * saludo de la home en Source Serif 4 SemiBold. La itálica se deja lista
- * para cuando el cuerpo de lectura la necesite.
+ * el botón "Abrir" en Geist Medium, lead y body-read en Source Serif 4
+ * Regular y las cifras del artefacto 02 en Light. La SemiBold de Source
+ * Serif vestía el saludo de la home, que ya no existe; queda declarada,
+ * sin nada que la use hoy. La itálica se deja lista para cuando el cuerpo
+ * de lectura la necesite.
  *
  * font-display: fallback, no swap. `swap` deja el periodo de intercambio
  * abierto para siempre: la fuente entra cuando llegue, y en una segunda
