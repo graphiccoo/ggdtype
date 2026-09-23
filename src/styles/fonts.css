@@ -5,15 +5,12 @@
  *   - Geist-SemiBold.woff2
  *   - SourceSerif4-Light.otf.woff2     (óptica por defecto, no Caption/Display/SmText)
  *   - SourceSerif4-Regular.otf.woff2  (óptica por defecto, no Caption/Display/SmText)
- *   - SourceSerif4-Semibold.otf.woff2
  *   - SourceSerif4-It.otf.woff2       (itálica, misma familia óptica)
  *
  * Uso: h4/h5 y "body-ui bold" en Geist SemiBold, body-ui en Geist Regular,
  * el botón "Abrir" en Geist Medium, lead y body-read en Source Serif 4
- * Regular y las cifras del artefacto 02 en Light. La SemiBold de Source
- * Serif vestía el saludo de la home, que ya no existe; queda declarada,
- * sin nada que la use hoy. La itálica se deja lista para cuando el cuerpo
- * de lectura la necesite.
+ * Regular y las cifras del artefacto 02 en Light. La itálica se deja
+ * lista para cuando el cuerpo de lectura la necesite.
  *
  * font-display: fallback, no swap. `swap` deja el periodo de intercambio
  * abierto para siempre: la fuente entra cuando llegue, y en una segunda
@@ -73,11 +70,3 @@
   /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
 }
 
-@font-face {
-  font-family: 'Source Serif 4';
-  src: url('/fonts/SourceSerif4-Semibold.otf.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: fallback;
-  /* Sin font-optical-sizing: decisión deliberada del brief, solo aplica a esta familia. */
-}
