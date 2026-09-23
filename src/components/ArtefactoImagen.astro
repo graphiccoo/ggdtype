@@ -16,9 +16,16 @@ interface Props {
 	artefacto: Artefacto;
 	alt: string;
 	pie?: string;
+	/*
+	 * La primera imagen del caso asoma en la ventana nada más abrir y es
+	 * la que mide el navegador como contenido principal. Diferirla la
+	 * descubre tarde y le baja la prioridad, así que se pide de inmediato
+	 * y por delante del resto. Solo una por página.
+	 */
+	prioritaria?: boolean;
 }
 
-const { artefacto, alt, pie } = Astro.props;
+const { artefacto, alt, pie, prioritaria = false } = Astro.props;
 const idioma = idiomaDe(Astro.url);
 
 const paginas = (Array.isArray(artefacto.archivo) ? artefacto.archivo : [artefacto.archivo]).map(
@@ -37,7 +44,10 @@ const dobles = paginas.length > 1;
 	data-zoom={artefacto.zoom}
 >
 	{/* Con dos páginas el alt va en el contenedor: lo que se lee es la
-	    composición, no cada mitad por separado. */}
+	    composición, no cada mitad por separado.
+
+	    Decodificar un SVG de este tamaño bloquea el hilo principal, así
+	    que todas menos la prioritaria se decodifican aparte. */}
 	<div class="artefacto-lienzo" role={dobles ? 'img' : undefined} aria-label={dobles ? alt : undefined}>
 		{
 			paginas.map((src, indice) => (
@@ -48,7 +58,9 @@ const dobles = paginas.length > 1;
 						alt={dobles ? '' : alt}
 						width={artefacto.ancho}
 						height={artefacto.alto}
-						loading="lazy"
+						loading={prioritaria ? 'eager' : 'lazy'}
+						fetchpriority={prioritaria ? 'high' : undefined}
+						decoding={prioritaria ? 'sync' : 'async'}
 					/>
 				</>
 			))

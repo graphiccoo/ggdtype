@@ -25,7 +25,17 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 ---
 
 <div class:list={['portada', fondoCompleto ? 'portada-fondo' : `portada-${aura}`]}>
-	<img class="portada-abstraccion" src={imagen.src} alt="" width={imagen.width} height={imagen.height} />
+	{/* El panel vive bajo el pliegue y solo se abre al señalar una fila:
+	    no hay razón para pedir las tres portadas en la primera carga. */}
+	<img
+		class="portada-abstraccion"
+		src={imagen.src}
+		alt=""
+		width={imagen.width}
+		height={imagen.height}
+		loading="lazy"
+		decoding="async"
+	/>
 	<p class="portada-titulo">{titulo}</p>
 </div>
 
