@@ -5,7 +5,7 @@
  * no hay que marcarlo a mano en cada página.
  */
 import SelectorIdioma from './SelectorIdioma.astro';
-import saludo from '../assets/iconos/saludo.png';
+import saludo from '../assets/iconos/saludo.webp';
 import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
@@ -48,7 +48,7 @@ const menu = [
 			     Sin `loading="lazy"`, que aquí sería contraproducente. -->
 			<img
 				class="home-avatar"
-				src="/images/avatar.png"
+				src="/images/avatar.webp"
 				alt="Guillermo González Delgado"
 				width="40"
 				height="40"
@@ -57,10 +57,13 @@ const menu = [
 			/>
 		</a>
 		{/*
-			La mano. El export de Figma no traía trazados: era este mismo
-			PNG de 160×160 envuelto en un SVG, así que se sirve como
-			imagen —se descarga una vez y vale para todas las páginas— en
-			lugar de repetir 36 KB de base64 en cada HTML.
+			La mano. El export de Figma no traía trazados: era un PNG de
+			160×160 envuelto en un SVG, así que se sirve como imagen —se
+			descarga una vez y vale para todas las páginas— en lugar de
+			repetir 36 KB de base64 en cada HTML.
+
+			En WebP y a 64, el doble de los 32 a los que se pinta: 27 KB se
+			quedaron en 3,4. El PNG original se conserva al lado.
 
 			Decorativa: el alt va vacío y quien no ve la pantalla ya tiene
 			el nombre en el <h1> de debajo.

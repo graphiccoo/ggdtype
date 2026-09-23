@@ -132,8 +132,8 @@ const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 		/>
 		<link rel="preload" as="font" type="font/woff2" href="/fonts/Geist-SemiBold.woff2" crossorigin />
 
-		{/* El avatar de la cabecera: 11 KB, y se ve en el primer pintado. */}
-		<link rel="preload" as="image" type="image/png" href="/images/avatar.png" fetchpriority="high" />
+		{/* El avatar de la cabecera: 2 KB, y se ve en el primer pintado. */}
+		<link rel="preload" as="image" type="image/webp" href="/images/avatar.webp" fetchpriority="high" />
 
 		{/*
 			Navegación sin recarga. Sin esto, cada navegación destruye el árbol
