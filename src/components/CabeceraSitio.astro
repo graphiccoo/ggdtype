@@ -5,6 +5,7 @@
  * no hay que marcarlo a mano en cada página.
  */
 import SelectorIdioma from './SelectorIdioma.astro';
+import saludo from '../assets/iconos/saludo.png';
 import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
@@ -56,23 +57,23 @@ const menu = [
 			/>
 		</a>
 		{/*
-			MARCADOR: sustituir por el SVG de la mano exportado de Figma,
-			de 32×32, manteniendo el `aria-hidden`. Es decorativo: quien no
-			ve la pantalla ya tiene el nombre en el <h1> de debajo.
+			La mano. El export de Figma no traía trazados: era este mismo
+			PNG de 160×160 envuelto en un SVG, así que se sirve como
+			imagen —se descarga una vez y vale para todas las páginas— en
+			lugar de repetir 36 KB de base64 en cada HTML.
+
+			Decorativa: el alt va vacío y quien no ve la pantalla ya tiene
+			el nombre en el <h1> de debajo.
 		*/}
-		<span class="home-saludo" aria-hidden="true">
-			<svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-				<rect
-					x="1"
-					y="1"
-					width="30"
-					height="30"
-					rx="7"
-					stroke="var(--neutral-300)"
-					stroke-width="2"
-					stroke-dasharray="4 4"></rect>
-			</svg>
-		</span>
+		<img
+			class="home-saludo"
+			src={saludo.src}
+			alt=""
+			width="32"
+			height="32"
+			fetchpriority="high"
+			decoding="sync"
+		/>
 	</div>
 	<div class="home-identity">
 		<h1 class="h4">Guillermo González Delgado</h1>
@@ -128,13 +129,12 @@ const menu = [
 		gap: 8px;
 	}
 
+	/* 32 en CSS con 160 de origen: nítido a 2x y de sobra a 3x. */
 	.home-saludo {
-		display: flex;
-		flex: none;
-	}
-
-	.home-saludo svg {
 		display: block;
+		flex: none;
+		width: 32px;
+		height: 32px;
 	}
 
 	/* El enlace calca la caja del avatar: sin padding ni márgenes, para
