@@ -18,27 +18,31 @@ const t = textos(idioma);
    no es una segunda lista que se pueda quedar atrás. */
 const enlace = (rutaEs: string) => equivalente(rutaEs, idioma).href;
 
+/* `clave` identifica cada entrada para el script: el nodo persiste entre
+   idiomas, así que los rótulos y las rutas se reescriben al vuelo y hace
+   falta saber cuál es cuál sin mirar el texto, que es justo lo que
+   cambia. */
 const menu = [
-	{ texto: t.menu.trabajo, href: enlace('/') },
-	{ texto: t.menu.otrosTrabajos, href: enlace('/otros-trabajos') },
-	{ texto: t.menu.sobreMi, href: enlace('/about') },
-];
+	{ clave: 'trabajo', texto: t.menu.trabajo, href: enlace('/') },
+	{ clave: 'otrosTrabajos', texto: t.menu.otrosTrabajos, href: enlace('/otros-trabajos') },
+	{ clave: 'sobreMi', texto: t.menu.sobreMi, href: enlace('/about') },
+] as const;
 ---
 
 {/*
-	Cabecera, selector y menú en un solo nodo persistido y con una sola
-	clave: así pasar de una pestaña a otra no los remonta y el selector no
-	parpadea. La clave lleva el idioma, porque entre idiomas sí hay que
-	repintar: si no, el nodo que sobrevive es el del idioma anterior.
+	Cabecera, selector y menú en un solo nodo persistido, con una clave
+	única para todo el sitio: no se remonta al cambiar de pestaña ni al
+	cambiar de idioma, así que la pieza del selector puede terminar su
+	recorrido aunque la página nueva llegue antes.
 
 	La contrapartida de persistir: el nodo no se vuelve a renderizar, así
-	que los dos enlaces del selector se quedarían apuntando a la página de
-	la que se viene. El script de abajo los reescribe en cada navegación.
+	que se quedaría con los rótulos y las rutas del idioma del que se
+	viene. El script de abajo reescribe las dos cosas en cada navegación.
 */}
-<div class="cabecera" transition:persist={`cabecera-${idioma}`}>
+<div class="cabecera" transition:persist="cabecera">
 	<div class="home-header">
 	<div class="home-intro">
-		<a class="home-avatar-enlace" href={enlace('/')} aria-label={t.menu.irAlInicio}>
+		<a class="home-avatar-enlace" href={enlace('/')} aria-label={t.menu.irAlInicio} data-inicio>
 			<!-- Va en lo alto de la página: carga inmediata y prioridad alta.
 			     Sin `loading="lazy"`, que aquí sería contraproducente. -->
 			<img
@@ -72,6 +76,7 @@ const menu = [
 					<a
 						class:list={['h5', 'home-menu-item', activo && 'is-active']}
 						href={item.href}
+						data-menu={item.clave}
 						aria-current={activo ? 'page' : undefined}
 					>
 						{item.texto}
@@ -199,7 +204,7 @@ const menu = [
 
 <script>
 	import { animateScrollToTop, prefersReducedMotion } from '../scripts/scroll';
-	import { IDIOMAS, idiomaDe } from '../i18n/idiomas';
+	import { idiomaDe } from '../i18n/idiomas';
 	import { equivalente } from '../i18n/rutas';
 	import { textos } from '../i18n/t';
 
@@ -257,42 +262,47 @@ const menu = [
 	);
 
 	/*
-	 * El selector vive dentro del nodo persistido, que no se vuelve a
-	 * renderizar: sin esto, en About seguiría apuntando a la portada, que
-	 * es de donde se venía. Se reescriben sus dos href —y el aviso de
-	 * cuando esa página no está traducida— en cada navegación, sin tocar
-	 * el nodo, que es lo que evitaría el parpadeo.
+	 * La cabecera es un único nodo persistido en todo el sitio: no se
+	 * remonta ni al cambiar de pestaña ni al cambiar de idioma, que es lo
+	 * que deja terminar la animación del selector. A cambio no se vuelve
+	 * a renderizar, así que al cruzar de idioma se quedaría con los
+	 * rótulos y las rutas anteriores. Se reescriben aquí, desde el mismo
+	 * diccionario y el mismo mapa de rutas que usa el servidor.
 	 *
-	 * Sin JavaScript no hay navegación en cliente: cada carga completa ya
-	 * llega del servidor con los enlaces correctos.
+	 * Sin JavaScript no hay navegación en cliente y nada de esto ocurre:
+	 * cada carga completa llega ya correcta.
 	 */
-	function actualizarIdiomas() {
-		const nav = document.querySelector('.idiomas');
-		if (!nav) return;
+	const RUTAS = { trabajo: '/', otrosTrabajos: '/otros-trabajos', sobreMi: '/about' } as const;
 
-		const aqui = window.location.pathname;
-		const actual = idiomaDe(aqui);
-		const t = textos(actual);
+	function traducirCabecera() {
+		const idioma = idiomaDe(window.location.pathname);
+		const t = textos(idioma);
 
-		IDIOMAS.forEach((idioma) => {
-			const enlace = nav.querySelector<HTMLAnchorElement>(`a[hreflang="${idioma}"]`);
-			if (!enlace) return;
+		const inicio = document.querySelector<HTMLAnchorElement>('[data-inicio]');
+		if (inicio) {
+			inicio.href = equivalente('/', idioma).href;
+			inicio.setAttribute('aria-label', t.menu.irAlInicio);
+		}
 
-			const { href, traducida } = equivalente(aqui, idioma);
-			enlace.href = href;
-			enlace.classList.toggle('is-activo', idioma === actual);
-			if (idioma === actual) enlace.setAttribute('aria-current', 'true');
-			else enlace.removeAttribute('aria-current');
+		const saludo = document.querySelector('.home-greeting');
+		if (saludo) saludo.textContent = t.home.saludo;
+		const rol = document.querySelector('.home-role');
+		if (rol) rol.textContent = t.home.rol;
 
-			const aviso = actual === 'es' ? t.idioma.soloEnEspanol : t.idioma.soloEnIngles;
-			if (traducida) enlace.removeAttribute('title');
-			else enlace.setAttribute('title', aviso);
+		document.querySelectorAll<HTMLAnchorElement>('.home-menu-item').forEach((enlace) => {
+			const clave = enlace.dataset.menu as keyof typeof RUTAS | undefined;
+			if (!clave) return;
+			enlace.textContent = t.menu[clave];
+			enlace.href = equivalente(RUTAS[clave], idioma).href;
 		});
+
+		const selector = document.querySelector('.idiomas');
+		selector?.setAttribute('aria-label', t.idioma.etiqueta);
 	}
 
 	/* Se dispara también en la carga inicial, así que cubre los dos casos. */
 	document.addEventListener('astro:page-load', () => {
+		traducirCabecera();
 		marcarActivo();
-		actualizarIdiomas();
 	});
 </script>

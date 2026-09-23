@@ -127,6 +127,20 @@ const CON_SELECTOR = ['/', '/about', '/otros-trabajos', '/en/', '/en/about', '/e
 const esDeIdioma = (ruta, idioma) =>
 	idioma === 'en' ? ruta === '/en' || ruta.startsWith('/en/') : !(ruta === '/en' || ruta.startsWith('/en/'));
 
+/*
+ * La clave con la que se persiste la cabecera. Tiene que ser la misma en
+ * las seis páginas y en los dos idiomas: si cambiara con el idioma, al
+ * cruzar ES ↔ EN el nodo se remontaría y la animación del selector se
+ * cortaría a mitad. Aquí se comprueba la condición estática; que el nodo
+ * sobreviva de verdad se ve en el navegador.
+ */
+async function claveCabecera(ruta, galleta) {
+	const res = await fetch(base + ruta, { headers: galleta ? { cookie: galleta } : {} });
+	const html = await res.text();
+	const nodo = html.match(/<div[^>]*class="cabecera"[^>]*>/)?.[0];
+	return nodo?.match(/data-astro-transition-persist="([^"]+)"/)?.[1] ?? null;
+}
+
 async function selectorDe(ruta, galleta) {
 	const res = await fetch(base + ruta, { headers: galleta ? { cookie: galleta } : {} });
 	const html = await res.text();
@@ -170,6 +184,23 @@ if (galleta) {
 			);
 		}
 	}
+}
+
+if (galleta) {
+	console.log('\nCabecera persistida');
+	const claves = [];
+	for (const ruta of CON_SELECTOR) {
+		const clave = await claveCabecera(ruta, galleta);
+		claves.push(clave);
+		linea(!!clave, `${ruta} → ${clave ?? 'FALTA la cabecera persistida'}`);
+	}
+	const unica = new Set(claves.filter(Boolean)).size === 1;
+	linea(
+		unica,
+		unica
+			? `la clave es la misma en los dos idiomas: "${claves[0]}" — el nodo sobrevive al cruce`
+			: `CLAVES DISTINTAS: ${[...new Set(claves)].join(', ')} — el nodo se remontaría al cruzar`,
+	);
 }
 
 /*

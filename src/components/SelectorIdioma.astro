@@ -35,7 +35,15 @@ const segmentos = IDIOMAS.map((idioma) => {
 });
 ---
 
-<nav class="idiomas" aria-label={t.idioma.etiqueta}>
+<nav class="idiomas" data-activo={actual} aria-label={t.idioma.etiqueta}>
+	{/*
+		El fondo del activo es una sola pieza que se desplaza, no un estilo
+		de cada segmento: así el cambio se puede animar moviéndola, en vez
+		de encender un fondo y apagar el otro. Decorativa: lo que se lee es
+		el `aria-current` de los enlaces.
+	*/}
+	<span class="idioma-fondo" aria-hidden="true"></span>
+
 	{
 		segmentos.map((segmento) => (
 			<a
@@ -53,9 +61,11 @@ const segmentos = IDIOMAS.map((idioma) => {
 </nav>
 
 <style>
-	/* El carril: sin borde, solo el fondo. */
+	/* El carril: sin borde, solo el fondo. Es el marco de referencia de
+	   la pieza que se desplaza. */
 	.idiomas {
 		display: inline-flex;
+		position: relative;
 		align-items: center;
 		width: fit-content;
 		border-radius: 8px;
@@ -69,8 +79,33 @@ const segmentos = IDIOMAS.map((idioma) => {
 	 * horizontal que decía la especificación el segmento se iría a 67 y
 	 * el carril a 134.
 	 */
+	/*
+	 * La pieza que viaja. Mide lo que un segmento y se mueve de uno a
+	 * otro con `transform`, que no toca la maquetación: ni reflow ni
+	 * repintado del texto, que además no cambia de peso.
+	 */
+	.idioma-fondo {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 50px;
+		height: 36px;
+		border-radius: 8px;
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		transform: translateX(0);
+		transition: transform 220ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.idiomas[data-activo='en'] .idioma-fondo {
+		transform: translateX(50px);
+	}
+
 	.idioma {
 		display: flex;
+		/* Por encima de la pieza que se desplaza. */
+		position: relative;
+		z-index: 1;
 		align-items: center;
 		justify-content: center;
 		width: 50px;
@@ -82,13 +117,12 @@ const segmentos = IDIOMAS.map((idioma) => {
 		line-height: 1.25rem; /* 20px */
 		color: var(--neutral-400);
 		text-decoration: none;
+		transition: color 150ms cubic-bezier(0.65, 0, 0.35, 1);
 	}
 
-	/* El activo se levanta del carril: fondo blanco y el resplandor de
-	   marca, que ya existe como token. */
+	/* El activo solo cambia de tinta: el fondo blanco y el resplandor los
+	   pone la pieza de debajo, que es la que viaja. */
 	.idioma.is-activo {
-		background: var(--color-white);
-		box-shadow: var(--shadow-accent);
 		color: var(--orange-700);
 	}
 
@@ -97,4 +131,20 @@ const segmentos = IDIOMAS.map((idioma) => {
 	.idioma:not(.is-activo):hover {
 		color: var(--neutral-600);
 	}
+
+	/* Quien pidió no moverse ve el cambio hecho, no el viaje. */
+	@media (prefers-reduced-motion: reduce) {
+		.idioma-fondo,
+		.idioma {
+			transition: none;
+		}
+	}
 </style>
+
+<script>
+	import { montarSelectorIdioma, sincronizarSelector } from '../scripts/selector-idioma';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdSelectorIdioma', montarSelectorIdioma);
+	document.addEventListener('astro:page-load', () => sincronizarSelector());
+</script>
