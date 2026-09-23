@@ -46,7 +46,15 @@ export const ARTEFACTOS = {
 		expandible: true,
 		zoom: 1.6,
 	},
-	proceso: { archivo: 'informe/Artefacto_09.svg', ancho: 767, alto: 450 },
+	/* Se amplía, sin lupa: es un esquema plano, no hay nada que revelar
+	   dentro de sus trazos. */
+	proceso: {
+		archivo: 'informe/Artefacto_09.svg',
+		ancho: 767,
+		alto: 450,
+		expandible: true,
+		sinLupa: true,
+	},
 } satisfies Record<string, Artefacto>;
 
 /* El PDF que abre el visor. Está en inglés, como el producto real, y no
