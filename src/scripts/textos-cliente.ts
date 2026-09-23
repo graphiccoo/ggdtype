@@ -14,11 +14,13 @@ const TEXTOS = {
 		expandir: 'Expandir',
 		ampliar: 'Ampliar imagen del artefacto',
 		cerrarConfigurador: 'Cerrar el configurador',
+		aranaRangos: 'Rangos del módulo %s',
 	},
 	en: {
 		expandir: 'Expand',
 		ampliar: 'Enlarge the artefact image',
 		cerrarConfigurador: 'Close the configurator',
+		aranaRangos: 'Ranges for the %s module',
 	},
 } as const;
 

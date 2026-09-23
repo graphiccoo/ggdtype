@@ -14,10 +14,9 @@ import { textos } from '../i18n/t';
  *    pieza blanca arranque sin esperar a que llegue la página;
  *  - al llegar la página, manda la URL: si no coincidieran, gana ella.
  *
- * Y un tercero: al intercambiar la página, el nodo persistido cambia de
- * sitio en el árbol, y mover un nodo cancela la transición que tuviera en
- * curso —la pieza llegaba de golpe a los 90ms en vez de recorrer sus
- * 220—. Se guarda dónde estaba y se retoma el viaje desde ahí.
+ * Y un tercero, que es el menos evidente y por eso va explicado largo
+ * abajo, en `montarSelectorIdioma`: la transición de la pieza se cancela
+ * sola a mitad de camino cuando llega la página nueva.
  *
  * Sin JavaScript nada de esto ocurre y tampoco hace falta: cada carga
  * completa llega del servidor con el estado ya pintado.
@@ -66,7 +65,26 @@ export function sincronizarSelector(ruta: string = window.location.pathname) {
 }
 
 export function montarSelectorIdioma() {
-	/* El viaje interrumpido por el swap: se anota dónde iba… */
+	/*
+	 * Por qué hay que anotar y retomar la transición.
+	 *
+	 * Al navegar, Astro no reutiliza el nodo persistido en su sitio: lo
+	 * saca del documento viejo y lo inserta en el nuevo, en el hueco que
+	 * le corresponde. Para el navegador eso es quitar y volver a poner un
+	 * elemento, y un elemento que se reinserta empieza de cero: pierde el
+	 * estilo calculado que tenía y, con él, la transición en curso. No hay
+	 * salto visible hacia atrás, pero sí un final de golpe: medido, la
+	 * pieza llegaba a su destino a los ~90ms en vez de recorrer sus 220.
+	 *
+	 * El remedio es guardar su posición justo antes del intercambio, y
+	 * justo después colocarla ahí sin transición, forzar el cálculo de
+	 * estilo y soltarla. Así la transición arranca de nuevo desde el punto
+	 * exacto en el que se quedó y el viaje se ve continuo.
+	 *
+	 * No vale con hacerlo solo en `astro:page-load`: para entonces el
+	 * navegador ya ha pintado al menos un fotograma con la pieza colocada
+	 * en su destino, que es justo el tirón que se quiere evitar.
+	 */
 	let interrumpido: number | null = null;
 
 	document.addEventListener('astro:before-swap', () => {
@@ -74,10 +92,6 @@ export function montarSelectorIdioma() {
 		interrumpido = fondo ? posicion(fondo) : null;
 	});
 
-	/* …y se retoma desde ahí. Colocarla sin transición, forzar el cálculo
-	   de estilo y devolverla al valor del CSS hace que la transición
-	   arranque de nuevo desde el punto exacto en el que se quedó, en vez
-	   de aparecer ya colocada. */
 	document.addEventListener('astro:after-swap', () => {
 		const fondo = fondoDe();
 		if (!fondo || interrumpido === null) return;

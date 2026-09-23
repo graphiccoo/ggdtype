@@ -93,6 +93,7 @@ export const ui: Deep<Ui> = {
 			weights: 'The weight of each module. They have to add up to 100%.',
 			review: 'Nothing is edited here: it is the last look before finishing.',
 		},
+		aranaRangos: 'Ranges for the %s module',
 		figuras: {
 			variable: 'One variable: move its range and the band is redrawn.',
 			pesos: 'If the total is not 100%, the system flags it and will not let you move on.',

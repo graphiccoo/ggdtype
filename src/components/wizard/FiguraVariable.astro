@@ -12,6 +12,7 @@ import { textos } from '../../i18n/t';
 import { arana } from '../../lib/arana';
 import { ESCALA, MODULOS } from '../../data/wizard-perfiles';
 
+const t = textos(Astro.url);
 const modulo = MODULOS[0];
 const DESTACADA = 'Leadership';
 const variable = modulo.variables.find((item) => item.nombre === DESTACADA)!;
@@ -28,11 +29,10 @@ const svgInicial = arana(
 	{
 		escalaMin: ESCALA.min,
 		escalaMax: ESCALA.max,
-		titulo: `Rangos del módulo ${modulo.nombre}`,
+		titulo: t.wizard.aranaRangos.replace('%s', modulo.nombre),
 	},
 );
 
-const t = textos(Astro.url);
 ---
 
 <figure class="artefacto-figura col-artifact" slot="artefactos">

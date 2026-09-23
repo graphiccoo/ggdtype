@@ -8,6 +8,7 @@
 import { arana, type EjeArana } from '../lib/arana';
 import { ESCALA, MODULOS } from '../data/wizard-perfiles';
 import { crearLector, dos, montarRango } from './rango';
+import { textosCliente } from './textos-cliente';
 
 function montarFiguraVariable(raiz: HTMLElement) {
 	const contenedor = raiz.querySelector<HTMLElement>('[data-fig-arana]');
@@ -45,7 +46,7 @@ function montarFiguraVariable(raiz: HTMLElement) {
 		contenedor.innerHTML = arana(ejes, {
 			escalaMin: escala.min,
 			escalaMax: escala.max,
-			titulo: `Rangos del módulo ${modulo.nombre}`,
+			titulo: textosCliente().aranaRangos.replace('%s', modulo.nombre),
 		});
 	};
 
@@ -92,7 +93,7 @@ function montarFiguraTipo(raiz: HTMLElement) {
 			{
 				escalaMin: ESCALA.min,
 				escalaMax: ESCALA.max,
-				titulo: `Rangos del módulo ${modulo.nombre}`,
+				titulo: textosCliente().aranaRangos.replace('%s', modulo.nombre),
 			},
 		);
 		iconos.forEach((icono) => {

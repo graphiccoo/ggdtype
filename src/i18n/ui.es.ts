@@ -98,6 +98,9 @@ export const ui = {
 			weights: 'Se reparte el peso de cada módulo. La suma debe ser 100%.',
 			review: 'Aquí no se edita nada: solo se revisa antes de terminar.',
 		},
+		/* Lo que se lee en voz alta de la araña: el %s es el nombre del
+		   módulo, que es dato del producto y no se traduce. */
+		aranaRangos: 'Rangos del módulo %s',
 		figuras: {
 			variable: 'Una sola variable: mueve su rango y la banda se redibuja.',
 			pesos: 'Si la suma no es 100%, el sistema lo marca y no deja avanzar.',
