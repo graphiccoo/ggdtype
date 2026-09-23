@@ -8,14 +8,18 @@
  *
  *   node scripts/caminos.mjs                      → contra el dev server
  *   node scripts/caminos.mjs https://…            → contra producción
+ *   node scripts/caminos.mjs https://… --sin-sesion
  *
- * La contraseña sale de .env (local). Sin ella se ejecuta solo la mitad
- * sin sesión, que es la que protege, y se avisa.
+ * La contraseña sale de .env (local). Sin ella —o con `--sin-sesion`, que
+ * es lo que hay que usar contra producción, donde la contraseña es otra—
+ * se ejecuta solo la mitad sin sesión, que es la que protege.
  */
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-const base = (process.argv[2] ?? 'http://localhost:4321').replace(/\/+$/, '');
+const argumentos = process.argv.slice(2);
+const sinSesionSiempre = argumentos.includes('--sin-sesion');
+const base = (argumentos.find((a) => !a.startsWith('--')) ?? 'http://localhost:4321').replace(/\/+$/, '');
 
 const PUBLICAS = ['/', '/en/'];
 const CASOS = [
@@ -29,6 +33,7 @@ const CASOS = [
 const MEDIA = '/api/media/perfiles/Artefacto_01.svg';
 
 function cookie() {
+	if (sinSesionSiempre) return null;
 	try {
 		const env = readFileSync(new URL('../.env', import.meta.url), 'utf8');
 		const pw = env.match(/^PORTFOLIO_PASSWORD=(.*)$/m)?.[1].trim().replace(/^["']|["']$/g, '');
@@ -74,7 +79,11 @@ for (const ruta of CASOS) {
 
 const galleta = cookie();
 if (!galleta) {
-	console.log('\nCon sesión — omitido: no hay PORTFOLIO_PASSWORD en .env');
+	console.log(
+		sinSesionSiempre
+			? '\nCon sesión — omitido a propósito (--sin-sesion)'
+			: '\nCon sesión — omitido: no hay PORTFOLIO_PASSWORD en .env',
+	);
 } else {
 	console.log('\nCon sesión');
 	for (const ruta of CASOS) {
