@@ -16,10 +16,13 @@ const t = textos(Astro.url);
 <dialog class="obras" aria-label={t.obras.dialogo}>
 	<div class="obras-contenido">
 		<div class="obras-hederas">
+			{/* Diferida: las 1.425 celdas se montan al abrir, no en cada
+			    carga de la portada. */}
 			<ReticulaHederas
 				lineas={['UNDER', 'CONSTRUCTION']}
 				anuncio={t.obras.anuncio}
 				simbolo="hedera-obras"
+				diferida
 			/>
 		</div>
 		<p class="caption obras-pie">{t.obras.pie}</p>

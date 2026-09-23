@@ -1,4 +1,5 @@
-import { crearAnimacionHederas } from './hederas';
+import { crearAnimacionHederas, type AnimacionHederas } from './hederas';
+import { montarReticulaDiferida } from './reticula-diferida';
 import { createScrollLock } from './scroll-lock';
 
 /*
@@ -14,14 +15,24 @@ export function montarObras(signal: AbortSignal) {
 	const cerrar = dialogo?.querySelector<HTMLButtonElement>('.obras-cerrar');
 	if (!dialogo || !cerrar) return null;
 
-	const hederas = crearAnimacionHederas(dialogo);
 	const scroll = createScrollLock();
 	let disparador: HTMLElement | null = null;
+
+	/* La retícula llega vacía y las celdas se montan la primera vez que se
+	   abre; la animación no puede crearse antes, porque necesita las
+	   celdas para calcular su orden de encendido. */
+	let hederas: AnimacionHederas | null = null;
+	function prepararHederas() {
+		if (hederas) return hederas;
+		montarReticulaDiferida(dialogo!);
+		hederas = crearAnimacionHederas(dialogo!);
+		return hederas;
+	}
 
 	dialogo.addEventListener(
 		'close',
 		() => {
-			hederas.parar();
+			hederas?.parar();
 			scroll.unlock();
 			disparador?.focus();
 			disparador = null;
@@ -47,7 +58,7 @@ export function montarObras(signal: AbortSignal) {
 	signal.addEventListener('abort', () => {
 		if (!dialogo.open) return;
 		dialogo.close();
-		hederas.parar();
+		hederas?.parar();
 		scroll.unlock();
 	});
 
@@ -57,6 +68,6 @@ export function montarObras(signal: AbortSignal) {
 		scroll.lock();
 		dialogo.showModal();
 		/* Con reduced-motion no arranca: el CSS ya lo muestra entero. */
-		hederas.arrancar();
+		prepararHederas().arrancar();
 	};
 }

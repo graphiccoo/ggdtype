@@ -27,9 +27,18 @@ interface Props {
 	   el naranja de marca. Las apagadas son el mismo color al 8%, así que
 	   el fondo de la retícula sigue al que se elija. */
 	color?: string;
+	/*
+	 * Retícula que no se ve hasta que alguien la pide. Con `diferida` se
+	 * manda la caja vacía y las celdas las monta el cliente al abrirla:
+	 * una retícula de dos líneas son 1.425 celdas, que en el HTML de la
+	 * portada eran 193 KB y 1.425 nodos por visita, para algo que casi
+	 * nadie abre. Sin JavaScript no hay overlay que abrir, así que no se
+	 * pierde nada.
+	 */
+	diferida?: boolean;
 }
 
-const { lineas, anuncio, simbolo = 'hedera', color } = Astro.props;
+const { lineas, anuncio, simbolo = 'hedera', color, diferida = false } = Astro.props;
 const { columnas, viva } = componerReticula(lineas);
 
 /* El color solo se escribe si se pide: por defecto el marcado queda como
@@ -50,8 +59,16 @@ if (trazados.length === 0) throw new Error('hedera.svg no tiene ningún <path d=
 	</symbol>
 </svg>
 
-<div class="hedera-reticula" aria-hidden="true" style={estilo}>
+<div
+	class="hedera-reticula"
+	aria-hidden="true"
+	style={estilo}
+	data-lineas={diferida ? lineas.join(' ') : undefined}
+	data-simbolo={diferida ? simbolo : undefined}
+	data-caja={diferida ? caja : undefined}
+>
 	{
+		diferida ? null :
 		viva.flatMap((linea, fila) =>
 			linea.map((encendible, columna) => (
 				<svg
