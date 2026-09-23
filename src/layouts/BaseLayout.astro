@@ -44,6 +44,14 @@ const idioma = idiomaPedido ?? idiomaDe(Astro.url);
  */
 const equivalentes = noindex ? undefined : alternativas(Astro.url.pathname);
 const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
+
+/*
+ * La canónica sale del mapa de rutas, no de `Astro.url`: al compilar,
+ * Astro escribe la ruta con barra final y los hreflang no la llevan, así
+ * que la misma página se anunciaba con dos direcciones distintas. Con el
+ * mapa, canónica y alternativas dicen exactamente lo mismo.
+ */
+const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 ---
 
 <html lang={ATRIBUTO_LANG[idioma]}>
@@ -53,7 +61,7 @@ const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
 		<meta name="description" content={description} />
 
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
-		{!noindex && <link rel="canonical" href={url} />}
+		{!noindex && <link rel="canonical" href={absoluta(canonica)} />}
 		{
 			equivalentes && (
 				<>

@@ -15,7 +15,10 @@ function filesIn(dir) {
 }
 
 export default defineConfig({
-	site: 'https://ggdtype.design',
+	/* Con www: es el dominio que sirve de verdad —el desnudo redirige—,
+	   así que las canónicas, los hreflang y el sitemap tienen que
+	   apuntar ahí y no a una URL que rebota. */
+	site: 'https://www.ggdtype.design',
 	/* El sitemap solo lista lo público. Los casos protegidos y el login
 	   ya son SSR, así que hoy no llegarían aquí de todos modos, pero el
 	   filtro es explícito para que un caso nuevo no se cuele por olvido. */
