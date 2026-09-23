@@ -39,8 +39,16 @@ export const ARTEFACTOS = {
 		expandible: true,
 	},
 	catalogo: { archivo: 'informe/Artefacto_07.svg', ancho: 700, alto: 599, expandible: true },
+	/*
+	 * La vista general del impreso va en ráster y no en SVG: son las 12
+	 * páginas del informe en miniatura, 28.628 letras dibujadas que
+	 * pesaban 16 MB y que nadie lee ahí —para leerlas está el visor, que
+	 * abre el PDF entero—. En WebP a 4x son 28 KB y se ve igual, con
+	 * resolución de sobra para la lupa. El SVG se guarda en
+	 * private/originales, fuera de lo que viaja al servidor.
+	 */
 	impreso: {
-		archivo: 'informe/Artefacto_08.svg',
+		archivo: 'informe/Artefacto_08.webp',
 		ancho: 694,
 		alto: 330,
 		expandible: true,
