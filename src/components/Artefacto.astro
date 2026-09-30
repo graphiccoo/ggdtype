@@ -1,8 +1,14 @@
 ---
+import { media } from '../lib/media';
+import { idiomaDe } from '../i18n/idiomas';
+
 interface Props {
 	label: string;
 	height?: string;
-	src?: string;
+	/* Ruta dentro de private/media, como en `ArtefactoImagen`: se sirve
+	   por la misma vía de estáticos con hash y con el mismo fallback al
+	   español. Sin archivo, el artefacto es un placeholder. */
+	archivo?: string;
 	alt?: string;
 	/* Añade el botón Expand y abre el overlay compartido. Solo tiene
 	   sentido con imagen: un placeholder no se amplía. */
@@ -12,31 +18,42 @@ interface Props {
 	   del sistema, no un estilo suelto: la variante vive en layout.css
 	   y la puede pedir cualquier artefacto. */
 	ancho?: 'normal' | 'amplio';
+	/* Pie de la figura. Lo lleva igual el placeholder que la imagen: el
+	   pie es del artefacto, no del archivo, y se escribe desde el primer
+	   día aunque el export llegue después. */
+	pie?: string;
 }
 
 const {
 	label,
 	height = '400px',
-	src,
+	archivo,
 	alt = label,
 	expandable = false,
 	ancho = 'normal',
+	pie,
 } = Astro.props;
+
+const src = archivo ? media(archivo, idiomaDe(Astro.url)) : undefined;
 ---
 
 <figure
-	class:list={['artefacto', ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact']}
+	class:list={['artefacto', 'artefacto-figura', ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact']}
 	data-expandable={expandable && src ? '' : undefined}
 >
 	{
 		src ? (
 			<img src={src} alt={alt} />
 		) : (
-			<div class="artefacto-placeholder" style={`height: ${height}`}>
-				<span class="body-ui artefacto-label">{label}</span>
+			/* Sin imagen, el `alt` describe lo que irá aquí, para quien no
+			   ve la caja. La etiqueta visible es la del hueco. */
+			<div class="artefacto-placeholder" style={`height: ${height}`} role="img" aria-label={alt}>
+				<span class="body-ui artefacto-label" aria-hidden="true">{label}</span>
 			</div>
 		)
 	}
+
+	{pie && <figcaption class="caption">{pie}</figcaption>}
 </figure>
 
 <style>
