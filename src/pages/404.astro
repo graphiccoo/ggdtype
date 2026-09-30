@@ -1,0 +1,105 @@
+---
+/*
+ * La página de error del sitio.
+ *
+ * Vercel sirve este mismo 404.html, con estado 404, en cualquier
+ * dirección que no exista, en los dos idiomas: el adaptador no enruta un
+ * 404 por idioma. Así que se compila en español, que es el idioma por
+ * defecto, y un script inline la pasa al inglés cuando la dirección
+ * pedida cuelga de /en/. Sin JavaScript se queda en español.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { equivalente } from '../i18n/rutas';
+import { textos } from '../i18n/t';
+
+const t = textos('es');
+const en = { ...textos('en').noEncontrada, portada: equivalente('/', 'en').href };
+---
+
+<BaseLayout title={t.noEncontrada.metaTitulo} description={t.noEncontrada.nota} error>
+	<main class="no-encontrada">
+		<div class="no-encontrada-tarjeta">
+			<div class="no-encontrada-encabezado">
+				<h1 class="h3" data-texto="titulo">{t.noEncontrada.titulo}</h1>
+				<p class="body-ui no-encontrada-nota" data-texto="nota">{t.noEncontrada.nota}</p>
+			</div>
+
+			<a class="naked-button no-encontrada-volver" href={equivalente('/', 'es').href} data-texto="volver">
+				{t.noEncontrada.volver}
+			</a>
+		</div>
+	</main>
+
+	{/* Justo detrás del contenido y sin esperar a nada: corre antes del
+	    primer pintado, así que el inglés no llega a verse en español. */}
+	<script is:inline define:vars={{ en }}>
+		const ruta = window.location.pathname;
+		if (ruta === '/en' || ruta.startsWith('/en/')) {
+			document.documentElement.lang = 'en';
+			document.title = en.metaTitulo;
+			document.querySelector('meta[name="description"]')?.setAttribute('content', en.nota);
+			document.querySelectorAll('.no-encontrada [data-texto]').forEach((nodo) => {
+				nodo.textContent = en[nodo.dataset.texto];
+			});
+			document.querySelector('.no-encontrada-volver')?.setAttribute('href', en.portada);
+		}
+	</script>
+</BaseLayout>
+
+<style>
+	/* El aura va en el body para cubrir la página entera, no solo la
+	   tarjeta. */
+	:global(body) {
+		display: flex;
+		flex-direction: column;
+		min-height: 100dvh;
+		background-color: var(--neutral-50);
+		background-image: var(--aura-calida);
+		background-attachment: fixed;
+	}
+
+	.no-encontrada {
+		display: grid;
+		flex: 1;
+		place-items: center;
+		padding: 24px;
+	}
+
+	.no-encontrada-tarjeta {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		width: 100%;
+		max-width: 380px;
+		padding: 40px;
+		border-radius: 16px;
+		background: var(--color-white);
+		box-shadow: 0 12px 32px 0 rgba(30, 30, 30, 0.12);
+	}
+
+	.no-encontrada-encabezado {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.no-encontrada-nota {
+		color: var(--neutral-500);
+	}
+
+	.no-encontrada-volver {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 12px 24px;
+		border-radius: 999px;
+		background: var(--orange-600);
+		color: var(--color-white);
+		text-decoration: none;
+	}
+
+	.no-encontrada-volver:focus-visible {
+		outline: 2px solid var(--color-ink);
+		outline-offset: 2px;
+	}
+</style>

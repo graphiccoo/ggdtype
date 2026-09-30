@@ -68,6 +68,12 @@ export const ui: Deep<Ui> = {
 		metaTitulo: 'Other work — Guillermo González Delgado',
 		metaDescripcion: 'Other work by Guillermo González Delgado. Section under construction.',
 	},
+	noEncontrada: {
+		metaTitulo: 'Page not found — Guillermo González Delgado',
+		titulo: 'This page does not exist',
+		nota: 'The address may be mistyped, or the page may have moved.',
+		volver: 'Go to the home page',
+	},
 	wizard: {
 		puertaTitulo: 'The configurator, working',
 		puertaNota: 'The 4 steps of the wizard, rebuilt. With some interaction.',

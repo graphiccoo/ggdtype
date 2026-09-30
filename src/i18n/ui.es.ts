@@ -71,6 +71,14 @@ export const ui = {
 		metaTitulo: 'Otros trabajos — Guillermo González Delgado',
 		metaDescripcion: 'Otros trabajos de Guillermo González Delgado. Sección en construcción.',
 	},
+	/* La página de error. Es un solo 404.html para todo el sitio: en
+	   /en/… un script cambia estos textos por los ingleses. */
+	noEncontrada: {
+		metaTitulo: 'Página no encontrada — Guillermo González Delgado',
+		titulo: 'Esta página no existe',
+		nota: 'Puede que la dirección esté mal escrita o que la página se haya movido.',
+		volver: 'Ir a la portada',
+	},
 	/* El configurador de Perfiles: los rótulos del producto se quedan en
 	   inglés; lo que se traduce son los pies, que son voz del autor. */
 	wizard: {
