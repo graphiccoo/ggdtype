@@ -50,9 +50,9 @@ export default defineConfig({
 			},
 		}),
 	],
-	/* Todo estático por defecto. Las rutas que necesitan servidor
-	   (casos protegidos, login y assets privados) declaran
-	   `export const prerender = false`. */
+	/* Todo el sitio es estático: no queda ninguna ruta en servidor. El
+	   adaptador se queda por las redirecciones, que traduce a reglas de
+	   Vercel, y por la configuración de salida. */
 	adapter: vercel(),
 	/* El dev server sirve cualquier archivo del root. Los artefactos de
 	   private/media y private/media-min tienen que servirlos —las páginas
