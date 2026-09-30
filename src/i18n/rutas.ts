@@ -55,13 +55,10 @@ export function equivalente(pathname: string, destino: Idioma) {
 /*
  * Las alternativas de esta página, para hreflang. Solo las que existen
  * de verdad: declarar una traducción que no está es mentir al buscador.
- * Devuelve undefined si la página no está en el mapa (por ejemplo la
- * pantalla de acceso, que además va con noindex).
+ * Devuelve undefined si la página no está en el mapa.
  */
 export function alternativas(pathname: string): Equivalencia | undefined {
 	return entradaDe(pathname);
 }
 
-/* Las páginas de caso son SSR y las sirve el middleware por rewrite: su
-   idioma sale de la ruta pedida, no de la plantilla. */
 export { idiomaDe };

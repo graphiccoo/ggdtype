@@ -29,6 +29,13 @@ export default defineConfig({
 		locales: ['es', 'en'],
 		routing: { prefixDefaultLocale: false },
 	},
+	/* La pantalla de contraseña ya no existe. Sus dos direcciones llevan a
+	   la portada de su idioma, con 301 para que los enlaces viejos y lo
+	   que hubiera indexado se muden a la portada. */
+	redirects: {
+		'/acceso': { status: 301, destination: '/' },
+		'/en/access': { status: 301, destination: '/en/' },
+	},
 	integrations: [
 		sitemap({
 			/* Declara las alternativas hreflang de cada URL listada. */

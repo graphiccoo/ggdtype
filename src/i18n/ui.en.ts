@@ -68,16 +68,6 @@ export const ui: Deep<Ui> = {
 		metaTitulo: 'Other work — Guillermo González Delgado',
 		metaDescripcion: 'Other work by Guillermo González Delgado. Section under construction.',
 	},
-	acceso: {
-		metaTitulo: 'Access — ggdtype',
-		metaDescripcion: 'This content is protected.',
-		titulo: 'This project is protected',
-		nota: 'Enter the password to see it.',
-		etiqueta: 'Password',
-		error: 'That password is not correct.',
-		entrar: 'Enter',
-		volver: 'Go back',
-	},
 	wizard: {
 		puertaTitulo: 'The configurator, working',
 		puertaNota: 'The 4 steps of the wizard, rebuilt. With some interaction.',

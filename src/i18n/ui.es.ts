@@ -71,16 +71,6 @@ export const ui = {
 		metaTitulo: 'Otros trabajos — Guillermo González Delgado',
 		metaDescripcion: 'Otros trabajos de Guillermo González Delgado. Sección en construcción.',
 	},
-	acceso: {
-		metaTitulo: 'Acceso — ggdtype',
-		metaDescripcion: 'Este contenido está protegido.',
-		titulo: 'Este proyecto está protegido',
-		nota: 'Introduce la contraseña para verlo.',
-		etiqueta: 'Contraseña',
-		error: 'La contraseña no es correcta.',
-		entrar: 'Entrar',
-		volver: 'Volver atrás',
-	},
 	/* El configurador de Perfiles: los rótulos del producto se quedan en
 	   inglés; lo que se traduce son los pies, que son voz del autor. */
 	wizard: {

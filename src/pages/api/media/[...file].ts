@@ -2,7 +2,6 @@ import type { APIRoute } from 'astro';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
-import { COOKIE, hasAccess } from '../../../lib/auth';
 
 export const prerender = false;
 
@@ -82,11 +81,7 @@ function comprimir(datos: Buffer, como: 'br' | 'gzip') {
 	);
 }
 
-export const GET: APIRoute = async ({ params, cookies, request }) => {
-	if (!hasAccess(cookies.get(COOKIE)?.value)) {
-		return new Response('Not found', { status: 404 });
-	}
-
+export const GET: APIRoute = async ({ params, request }) => {
 	const requested = params.file ?? '';
 	const target = path.resolve(ROOT, requested);
 

@@ -11,11 +11,6 @@ export interface Project {
 	href?: string;
 }
 
-/*
- * OJO: los slugs bajo /casos son enumerables desde fuera (ver
- * BACKLOG.md) — nunca usar nombres reales de clientes o productos en un
- * slug.
- */
 export const projects: Project[] = [
 	{
 		title: { es: 'Informes de plataforma de talento', en: 'Talent platform reports' },
