@@ -45,9 +45,11 @@ export const ARTEFACTOS = {
 	 * La vista general del impreso va en ráster y no en SVG: son las 12
 	 * páginas del informe en miniatura, 28.628 letras dibujadas que
 	 * pesaban 16 MB y que nadie lee ahí —para leerlas está el visor, que
-	 * abre el PDF entero—. En WebP a 4x son 28 KB y se ve igual, con
-	 * resolución de sobra para la lupa. El SVG se guarda en
-	 * private/originales, fuera de lo que viaja al servidor.
+	 * abre el PDF entero—. En WebP a 2x del marco, 1388×660, son 96 KB.
+	 * Se rasteriza desde el SVG, que se guarda en private/originales,
+	 * fuera de lo que viaja al servidor, y escalando el dibujo: la
+	 * versión anterior tenía el lienzo a 4x con el dibujo a 1x, y se
+	 * pintaba a un cuarto en la esquina del marco.
 	 */
 	impreso: {
 		archivo: 'informe/Artefacto_08.webp',
