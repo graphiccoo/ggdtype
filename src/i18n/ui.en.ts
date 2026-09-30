@@ -21,13 +21,16 @@ export const ui: Deep<Ui> = {
 		soloEnEspanol: 'This content is only available in Spanish',
 		soloEnIngles: 'This content is only available in English',
 	},
+	tarjeta: {
+		imagenAlt: 'Guillermo González Delgado · Digital product designer',
+	},
 	portada: {
-		metaTitulo: 'Guillermo González Delgado — Digital product designer',
+		metaTitulo: 'Guillermo González Delgado · Digital product designer',
 		metaDescripcion:
 			'Digital product designer. Six years designing B2B SaaS and internal products for large companies.',
 	},
 	sobreMi: {
-		metaTitulo: 'About — Guillermo González Delgado',
+		metaTitulo: 'About · Guillermo González Delgado',
 		metaDescripcion:
 			'Who I am, where I come from and how I work. Digital product designer, with typography and systems design as the ground.',
 		contacto: 'Get in touch',
@@ -65,11 +68,11 @@ export const ui: Deep<Ui> = {
 	otrosTrabajos: {
 		titulo: 'Other work',
 		anuncio: 'Section under construction',
-		metaTitulo: 'Other work — Guillermo González Delgado',
+		metaTitulo: 'Other work · Guillermo González Delgado',
 		metaDescripcion: 'Other work by Guillermo González Delgado. Section under construction.',
 	},
 	noEncontrada: {
-		metaTitulo: 'Page not found — Guillermo González Delgado',
+		metaTitulo: 'Page not found · Guillermo González Delgado',
 		titulo: 'This page does not exist',
 		nota: 'The address may be mistyped, or the page may have moved.',
 		volver: 'Go to the home page',

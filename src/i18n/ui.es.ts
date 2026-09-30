@@ -24,13 +24,18 @@ export const ui = {
 		soloEnEspanol: 'Este contenido solo está en español',
 		soloEnIngles: 'Este contenido solo está en inglés',
 	},
+	/* La tarjeta social: lo que acompaña a la imagen al compartir
+	   cualquier página. */
+	tarjeta: {
+		imagenAlt: 'Guillermo González Delgado · Diseñador de producto digital',
+	},
 	portada: {
-		metaTitulo: 'Guillermo González Delgado — Digital product designer',
+		metaTitulo: 'Guillermo González Delgado · Digital product designer',
 		metaDescripcion:
 			'Diseñador de producto digital. Seis años diseñando SaaS B2B y producto interno para grandes empresas.',
 	},
 	sobreMi: {
-		metaTitulo: 'Sobre mí — Guillermo González Delgado',
+		metaTitulo: 'Sobre mí · Guillermo González Delgado',
 		metaDescripcion:
 			'Quién soy, de dónde vengo y cómo trabajo. Diseñador de producto digital con base en la tipografía y el diseño de sistemas.',
 		contacto: 'Contáctame',
@@ -68,13 +73,13 @@ export const ui = {
 	otrosTrabajos: {
 		titulo: 'Otros trabajos',
 		anuncio: 'Sección en construcción',
-		metaTitulo: 'Otros trabajos — Guillermo González Delgado',
+		metaTitulo: 'Otros trabajos · Guillermo González Delgado',
 		metaDescripcion: 'Otros trabajos de Guillermo González Delgado. Sección en construcción.',
 	},
 	/* La página de error. Es un solo 404.html para todo el sitio: en
 	   /en/… un script cambia estos textos por los ingleses. */
 	noEncontrada: {
-		metaTitulo: 'Página no encontrada — Guillermo González Delgado',
+		metaTitulo: 'Página no encontrada · Guillermo González Delgado',
 		titulo: 'Esta página no existe',
 		nota: 'Puede que la dirección esté mal escrita o que la página se haya movido.',
 		volver: 'Ir a la portada',
