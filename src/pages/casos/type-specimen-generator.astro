@@ -1,0 +1,182 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Artefacto from '../../components/Artefacto.astro';
+import PortadaCaso from '../../components/PortadaCaso.astro';
+import Seccion from '../../components/Seccion.astro';
+import portadaTsg from '../../assets/portadas/Portada_TSG.svg';
+
+const meta = [
+	{ label: 'Rol', value: 'Diseño y desarrollo' },
+	{ label: 'Tipo', value: 'Proyecto personal, plugin de Figma' },
+];
+
+/* Todavía no hay exports: los artefactos son placeholders con su pie.
+   El alt describe lo que irá en cada hueco. */
+const artefacto1Alt =
+	'Comparación de los dos paneles del plugin: el de la v1, con los campos Font, Size, Basic Set y Extended Set, y el de la v2, con el selector de fuente, los pesos, los tamaños y los tres tipos de espécimen.';
+const artefacto2Alt =
+	'Espécimen Cascade generado por la v2: un texto de muestra repetido en varios tamaños, de menor a mayor, dentro de un frame con autolayout.';
+const artefacto3Alt =
+	'Esquema de lo que la API de Figma expone de una fuente, la familia y el estilo, frente a lo que no: los metadatos del archivo y la posibilidad de aplicar OpenType features.';
+---
+
+<CaseLayout
+	title="Type Specimen Generator"
+	year="2026"
+	meta={meta}
+	description="Un plugin de Figma que genera especímenes tipográficos sin teclear los glifos uno a uno."
+	enConstruccion
+>
+	<div class="col-text" slot="portada">
+		<PortadaCaso imagen={portadaTsg} titulo="Type Specimen Generator" aura="verde" />
+	</div>
+
+	<Seccion number={1} title="Un problema que solo tienen los tipógrafos">
+		<p>
+			Cuando terminas una tipografía, o cuando vas a presentar una que no es tuya en un manual de
+			marca, hay una pieza que toca hacer: la cuadrícula de caracteres. Una muestra de glifos
+			ordenados en el peso y el tamaño que corresponda.
+		</p>
+		<p>
+			Normalmente se hace a mano, carácter por carácter. Escribes la a, la b, la c, y así hasta
+			terminar el latín básico. Después empieza el latín extendido, y ahí aparece el problema real:
+			hay caracteres que no sabes teclear. Los diacríticos (À Á Â Ã Ä Å), por ejemplo, no suelen
+			estar a mano en un teclado normal. No solo tardas mucho: además tienes que ir a buscar cómo se
+			escribe cada uno.
+		</p>
+	</Seccion>
+
+	<Seccion number={2} title="La primera versión">
+		<p>
+			Como el trabajo era tedioso y me lo encontraba cada vez que diseñaba una tipo, hice una
+			herramienta que lo resolviese. Fue hace unos dos años, cuando el vibe coding empezaba a ser
+			tema de conversación, y la construí con ChatGPT.
+		</p>
+		<p>
+			Funcionaba a medias. La ventana pedía tres decisiones: la tipografía, el tamaño y el alcance
+			del set, Basic o Extended. Con eso generaba los glifos, y no hacía nada más.
+		</p>
+		<p>Lo que se notaba al usarla:</p>
+		<ul class="lista">
+			<li>
+				<strong>La fuente era texto libre.</strong> Había que escribir el nombre exacto de la
+				tipografía y, si no coincidía, no se pintaba nada. En una herramienta pensada para no
+				teclear lo que no sabes teclear, esa fricción sobraba.
+			</li>
+			<li>
+				<strong>El autolayout no se ajustaba.</strong> El espécimen llegaba al lienzo sin
+				estructura y había que recolocarlo a mano.
+			</li>
+			<li>
+				<strong>Un solo peso, solo latín y una disposición fija.</strong> No se podía decidir cómo
+				se agrupaban mayúsculas, minúsculas, números y puntuación.
+			</li>
+			<li>
+				<strong>Solo glifos.</strong> Un espécimen es más que un abecedario, y la herramienta no lo
+				sabía.
+			</li>
+		</ul>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 01: el panel de la v1 y el de la v2"
+			height="420px"
+			alt={artefacto1Alt}
+			pie="El panel de la v1 (Font, Size, Basic Set, Extended Set) y el de la v2."
+		/>
+	</Seccion>
+
+	<Seccion number={3} title="Qué genera la segunda versión">
+		<p>
+			La v2 genera un único frame con autolayout sobre el lienzo, editable después como cualquier
+			otro. Arriba lleva una cabecera compacta con la familia y un resumen de los pesos y tamaños
+			elegidos, y debajo los bloques que marques. Se puede marcar más de uno a la vez.
+		</p>
+		<ul class="lista">
+			<li><strong>Grid.</strong> El set de caracteres completo, glifo a glifo, en una rejilla.</li>
+			<li>
+				<strong>Showcase.</strong> El nombre de la familia en grande y una línea por cada peso
+				seleccionado.
+			</li>
+			<li>
+				<strong>Cascade.</strong> Un texto de muestra repetido en todos los tamaños elegidos, de
+				menor a mayor.
+			</li>
+		</ul>
+		<!-- PENDIENTE: por qué Grid, Showcase y Cascade -->
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 02: un espécimen generado"
+			height="480px"
+			alt={artefacto2Alt}
+			pie="Un espécimen generado por la v2."
+		/>
+	</Seccion>
+
+	<Seccion number={4} title="El panel">
+		<p>
+			El panel tiene cuatro controles: una fuente, los pesos, los tamaños y el tipo de espécimen.
+		</p>
+		<p>
+			La fuente es un selector único con buscador, porque quien trabaja con tipografía puede tener
+			cientos de familias instaladas y escribir el nombre exacto ya no es necesario. Pesos y
+			tamaños son de selección múltiple, y los tres tipos de espécimen son casillas combinables.
+		</p>
+		<p>
+			La interfaz usa IBM Plex Sans, una cabecera marrón cálido (#5f533f) y el mismo marrón en el
+			botón principal y en las casillas marcadas. Los colores, la tipografía, los radios y los
+			espaciados salen de los tokens del mockup de Figma, no de ojo.
+		</p>
+		<p>
+			Un detalle de pulido: el panel desbordaba unos 9 píxeles a su tamaño por defecto y sacaba una
+			barra de scroll. La causa eran etiquetas que envolvían a dos líneas. Acortarlas a "Weights" y
+			"Sizes" devolvió el espacio sin tocar el ritmo vertical. Con eso, el panel quedó en tres zonas
+			(cabecera, controles, footer anclado) y los cuatro márgenes en 24 píxeles.
+		</p>
+	</Seccion>
+
+	<!-- PENDIENTE: Cómo lo construí -->
+
+	<Seccion number={5} title="Lo que la API de Figma no deja hacer">
+		<p>
+			Quise llevar el plugin más lejos: leer los metadatos de la fuente (diseñador, foundry,
+			versión) y mostrar sus OpenType features y alternates. Me topé con un límite de la API de
+			Figma.
+		</p>
+		<p>
+			La API solo expone la familia y el estilo de cada fuente, no datos del archivo. Y las
+			OpenType features son de solo lectura: un plugin puede consultarlas, pero no aplicarlas a un
+			texto.
+		</p>
+		<p>
+			Hacerlo bien exige parsear los archivos de fuente con librerías como opentype.js o fontkit,
+			algo que dentro del sandbox de Figma no tiene sentido. Lo dejé aparcado en el plugin y lo
+			llevé a TypeScope, donde controlo la ingesta y Figma no es el techo.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 03: lo que la API expone y lo que no"
+			height="320px"
+			alt={artefacto3Alt}
+			pie="Lo que la API expone y lo que no."
+		/>
+	</Seccion>
+
+	<!-- PENDIENTE: Resultado -->
+
+	<Seccion number={6} title="Qué me llevo">
+		<p>
+			Una herramienta que ahorra trabajo no puede añadir fricción en el primer paso. La v1 pedía
+			escribir a mano el nombre exacto de la tipografía, justo lo que el plugin existe para evitar.
+			En la v2 es un selector con buscador.
+		</p>
+		<p>
+			El techo de una plataforma decide dónde vive cada función. Los metadatos de la fuente y las
+			OpenType features no caben en un plugin de Figma, y esa frontera es la que me dijo qué debía
+			quedarse aquí y qué debía irse a TypeScope.
+		</p>
+		<p>
+			Reconstruir no es mejorar. La v1 tenía poco que conservar, así que la v2 se escribió entera,
+			con los valores del mockup de Figma como fuente de verdad y no a ojo.
+		</p>
+	</Seccion>
+</CaseLayout>
