@@ -1,15 +1,19 @@
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
+import { idiomaDe } from './src/i18n/idiomas.ts';
+import { alternativas } from './src/i18n/rutas.ts';
+
+const SITIO = 'https://www.ggdtype.design';
+
+/* En construcción: pública, pero con noindex y fuera del sitemap. */
+const EN_CONSTRUCCION = '/otros-trabajos';
 
 export default defineConfig({
 	/* Con www: es el dominio que sirve de verdad —el desnudo redirige—,
 	   así que las canónicas, los hreflang y el sitemap tienen que
 	   apuntar ahí y no a una URL que rebota. */
-	site: 'https://www.ggdtype.design',
-	/* El sitemap solo lista lo público. Los casos protegidos y el login
-	   ya son SSR, así que hoy no llegarían aquí de todos modos, pero el
-	   filtro es explícito para que un caso nuevo no se cuele por olvido. */
+	site: SITIO,
 	/* Español sin prefijo e inglés en /en/. No hay redirección por
 	   Accept-Language: el cambio de idioma es siempre explícito. */
 	i18n: {
@@ -26,27 +30,36 @@ export default defineConfig({
 	},
 	integrations: [
 		sitemap({
-			/* Declara las alternativas hreflang de cada URL listada. */
-			i18n: {
-				defaultLocale: 'es',
-				locales: { es: 'es-ES', en: 'en' },
-			},
-			/* El sitemap solo lista lo público e indexable, en los dos
-			   idiomas: fuera los casos y la pantalla de acceso, que piden
-			   contraseña, y fuera /otros-trabajos, que lleva noindex
-			   mientras esté en construcción. */
+			/*
+			 * El sitemap solo lista lo que está en el mapa de rutas —lo que
+			 * no está no tiene canónica ni alternativas que declarar—, y de
+			 * ahí fuera /otros-trabajos, que lleva noindex mientras esté en
+			 * construcción.
+			 */
 			filter: (pagina) => {
-				const { pathname } = new URL(pagina);
-				const sinIdioma = pathname.replace(/^\/en(?=\/|$)/, '') || '/';
-				return (
-					!sinIdioma.startsWith('/casos/') &&
-					!sinIdioma.startsWith('/cases/') &&
-					!sinIdioma.startsWith('/acceso') &&
-					!sinIdioma.startsWith('/access') &&
-					!sinIdioma.startsWith('/api/') &&
-					!sinIdioma.startsWith('/otros-trabajos') &&
-					!sinIdioma.startsWith('/other-work')
-				);
+				const entrada = alternativas(new URL(pagina).pathname);
+				return !!entrada && entrada.es !== EN_CONSTRUCCION;
+			},
+			/*
+			 * Cada URL, con la misma dirección y las mismas alternativas que
+			 * declara su HTML: la canónica sin barra final y los hreflang es,
+			 * en y x-default, sacados del mismo mapa. Las alternativas por
+			 * prefijo que genera la integración no sirven aquí: suponen que
+			 * el slug es el mismo en los dos idiomas, y los casos no lo son.
+			 */
+			serialize: (item) => {
+				const { pathname } = new URL(item.url);
+				const entrada = alternativas(pathname);
+				const absoluta = (ruta) => new URL(ruta, SITIO).href;
+				return {
+					...item,
+					url: absoluta(entrada[idiomaDe(pathname)]),
+					links: [
+						{ lang: 'es', url: absoluta(entrada.es) },
+						...(entrada.en ? [{ lang: 'en', url: absoluta(entrada.en) }] : []),
+						{ lang: 'x-default', url: absoluta(entrada.es) },
+					],
+				};
 			},
 		}),
 	],

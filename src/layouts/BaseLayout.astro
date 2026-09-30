@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro';
-import { ATRIBUTO_LANG, OG_LOCALE, POR_DEFECTO, idiomaDe, type Idioma } from '../i18n/idiomas';
+import { ATRIBUTO_LANG, OG_LOCALE, POR_DEFECTO, idiomaDe } from '../i18n/idiomas';
 import { alternativas } from '../i18n/rutas';
 
 interface Props {
@@ -10,32 +10,24 @@ interface Props {
 	description?: string;
 	/* Los casos son artículos; el resto del sitio, páginas. */
 	tipo?: 'website' | 'article';
-	/* Lo que va detrás de contraseña no se indexa ni genera tarjeta. */
-	noindex?: boolean;
 	/* Página pública pero aún en construcción: fuera del índice hasta que
 	   tenga contenido. Solo eso; los enlaces se siguen y la tarjeta
 	   social se mantiene, que no hay nada que proteger. */
 	enConstruccion?: boolean;
-	/* Solo para la pantalla de acceso: llega por rewrite, así que su URL
-	   ya no lleva el prefijo del idioma y hay que decírselo. */
-	idioma?: Idioma;
 }
 
 const {
 	title,
 	description = 'Portfolio de diseño de producto.',
 	tipo = 'website',
-	noindex = false,
 	enConstruccion = false,
-	idioma: idiomaPedido,
 } = Astro.props;
 
 /* `site` está configurado en astro.config.mjs, así que las URL salen
    absolutas sin escribir el dominio a mano. */
-const url = new URL(Astro.url.pathname, Astro.site).href;
 const imagen = new URL('/images/og-image.png', Astro.site).href;
 
-const idioma = idiomaPedido ?? idiomaDe(Astro.url);
+const idioma = idiomaDe(Astro.url);
 
 /*
  * La medición solo en el sitio de verdad. `PROD` sería también cierto en
@@ -47,10 +39,9 @@ const midiendo = import.meta.env.PROD && process.env.VERCEL_ENV === 'production'
 /*
  * hreflang. Solo se declaran las traducciones que existen de verdad —el
  * mapa de rutas es quien lo sabe—, y el x-default apunta al español, que
- * es el idioma por defecto del sitio. Lo protegido no lleva ninguna: ya
- * va con noindex y no debe aparecer en ningún índice.
+ * es el idioma por defecto del sitio.
  */
-const equivalentes = noindex ? undefined : alternativas(Astro.url.pathname);
+const equivalentes = alternativas(Astro.url.pathname);
 const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
 
 /*
@@ -68,8 +59,7 @@ const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 
-		{noindex && <meta name="robots" content="noindex, nofollow" />}
-		{!noindex && <link rel="canonical" href={absoluta(canonica)} />}
+		<link rel="canonical" href={absoluta(canonica)} />
 		{
 			equivalentes && (
 				<>
@@ -81,43 +71,35 @@ const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 				</>
 			)
 		}
-		{enConstruccion && !noindex && <meta name="robots" content="noindex" />}
+		{enConstruccion && <meta name="robots" content="noindex" />}
 
+		<meta property="og:type" content={tipo} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={absoluta(canonica)} />
+		<meta property="og:image" content={imagen} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta
+			property="og:image:alt"
+			content="Guillermo González Delgado — Digital product designer"
+		/>
+		<meta property="og:locale" content={OG_LOCALE[idioma]} />
 		{
-			/* Nada de tarjeta social en lo protegido: el contenido es de
-			   cliente y la vista previa lo filtraría igual que indexarlo. */
-			!noindex && (
-				<>
-					<meta property="og:type" content={tipo} />
-					<meta property="og:title" content={title} />
-					<meta property="og:description" content={description} />
-					<meta property="og:url" content={url} />
-					<meta property="og:image" content={imagen} />
-					<meta property="og:image:width" content="1200" />
-					<meta property="og:image:height" content="630" />
+			equivalentes &&
+				(idioma === POR_DEFECTO ? equivalentes.en : equivalentes.es) && (
 					<meta
-						property="og:image:alt"
-						content="Guillermo González Delgado — Digital product designer"
+						property="og:locale:alternate"
+						content={idioma === POR_DEFECTO ? OG_LOCALE.en : OG_LOCALE.es}
 					/>
-					<meta property="og:locale" content={OG_LOCALE[idioma]} />
-					{
-						equivalentes &&
-							(idioma === POR_DEFECTO ? equivalentes.en : equivalentes.es) && (
-								<meta
-									property="og:locale:alternate"
-									content={idioma === POR_DEFECTO ? OG_LOCALE.en : OG_LOCALE.es}
-								/>
-							)
-					}
-					<meta property="og:site_name" content="Guillermo González Delgado" />
-
-					<meta name="twitter:card" content="summary_large_image" />
-					<meta name="twitter:title" content={title} />
-					<meta name="twitter:description" content={description} />
-					<meta name="twitter:image" content={imagen} />
-				</>
-			)
+				)
 		}
+		<meta property="og:site_name" content="Guillermo González Delgado" />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={imagen} />
 
 		{/*
 			El SVG lo usa cualquier navegador moderno y escala a cualquier
