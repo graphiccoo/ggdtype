@@ -1,18 +1,6 @@
-import { existsSync, readdirSync } from 'node:fs';
-import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
-
-/* includeFiles no acepta globs ni directorios: hay que enumerar cada
-   archivo, así que se listan los que haya en el momento del build. */
-function filesIn(dir) {
-	if (!existsSync(dir)) return [];
-	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-		const full = path.join(dir, entry.name);
-		return entry.isDirectory() ? filesIn(full) : [`./${full}`];
-	});
-}
 
 export default defineConfig({
 	/* Con www: es el dominio que sirve de verdad —el desnudo redirige—,
@@ -65,18 +53,12 @@ export default defineConfig({
 	/* Todo estático por defecto. Las rutas que necesitan servidor
 	   (casos protegidos, login y assets privados) declaran
 	   `export const prerender = false`. */
-	adapter: vercel({
-		/* Los assets privados no van en /public, así que hay que meterlos
-		   a mano en el bundle de la función que los sirve. */
-		/* Los optimizados primero: es lo que sirve la función. Los
-		   originales siguen yendo, porque un artefacto recién añadido
-		   todavía no tiene versión optimizada. */
-		includeFiles: [...filesIn('private/media-min'), ...filesIn('private/media')],
-	}),
-	/* En producción /private no llega al estático, pero el dev server sí
-	   sirve archivos del root: aquí se bloquea explícitamente. Lo mismo
-	   con .env, que en dev se servía en claro con la contraseña dentro. */
+	adapter: vercel(),
+	/* El dev server sirve cualquier archivo del root. Los artefactos de
+	   private/media y private/media-min tienen que servirlos —las páginas
+	   los importan—, pero los originales de private/originales no se
+	   sirven nunca, y .env tampoco. */
 	vite: {
-		server: { fs: { deny: ['**/private/**', '**/.env', '**/.env.*'] } },
+		server: { fs: { deny: ['**/private/originales/**', '**/.env', '**/.env.*'] } },
 	},
 });

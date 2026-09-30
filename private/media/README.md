@@ -1,19 +1,25 @@
-# Assets de casos protegidos
+# Artefactos de los casos
 
-Las imágenes de los casos con contraseña van aquí, **fuera de `/public`**,
-para que nunca se sirvan como archivo estático.
+Las imágenes y documentos de los casos van aquí, tal y como salen de
+Figma. Son la fuente de verdad: nada los modifica.
 
 Una carpeta por caso, con el mismo nombre con el que se habla de él:
 
-    private/media/informe/    assets del caso de Informes
-    private/media/perfiles/   assets del caso de Perfiles
+    private/media/informe/    artefactos del caso de Informes
+    private/media/perfiles/   artefactos del caso de Perfiles
 
-Se piden por el endpoint que comprueba la misma cookie que las rutas
-protegidas, y la ruta incluye la carpeta:
+No se enlazan por su ruta. Las páginas los piden a `src/lib/media.ts`
+con la ruta relativa, y el build los copia a `/_astro/` con el hash del
+contenido en el nombre, con caché inmutable:
 
-    private/media/perfiles/artefacto-01.png  ->  /api/media/perfiles/artefacto-01.png
+    media('perfiles/Artefacto_01.svg', 'es')  ->  /_astro/Artefacto_01.<hash>.svg
 
-Sin cookie válida, el endpoint responde 404 (no 403: no confirma que el
-archivo exista).
+De cada SVG viaja la versión optimizada que deja
+`scripts/optimizar-svg.mjs` en `private/media-min/`, nunca el export. La
+traducción es el mismo nombre con el idioma antes de la extensión
+(`Artefacto_01.en.svg`); si no existe, se sirve el español.
 
-Formatos servidos: avif, gif, jpg, jpeg, pdf, png, svg, webp.
+Formatos: avif, gif, jpg, jpeg, pdf, png, svg, webp.
+
+Lo que no debe publicarse va en `private/originales/`, que no se importa
+nunca y que el dev server tiene bloqueado.

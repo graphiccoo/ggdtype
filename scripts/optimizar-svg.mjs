@@ -8,7 +8,7 @@
  *
  * Los originales se quedan intactos en private/media: son el export de
  * Figma y la fuente de verdad. Lo optimizado va a private/media-min, que
- * es lo que sirve /api/media cuando existe.
+ * es lo que `src/lib/media.ts` mete en el build.
  *
  *   npm run build   → lo ejecuta `prebuild`
  *   node scripts/optimizar-svg.mjs --forzar   → rehace todo

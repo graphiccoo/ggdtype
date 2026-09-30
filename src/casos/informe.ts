@@ -1,3 +1,5 @@
+import { POR_DEFECTO } from '../i18n/idiomas';
+import { media } from '../lib/media';
 import type { Artefacto } from './artefacto';
 
 /*
@@ -66,5 +68,5 @@ export const ARTEFACTOS = {
 } satisfies Record<string, Artefacto>;
 
 /* El PDF que abre el visor. Está en inglés, como el producto real, y no
-   tiene variante traducida. */
-export const PDF = '/api/media/informe/Informe_final.pdf';
+   tiene variante traducida: es el mismo en las dos páginas. */
+export const PDF = media('informe/Informe_final.pdf', POR_DEFECTO);
