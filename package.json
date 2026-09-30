@@ -21,6 +21,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "pngjs": "^7.0.0",
+    "puppeteer-core": "^24.43.1",
     "svgo": "^4.1.0",
     "typescript": "^6.0.3"
   }

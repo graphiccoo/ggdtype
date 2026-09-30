@@ -370,5 +370,139 @@ for (const ruta of CASOS) {
 	linea(!sel, `${ruta} → sin selector${sel ? ' · APARECE y no debería' : ''}`);
 }
 
+/*
+ * Que cada artefacto se vea entero, no solo que se sirva. Esto solo lo
+ * sabe un navegador, así que se abre cada caso en Chrome y, por cada
+ * marco, se miran dos cosas:
+ *
+ *   - la caja: las imágenes cubren el ancho útil del marco, el que deja
+ *     su padding;
+ *   - el dibujo: dentro de cada archivo, lo pintado está centrado y
+ *     ocupa al menos la mitad de cada eje.
+ *
+ * La segunda es la que importa. La vista del impreso tuvo una vez un
+ * lienzo a 4x con el dibujo a 1x: la caja ocupaba el marco y el archivo
+ * cargaba, pero las páginas salían a un cuarto en la esquina. No se exige
+ * que el dibujo llegue al borde, porque hay artefactos con un margen
+ * blanco de diseño; se exige que los márgenes estén compensados, y un
+ * dibujo encogido hacia una esquina deja uno de cada par mucho mayor que
+ * el otro. Se toma como pintado lo que no es transparente y, si el
+ * archivo es opaco, lo que no es blanco.
+ *
+ * Chrome se busca en CHROME_PATH o en su sitio de macOS. Sin él, la
+ * comprobación falla; `--sin-navegador` la omite a propósito.
+ */
+const COBERTURA_MINIMA = 0.5;
+const DESCOMPENSACION_MAXIMA = 0.15;
+if (argumentos.includes('--sin-navegador')) {
+	console.log('\nArtefactos en el navegador');
+	aviso('omitido a propósito (--sin-navegador)');
+} else {
+	console.log('\nArtefactos en el navegador: caja y dibujo');
+	const { default: puppeteer } = await import('puppeteer-core');
+	const chrome = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+	let navegador = null;
+	try {
+		navegador = await puppeteer.launch({ executablePath: chrome, headless: 'new' });
+	} catch {
+		linea(false, `no se pudo abrir Chrome en ${chrome} (CHROME_PATH lo cambia, --sin-navegador lo omite)`);
+	}
+	if (navegador) {
+		const pestaña = await navegador.newPage();
+		await pestaña.setViewport({ width: 1440, height: 900 });
+		for (const ruta of CASOS) {
+			await pestaña.goto(base + ruta, { waitUntil: 'networkidle0' });
+			const marcos = await pestaña.evaluate(async () => {
+				const imagenes = [...document.querySelectorAll('.artefacto-figura .artefacto-lienzo img')];
+				/* Sin esperar al scroll: todas cargan ya. */
+				imagenes.forEach((img) => (img.loading = 'eager'));
+				await Promise.all(imagenes.map((img) => img.decode().catch(() => {})));
+
+				const dibujo = (img) => {
+					const ancho = img.naturalWidth;
+					const alto = img.naturalHeight;
+					if (!ancho || !alto) return null;
+					/* Con un lado de 800px basta para ver dónde acaba lo pintado. */
+					const escala = Math.min(1, 800 / Math.max(ancho, alto));
+					const w = Math.max(1, Math.round(ancho * escala));
+					const h = Math.max(1, Math.round(alto * escala));
+					const lienzo = Object.assign(document.createElement('canvas'), { width: w, height: h });
+					const ctx = lienzo.getContext('2d', { willReadFrequently: true });
+					ctx.drawImage(img, 0, 0, w, h);
+					const { data } = ctx.getImageData(0, 0, w, h);
+					let opaco = true;
+					for (let i = 3; i < data.length; i += 4) if (data[i] < 255) { opaco = false; break; }
+					let x0 = w, y0 = h, x1 = -1, y1 = -1;
+					for (let y = 0; y < h; y += 1) {
+						for (let x = 0; x < w; x += 1) {
+							const i = (y * w + x) * 4;
+							const pintado = opaco
+								? data[i] < 250 || data[i + 1] < 250 || data[i + 2] < 250
+								: data[i + 3] > 0;
+							if (!pintado) continue;
+							if (x < x0) x0 = x;
+							if (x > x1) x1 = x;
+							if (y < y0) y0 = y;
+							if (y > y1) y1 = y;
+						}
+					}
+					if (x1 < 0) return { ancho: 0, alto: 0, izquierda: 0, derecha: 1, arriba: 0, abajo: 1 };
+					return {
+						ancho: (x1 - x0 + 1) / w,
+						alto: (y1 - y0 + 1) / h,
+						izquierda: x0 / w,
+						derecha: (w - x1 - 1) / w,
+						arriba: y0 / h,
+						abajo: (h - y1 - 1) / h,
+					};
+				};
+
+				return [...document.querySelectorAll('.artefacto-figura .artefacto-lienzo')]
+					.map((marco) => {
+						const imgs = [...marco.querySelectorAll('img')];
+						if (imgs.length === 0) return null;
+						const estilo = getComputedStyle(marco);
+						const caja = marco.getBoundingClientRect();
+						const util = caja.width - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+						const rects = imgs.map((img) => img.getBoundingClientRect());
+						const cubierto = Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left));
+						return {
+							nombre: imgs.map((img) => img.src.split('/').pop().replace(/\.[\w-]{8}(\.\w+)$/, '$1')).join(' + '),
+							util: Math.round(util),
+							cubierto: Math.round(cubierto),
+							dibujos: imgs.map(dibujo),
+						};
+					})
+					.filter(Boolean);
+			});
+
+			const malos = [];
+			for (const marco of marcos) {
+				if (Math.abs(marco.util - marco.cubierto) > 1) malos.push(`${marco.nombre}: caja ${marco.cubierto} de ${marco.util}px`);
+				marco.dibujos.forEach((d, i) => {
+					const nombre = marco.nombre.split(' + ')[i];
+					if (!d) malos.push(`${nombre}: no se pudo leer`);
+					else {
+						const pct = (n) => `${Math.round(n * 100)}%`;
+						const pequeño = d.ancho < COBERTURA_MINIMA || d.alto < COBERTURA_MINIMA;
+						const ladeado =
+							Math.abs(d.izquierda - d.derecha) > DESCOMPENSACION_MAXIMA ||
+							Math.abs(d.arriba - d.abajo) > DESCOMPENSACION_MAXIMA;
+						if (pequeño || ladeado)
+							malos.push(
+								`${nombre}: dibujo al ${pct(d.ancho)} × ${pct(d.alto)} del archivo, márgenes ${pct(d.izquierda)}/${pct(d.derecha)} y ${pct(d.arriba)}/${pct(d.abajo)}`,
+							);
+					}
+				});
+			}
+			linea(
+				marcos.length > 0 && malos.length === 0,
+				`${ruta} → ${marcos.length} marco(s)${malos.length ? ' · ' + malos.join(' · ') : ', todos llenos'}`,
+			);
+		}
+		await navegador.close();
+	}
+}
+
 console.log(fallos ? `\n${fallos} fallo(s)\n` : '\nTodo en orden\n');
 process.exit(fallos ? 1 : 0);
