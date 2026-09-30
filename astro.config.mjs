@@ -23,7 +23,8 @@ export default defineConfig({
 	},
 	/* La pantalla de contraseña ya no existe. Sus dos direcciones llevan a
 	   la portada de su idioma, con 301 para que los enlaces viejos y lo
-	   que hubiera indexado se muden a la portada. */
+	   que hubiera indexado se muden a la portada. Las mismas con barra
+	   final van en vercel.json: aquí Astro las normaliza y chocan. */
 	redirects: {
 		'/acceso': { status: 301, destination: '/' },
 		'/en/access': { status: 301, destination: '/en/' },

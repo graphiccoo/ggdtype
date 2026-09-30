@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/acceso/", "destination": "/", "statusCode": 301 },
+    { "source": "/en/access/", "destination": "/en/", "statusCode": 301 }
+  ],
   "headers": [
     {
       "source": "/_astro/(.*)",
