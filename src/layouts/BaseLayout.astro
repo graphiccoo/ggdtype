@@ -14,6 +14,9 @@ interface Props {
 	   tenga contenido. Solo eso; los enlaces se siguen y la tarjeta
 	   social se mantiene, que no hay nada que proteger. */
 	enConstruccion?: boolean;
+	/* Con enConstruccion, si los buscadores siguen sus enlaces. Una
+	   sección en obras los deja seguir; un caso a medio escribir, no. */
+	seguirEnlaces?: boolean;
 	/* La página de error. Se sirve en cualquier dirección que no exista,
 	   así que no tiene una propia que declarar: ni canónica, ni
 	   alternativas, ni tarjeta social, y fuera del índice. */
@@ -25,6 +28,7 @@ const {
 	description = 'Portfolio de diseño de producto.',
 	tipo = 'website',
 	enConstruccion = false,
+	seguirEnlaces = true,
 	error = false,
 } = Astro.props;
 
@@ -76,7 +80,11 @@ const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 				</>
 			)
 		}
-		{(enConstruccion || error) && <meta name="robots" content="noindex" />}
+		{
+			(enConstruccion || error) && (
+				<meta name="robots" content={seguirEnlaces ? 'noindex' : 'noindex, nofollow'} />
+			)
+		}
 
 		{
 			!error && (

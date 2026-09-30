@@ -6,9 +6,6 @@ import { alternativas } from './src/i18n/rutas.ts';
 
 const SITIO = 'https://www.ggdtype.design';
 
-/* En construcción: pública, pero con noindex y fuera del sitemap. */
-const EN_CONSTRUCCION = '/otros-trabajos';
-
 export default defineConfig({
 	/* Con www: es el dominio que sirve de verdad —el desnudo redirige—,
 	   así que las canónicas, los hreflang y el sitemap tienen que
@@ -34,12 +31,12 @@ export default defineConfig({
 			/*
 			 * El sitemap solo lista lo que está en el mapa de rutas —lo que
 			 * no está no tiene canónica ni alternativas que declarar—, y de
-			 * ahí fuera /otros-trabajos, que lleva noindex mientras esté en
-			 * construcción.
+			 * ahí fuera lo que su entrada marca en construcción, que lleva
+			 * noindex mientras lo esté.
 			 */
 			filter: (pagina) => {
 				const entrada = alternativas(new URL(pagina).pathname);
-				return !!entrada && entrada.es !== EN_CONSTRUCCION;
+				return !!entrada && !entrada.enConstruccion;
 			},
 			/*
 			 * Cada URL, con la misma dirección y las mismas alternativas que

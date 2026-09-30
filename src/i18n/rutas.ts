@@ -14,15 +14,22 @@ export interface Equivalencia {
 	es: string;
 	/* Sin `en` todavía: esa página solo existe en español. */
 	en?: string;
+	/* En construcción: pública, pero fuera del sitemap en los dos
+	   idiomas. El noindex lo declara la propia página. */
+	enConstruccion?: boolean;
 }
 
 export const RUTAS: Equivalencia[] = [
 	{ es: '/', en: '/en/' },
 	{ es: '/about', en: '/en/about' },
-	{ es: '/otros-trabajos', en: '/en/other-work' },
+	{ es: '/otros-trabajos', en: '/en/other-work', enConstruccion: true },
 	{ es: '/casos/informes-automaticos', en: '/en/cases/automated-reports' },
 	{ es: '/casos/perfiles', en: '/en/cases/profiles' },
-	{ es: '/casos/type-specimen-generator', en: '/en/cases/type-specimen-generator' },
+	{
+		es: '/casos/type-specimen-generator',
+		en: '/en/cases/type-specimen-generator',
+		enConstruccion: true,
+	},
 ];
 
 const normalizar = (pathname: string) => pathname.replace(/\/+$/, '') || '/';

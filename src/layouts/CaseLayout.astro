@@ -17,9 +17,12 @@ interface Props {
 	year: string;
 	meta: MetaItem[];
 	description: string;
+	/* Caso a medio escribir: noindex, nofollow hasta que esté completo.
+	   Fuera del sitemap lo deja su entrada en rutas.ts. */
+	enConstruccion?: boolean;
 }
 
-const { title, year, meta, description } = Astro.props;
+const { title, year, meta, description, enConstruccion = false } = Astro.props;
 
 const idioma = idiomaDe(Astro.url);
 const t = textos(idioma);
@@ -27,7 +30,13 @@ const t = textos(idioma);
 const portada = equivalente('/', idioma).href;
 ---
 
-<BaseLayout title={title} description={description} tipo="article">
+<BaseLayout
+	title={title}
+	description={description}
+	tipo="article"
+	{enConstruccion}
+	seguirEnlaces={!enConstruccion}
+>
 	<article class="case" id="top">
 		<div class="case-column">
 			<div class="case-content reveal-stagger">
