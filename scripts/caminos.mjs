@@ -11,6 +11,9 @@
  *   node scripts/caminos.mjs                      → contra el dev server
  *   node scripts/caminos.mjs https://…            → contra un despliegue
  *
+ * Las redirecciones con barra final viven en vercel.json: contra el dev
+ * server las resuelve Astro, que normaliza la barra.
+ *
  * El dev server no genera sitemap ni pone las cabeceras del CDN: contra
  * él, esas dos comprobaciones se omiten y se dice.
  */
@@ -61,8 +64,18 @@ const MONTAJE = {
 };
 const montajeDe = (ruta) => (/perfiles|profiles/.test(ruta) ? MONTAJE.perfiles : MONTAJE.informe);
 
-/* Las dos direcciones de la pantalla de acceso, que ya no existe. */
-const REDIRECCIONES = { '/acceso': '/', '/en/access': '/en/' };
+/* Las dos direcciones de la pantalla de acceso, que ya no existe, con y
+   sin barra final. */
+const REDIRECCIONES = {
+	'/acceso': '/',
+	'/acceso/': '/',
+	'/en/access': '/en/',
+	'/en/access/': '/en/',
+};
+
+/* Direcciones que no existen, una por idioma y una bajo /casos, que es
+   donde antes respondía la pantalla de acceso. */
+const INEXISTENTES = { '/no-existe': 'es', '/casos/no-existe': 'es', '/en/no-existe': 'en' };
 
 /* Donde vive el selector: la cabecera de la columna, que es la de las
    tres pestañas del menú. En los casos no está. */
@@ -226,6 +239,37 @@ console.log('\nSitemap');
 		const sinWww = locs.filter((loc) => !loc?.startsWith(`${SITIO}/`));
 		linea(sinWww.length === 0, `${locs.length} URL, todas en ${SITIO}${sinWww.length ? ' · FUERA: ' + sinWww.join(', ') : ''}`);
 	}
+}
+
+console.log('\nrobots.txt');
+{
+	const res = await fetch(`${base}/robots.txt`);
+	const sitemaps = [...(await res.text()).matchAll(/^Sitemap:\s*(\S+)/gim)].map((m) => m[1]);
+	const esperado = `${SITIO}/sitemap-index.xml`;
+	linea(
+		res.status === 200 && sitemaps.length === 1 && sitemaps[0] === esperado,
+		`/robots.txt → ${res.status} · Sitemap: ${sitemaps.join(', ') || '(ninguno)'}${sitemaps[0] === esperado ? '' : ` · se esperaba ${esperado}`}`,
+	);
+}
+
+/*
+ * El 404 propio: estado 404 y el HTML del sitio, no el genérico de la
+ * plataforma. Es un solo archivo para los dos idiomas —el inglés lo pone
+ * un script en /en/…—, así que aquí se comprueba que trae los dos textos;
+ * que se vea en inglés se comprueba en el navegador.
+ */
+console.log('\nPágina no encontrada');
+for (const [ruta, idioma] of Object.entries(INEXISTENTES)) {
+	const res = await fetch(base + ruta, { redirect: 'manual' });
+	const cuerpo = await res.text();
+	const propia = cuerpo.includes('class="no-encontrada"');
+	const bilingue = cuerpo.includes('Esta página no existe') && cuerpo.includes('This page does not exist');
+	const robots = cuerpo.match(/<meta name="robots" content="([^"]+)"/)?.[1];
+	const canonica = /<link rel="canonical"/.test(cuerpo);
+	linea(
+		res.status === 404 && propia && bilingue && robots === 'noindex' && !canonica,
+		`${ruta} → ${res.status}${propia ? ' · 404 propio' : ' · NO ES EL PROPIO'}${bilingue ? ` · textos es/en, se verá en ${idioma}` : ' · FALTAN TEXTOS'}${robots === 'noindex' ? ' · noindex' : ' · SIN noindex'}${canonica ? ' · CON CANÓNICA' : ''}`,
+	);
 }
 
 console.log('\nLa antigua pantalla de acceso');
