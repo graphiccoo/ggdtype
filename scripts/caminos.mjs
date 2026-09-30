@@ -266,6 +266,29 @@ console.log('\nSitemap');
 	}
 }
 
+/*
+ * Sin raya larga en el <head> de ninguna página: título, descripción y
+ * tarjeta social son texto que se lee fuera del sitio, en buscadores y
+ * al compartir. Se miran las páginas de los dos idiomas y la de error;
+ * los scripts y estilos no cuentan, que son código.
+ */
+console.log('\nRaya larga en el <head>');
+for (const ruta of [...PAGINAS.es, ...PAGINAS.en, ...Object.keys(INEXISTENTES)]) {
+	const res = await fetch(base + ruta);
+	const cabeza = ((await res.text()).match(/<head[\s\S]*?<\/head>/)?.[0] ?? '').replace(
+		/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g,
+		'',
+	);
+	const con = [...cabeza.matchAll(/<title>([^<]*—[^<]*)<\/title>|<meta[^>]*content="([^"]*—[^"]*)"[^>]*>/g)].map(
+		(m) => (m[1] ?? m[2]).trim(),
+	);
+	const sueltas = cuenta(cabeza, /—/g);
+	linea(
+		cabeza !== '' && sueltas === 0,
+		`${ruta} → ${cabeza === '' ? 'SIN <head>' : sueltas ? `${sueltas} raya(s): ${[...new Set(con)].join(' | ')}` : 'sin raya larga'}`,
+	);
+}
+
 console.log('\nrobots.txt');
 {
 	const res = await fetch(`${base}/robots.txt`);
