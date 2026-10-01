@@ -23,10 +23,6 @@ const base = (argumentos.find((a) => !a.startsWith('--')) ?? 'http://localhost:4
 /* El dominio que declaran canónicas, hreflang y sitemap, pida quien pida. */
 const SITIO = 'https://www.ggdtype.design';
 
-/* El caso a medio escribir. Público como los demás, pero con noindex,
-   nofollow y fuera del sitemap: se comprueba aparte, en su bloque. */
-const EN_CONSTRUCCION = ['/casos/type-specimen-generator', '/en/cases/type-specimen-generator'];
-
 const PAGINAS = {
 	es: [
 		'/',
@@ -45,8 +41,7 @@ const PAGINAS = {
 		'/en/cases/type-specimen-generator',
 	],
 };
-/* Los casos completos, indexables y con artefactos. */
-const CASOS = [...PAGINAS.es.slice(3), ...PAGINAS.en.slice(3)].filter((ruta) => !EN_CONSTRUCCION.includes(ruta));
+const CASOS = [...PAGINAS.es.slice(3), ...PAGINAS.en.slice(3)];
 
 /*
  * El mapa de equivalencias, repetido aquí a propósito: si la prueba
@@ -73,16 +68,23 @@ const HACIA_ES = Object.fromEntries(Object.entries(EQUIVALENTES).map(([es, en]) 
  *   figuras    `<figure class="artefacto-figura">`, estáticas o no
  *   artefactos las imágenes servidas desde /_astro/
  *   pdf        disparadores del visor
+ *   huecos     placeholders grises, artefactos que aún no tienen export
  *
  * `traducidos` son los archivos con variante `.en` exportada: la página
  * inglesa sirve esos y cae al español en el resto, y la española no
  * sirve ninguno.
  */
 const MONTAJE = {
-	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, traducidos: 4 },
-	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, traducidos: 7 },
+	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, huecos: 0, traducidos: 4 },
+	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, huecos: 0, traducidos: 7 },
+	tsg: { arañas: 0, tarjetas: 0, figuras: 3, artefactos: 0, pdf: 0, huecos: 3, traducidos: 0 },
 };
-const montajeDe = (ruta) => (/perfiles|profiles/.test(ruta) ? MONTAJE.perfiles : MONTAJE.informe);
+const montajeDe = (ruta) =>
+	/perfiles|profiles/.test(ruta)
+		? MONTAJE.perfiles
+		: /type-specimen-generator/.test(ruta)
+			? MONTAJE.tsg
+			: MONTAJE.informe;
 
 /* Las dos direcciones de la pantalla de acceso, que ya no existe, con y
    sin barra final. */
@@ -155,6 +157,7 @@ for (const ruta of CASOS) {
 		figuras: cuenta(cuerpo, /<figure[^>]*class="[^"]*\bartefacto-figura\b/g),
 		artefactos: cuenta(cuerpo, /<img[^>]*src="[^"]*\/(Artefacto_[^"]+)"/g),
 		pdf: cuenta(cuerpo, /data-pdf="[^"]+"/g),
+		huecos: cuenta(cuerpo, /class="[^"]*\bartefacto-placeholder\b/g),
 	};
 	const distinto = Object.keys(esperado).filter((k) => visto[k] !== esperado[k]);
 	linea(
@@ -181,7 +184,12 @@ for (const ruta of CASOS) {
 	const traducidos = medios.filter((m) => /\/[^/]+\.en\./.test(m)).length;
 	const traducidosEsperados = ruta.startsWith('/en/') ? enIngles : 0;
 	linea(
-		medios.length > 0 && rotos.length === 0 && sinCache.length === 0 && traducidos === traducidosEsperados,
+		/* Tantos archivos como artefactos y PDF tenga el caso: uno que solo
+		   lleva placeholders no pide ninguno. */
+		medios.length === esperado.artefactos + esperado.pdf &&
+			rotos.length === 0 &&
+			sinCache.length === 0 &&
+			traducidos === traducidosEsperados,
 		`   ${medios.length} archivo(s) servidos, ${traducidos} en inglés${traducidos === traducidosEsperados ? '' : ` · se esperaban ${traducidosEsperados}`}${esDev ? '' : ', caché inmutable'}${rotos.length ? ' · ROTOS: ' + rotos.join(', ') : ''}${sinCache.length ? ' · SIN CACHÉ INMUTABLE: ' + sinCache.join(', ') : ''}`,
 	);
 }
@@ -256,11 +264,6 @@ console.log('\nSitemap');
 		}
 		const fuera = locs.filter((loc) => /otros-trabajos|other-work/.test(loc ?? ''));
 		linea(fuera.length === 0, `/otros-trabajos y /en/other-work → ${fuera.length ? 'LISTADOS: ' + fuera.join(', ') : 'fuera'}`);
-		const enObras = locs.filter((loc) => EN_CONSTRUCCION.some((ruta) => loc === SITIO + ruta));
-		linea(
-			enObras.length === 0,
-			`${EN_CONSTRUCCION.join(' y ')} → ${enObras.length ? 'LISTADOS: ' + enObras.join(', ') : 'fuera'}`,
-		);
 		const sinWww = locs.filter((loc) => !loc?.startsWith(`${SITIO}/`));
 		linea(sinWww.length === 0, `${locs.length} URL, todas en ${SITIO}${sinWww.length ? ' · FUERA: ' + sinWww.join(', ') : ''}`);
 	}
@@ -361,11 +364,19 @@ for (const portada of ['/', '/en/']) {
 	const filas = [...cuerpo.matchAll(/<a[^>]*class="home-row"[^>]*href="([^"]+)"|<a[^>]*href="([^"]+)"[^>]*class="home-row"/g)].map(
 		(m) => m[1] ?? m[2],
 	);
-	/* Solo los casos completos: la fila del caso en construcción no es un
-	   enlace, abre el overlay. */
 	const esperadas = CASOS.filter((ruta) => esDeIdioma(ruta, portada === '/' ? 'es' : 'en'));
 	const bien = esperadas.every((ruta) => filas.includes(ruta)) && filas.length === esperadas.length;
 	linea(bien, `${portada} → ${filas.join(', ') || '(ninguna)'}${bien ? '' : ` · se esperaba ${esperadas.join(', ')}`}`);
+
+	/* Ninguna fila abre un overlay: todas son enlaces y la página no
+	   monta ningún diálogo para ellas. */
+	const todas = cuenta(cuerpo, /class="home-row"/g);
+	const dialogos = cuenta(cuerpo, /<dialog\b/g);
+	const sinEnlace = todas - filas.length;
+	linea(
+		todas > 0 && sinEnlace === 0 && dialogos === 0 && !/data-obras|aria-haspopup/.test(cuerpo),
+		`${portada} → ${todas} filas, todas enlaces${sinEnlace ? ` · ${sinEnlace} SIN ENLACE` : ''}${dialogos ? ` · ${dialogos} DIÁLOGO(S)` : ', ningún overlay'}`,
+	);
 }
 
 /*
@@ -415,57 +426,29 @@ for (const ruta of CON_SELECTOR) {
 		`${ruta} → ${sel ? `${otro}: ${destino}` : 'FALTA el selector'}${sel && destino !== esperado ? ` · se esperaba ${esperado}` : ''}`,
 	);
 }
-for (const ruta of [...CASOS, ...EN_CONSTRUCCION]) {
+for (const ruta of CASOS) {
 	const sel = await selectorDe(ruta);
 	linea(!sel, `${ruta} → sin selector${sel ? ' · APARECE y no debería' : ''}`);
 }
 
 /*
- * El caso en construcción. Se sirve sin sesión, como los demás, pero
- * hasta que esté completo lleva noindex, nofollow, no se enlaza desde
- * ninguna página (en la home su fila sigue abriendo el overlay) y, como
- * el resto del sitio, no lleva raya larga en el texto. Que no esté en el
- * sitemap se comprueba en el bloque del sitemap.
+ * Type Specimen Generator: lo propio de un caso escrito con la regla de
+ * no usar raya larga. Su texto no la lleva en ningún idioma, y monta sus
+ * seis secciones con los tres pies de sus placeholders.
  */
-console.log('\nCaso en construcción');
-for (const ruta of EN_CONSTRUCCION) {
-	const { estado, cuerpo } = await html(ruta);
-	const robots = cuerpo.match(/<meta name="robots" content="([^"]+)"/)?.[1] ?? '';
-	const titulo = cuerpo.match(/<h1[^>]*>([^<]*)/)?.[1] ?? '';
-	const lang = cuerpo.match(/<html[^>]*\blang="([^"]+)"/)?.[1];
-	const idioma = ruta.startsWith('/en/') ? 'en' : 'es';
+console.log('\nType Specimen Generator');
+for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) {
+	const { cuerpo } = await html(ruta);
 	const secciones = cuenta(cuerpo, /<h2 /g);
-	const huecos = cuenta(cuerpo, /class="[^"]*\bartefacto-placeholder\b/g);
 	const pies = cuenta(cuerpo, /<figcaption class="caption"/g);
-	/* El texto de la página, que es lo que escribe el caso. La cabecera
-	   lleva cadenas comunes a todo el sitio, como el alt de la tarjeta
-	   social, que no son del caso. */
+	/* El texto de la página; la cabecera ya la mira el bloque del <head>. */
 	const cuerpoHtml = cuerpo.match(/<body[\s\S]*<\/body>/)?.[0] ?? cuerpo;
 	const texto = cuerpoHtml.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 	const rayas = cuenta(texto, /—/g);
 	linea(
-		estado === 200 && robots === 'noindex, nofollow' && titulo === 'Type Specimen Generator' && lang === idioma,
-		`${ruta} → ${estado} sin sesión · ${titulo || '(sin H1)'} · lang ${lang} · robots "${robots || 'ninguno'}"`,
+		secciones === 6 && pies === 3 && rayas === 0,
+		`${ruta} → ${secciones} secciones, ${pies} pies${secciones === 6 && pies === 3 ? '' : ' · se esperaban 6 y 3'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
 	);
-	linea(
-		secciones === 6 && huecos === 3 && pies === 3,
-		`   ${secciones} secciones, ${huecos} placeholders, ${pies} pies${secciones === 6 && huecos === 3 && pies === 3 ? '' : ' · se esperaban 6, 3 y 3'}`,
-	);
-	linea(rayas === 0, `   ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`);
-}
-{
-	/* Nadie lo enlaza: se llega solo con la URL. */
-	const enlazan = [];
-	for (const ruta of [...PAGINAS.es, ...PAGINAS.en]) {
-		const destinos = enlacesDe((await html(ruta)).cuerpo);
-		if (destinos.some((href) => EN_CONSTRUCCION.includes(href.replace(/\/+$/, '')))) enlazan.push(ruta);
-	}
-	linea(
-		enlazan.length === 0,
-		enlazan.length ? `lo enlazan: ${enlazan.join(', ')}` : 'ninguna página lo enlaza: solo por URL directa',
-	);
-	const fila = (await html('/')).cuerpo.match(/<span class="home-row"[^>]*data-obras[^>]*>/)?.[0];
-	linea(!!fila, `/ → la fila de TSG ${fila ? 'sigue abriendo el overlay' : 'YA NO abre el overlay'}`);
 }
 
 /*
@@ -593,9 +576,12 @@ if (argumentos.includes('--sin-navegador')) {
 					}
 				});
 			}
+			/* Un caso que aún solo tiene placeholders no tiene marcos con
+			   imagen que medir; la tabla de montaje dice cuántos se esperan. */
+			const sinImagenes = montajeDe(ruta).artefactos === 0;
 			linea(
-				marcos.length > 0 && malos.length === 0,
-				`${ruta} → ${marcos.length} marco(s)${malos.length ? ' · ' + malos.join(' · ') : ', todos llenos'}`,
+				(marcos.length > 0 || sinImagenes) && malos.length === 0,
+				`${ruta} → ${marcos.length} marco(s)${malos.length ? ' · ' + malos.join(' · ') : marcos.length ? ', todos llenos' : ', solo placeholders'}`,
 			);
 		}
 		await navegador.close();
