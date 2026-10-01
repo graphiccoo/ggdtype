@@ -64,12 +64,6 @@ export const ui = {
 		cargando: 'Cargando el documento',
 		error: 'No se ha podido cargar el documento.',
 	},
-	obras: {
-		dialogo: 'Type Specimen Generator: caso en construcción',
-		anuncio: 'Caso en construcción',
-		cerrar: 'Cerrar',
-		pie: 'Diseñé un plugin de Figma que genera specimens tipográficos. El caso se está escribiendo; los otros dos ya se pueden leer.',
-	},
 	otrosTrabajos: {
 		titulo: 'Otros trabajos',
 		anuncio: 'Sección en construcción',

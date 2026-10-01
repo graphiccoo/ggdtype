@@ -1,5 +1,4 @@
 import { createGracePeriod } from './hover';
-import { montarObras } from './obras';
 
 /*
  * Lista de proyectos de la home: resaltado que sigue a la fila y panel de
@@ -41,26 +40,6 @@ export function montarHome() {
 
 	vigente = new AbortController();
 	const { signal } = vigente;
-
-	/* El caso sin página llega como texto; con JS pasa a ser un <button>
-	   que abre el overlay. Va antes de recoger las filas para que el
-	   resaltado y el panel lo traten como a las demás. */
-	const abrirObras = montarObras(signal);
-	if (abrirObras) {
-		document.querySelectorAll<HTMLElement>('span.home-row[data-obras]').forEach((texto) => {
-			const boton = document.createElement('button');
-			/* Todos los atributos, no solo la clase: los estilos con scope
-			   de Astro piden también su `data-astro-cid-*`. */
-			for (const { name: nombre, value: valor } of texto.attributes) {
-				boton.setAttribute(nombre, valor);
-			}
-			boton.type = 'button';
-			boton.setAttribute('aria-haspopup', 'dialog');
-			boton.append(...texto.childNodes);
-			boton.addEventListener('click', () => abrirObras(boton), { signal });
-			texto.replaceWith(boton);
-		});
-	}
 
 	const rows = Array.from(document.querySelectorAll<HTMLElement>('.home-row'));
 
@@ -106,13 +85,10 @@ export function montarHome() {
 
 	const fill = (row: HTMLElement) => {
 		name.textContent = row.dataset.title ?? '';
-		/* El caso en obras no tiene ruta: su portada se empareja por la
-		   clave `obras`, y "Abrir" lo intercepta más abajo. */
 		const href = row.getAttribute('href') ?? '#';
-		const clave = row.hasAttribute('data-obras') ? 'obras' : href;
 		open.href = href;
 		portadas.forEach((caso) => {
-			caso.hidden = caso.dataset.para !== clave;
+			caso.hidden = caso.dataset.para !== href;
 		});
 	};
 
@@ -227,18 +203,6 @@ export function montarHome() {
 	panel.addEventListener('mouseleave', scheduleClose, { signal });
 	panel.addEventListener('focusin', () => gracia.hold(), { signal });
 	panel.addEventListener('focusout', scheduleClose, { signal });
-
-	/* "Abrir" sobre el caso en obras abre su overlay, no navega a "#". */
-	open.addEventListener(
-		'click',
-		(evento) => {
-			const fila = rows[activeIndex];
-			if (!abrirObras || !fila?.hasAttribute('data-obras')) return;
-			evento.preventDefault();
-			abrirObras(fila);
-		},
-		{ signal },
-	);
 
 	close?.addEventListener(
 		'click',

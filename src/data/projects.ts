@@ -6,9 +6,8 @@ export interface Project {
 	title: Record<Idioma, string>;
 	label: Record<Idioma, string>;
 	year: string;
-	/* Sin href el caso aún no tiene página: la fila abre el overlay de
-	   UNDER CONSTRUCTION en lugar de navegar. */
-	href?: string;
+	/* Ruta en español; la de cada idioma sale de rutas.ts. */
+	href: string;
 }
 
 export const projects: Project[] = [
@@ -28,5 +27,6 @@ export const projects: Project[] = [
 		title: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
 		label: { es: 'Proyecto personal', en: 'Personal project' },
 		year: '2026',
+		href: '/casos/type-specimen-generator',
 	},
 ];

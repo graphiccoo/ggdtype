@@ -59,12 +59,6 @@ export const ui: Deep<Ui> = {
 		cargando: 'Loading the document',
 		error: 'The document could not be loaded.',
 	},
-	obras: {
-		dialogo: 'Type Specimen Generator: case under construction',
-		anuncio: 'Case under construction',
-		cerrar: 'Close',
-		pie: 'I designed a Figma plugin that generates type specimens. This case is still being written; the other two are ready to read.',
-	},
 	otrosTrabajos: {
 		titulo: 'Other work',
 		anuncio: 'Section under construction',

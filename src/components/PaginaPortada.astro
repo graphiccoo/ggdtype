@@ -6,7 +6,6 @@ import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
 import CabeceraSitio from './CabeceraSitio.astro';
 import PortadaCaso from './PortadaCaso.astro';
-import ObrasOverlay from './ObrasOverlay.astro';
 import portadaInformes from '../assets/portadas/Portada_informes.svg';
 import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
 import portadaTsg from '../assets/portadas/Portada_TSG.svg';
@@ -14,8 +13,7 @@ import portadaTsg from '../assets/portadas/Portada_TSG.svg';
 const idioma = idiomaDe(Astro.url);
 const t = textos(idioma);
 
-/* Portada de cada caso, emparejada con su fila de la lista: por ruta, o
-   por la clave `obras` cuando el caso no tiene página todavía. */
+/* Portada de cada caso, emparejada con su fila de la lista por ruta. */
 const portadas: {
 	href: string;
 	titulo: Record<'es' | 'en', string>;
@@ -41,10 +39,8 @@ const portadas: {
 		imagen: portadaPerfiles,
 		aura: 'fria',
 	},
-	/* Sin página todavía: se empareja por `data-obras` en vez de por ruta.
-	   La fila abre el overlay de UNDER CONSTRUCTION. */
 	{
-		href: 'obras',
+		href: '/casos/type-specimen-generator',
 		titulo: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
 		imagen: portadaTsg,
 		aura: 'verde',
@@ -68,29 +64,17 @@ const portadas: {
 					{
 						projects.map((project) => (
 							<li>
-								{project.href ? (
-									<a
-							class="home-row"
-							href={equivalente(project.href, idioma).href}
-							data-title={project.title[idioma]}
-						>
-										<span class="h5 home-row-title">{project.title[idioma]}</span>
-										<span class="h5 home-row-meta">
-											<span>{project.label[idioma]}</span>
-											<span>{project.year}</span>
-										</span>
-									</a>
-								) : (
-									/* Sin JS no hay overlay que abrir: la fila queda como
-									   texto. El script la convierte en <button>. */
-									<span class="home-row" data-title={project.title[idioma]} data-obras>
-										<span class="h5 home-row-title">{project.title[idioma]}</span>
-										<span class="h5 home-row-meta">
-											<span>{project.label[idioma]}</span>
-											<span>{project.year}</span>
-										</span>
+								<a
+									class="home-row"
+									href={equivalente(project.href, idioma).href}
+									data-title={project.title[idioma]}
+								>
+									<span class="h5 home-row-title">{project.title[idioma]}</span>
+									<span class="h5 home-row-meta">
+										<span>{project.label[idioma]}</span>
+										<span>{project.year}</span>
 									</span>
-								)}
+								</a>
 							</li>
 						))
 					}
@@ -136,7 +120,7 @@ const portadas: {
 								   panel vacío en inglés. */
 								<div
 									class="home-preview-caso"
-									data-para={entrada.href === 'obras' ? 'obras' : equivalente(entrada.href, idioma).href}
+									data-para={equivalente(entrada.href, idioma).href}
 									hidden
 								>
 									{entrada.imagen ? (
@@ -160,7 +144,6 @@ const portadas: {
 			</div>
 		</div>
 	</main>
-	<ObrasOverlay />
 </BaseLayout>
 
 <style>
@@ -225,18 +208,6 @@ const portadas: {
 		padding: 12px 16px;
 		text-decoration: none;
 		white-space: nowrap;
-	}
-
-	/* La fila del caso en obras es un <button>: se le quita todo lo del
-	   navegador para que se vea igual que las filas enlace. */
-	button.home-row {
-		width: 100%;
-		border: 0;
-		background: none;
-		font: inherit;
-		color: inherit;
-		text-align: start;
-		cursor: pointer;
 	}
 
 	/* La tipografía de las dos líneas la pone `h5`. Aquí solo el color,
