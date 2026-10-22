@@ -34,6 +34,8 @@ export const ui: Deep<Ui> = {
 		metaDescripcion:
 			'Product designer based in Madrid. Complex B2B systems, design systems and AI-assisted code prototyping.',
 		contacto: 'Get in touch',
+		cv: 'My CV',
+		cvDescarga: 'Download my CV (PDF)',
 	},
 	home: {
 		abrir: 'Open',

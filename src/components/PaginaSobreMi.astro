@@ -10,9 +10,20 @@ interface Props {
 }
 
 const { parrafos } = Astro.props;
-const t = textos(idiomaDe(Astro.url));
+const idioma = idiomaDe(Astro.url);
+const t = textos(idioma);
 
-const contacto = [
+/* Cada idioma descarga su CV. El nombre del archivo es también el que
+   propone `download` al guardarlo. */
+const archivoCv = `CV_Guillermo_Gonzalez_Delgado_${idioma.toUpperCase()}.pdf`;
+
+const contacto: {
+	texto: string;
+	href: string;
+	externo: boolean;
+	descarga?: string;
+	etiqueta?: string;
+}[] = [
 	/* Sin `externo`: un mailto abriría una pestaña vacía antes de lanzar
 	   el cliente de correo. */
 	{ texto: 'Email', href: 'mailto:graphiccoo@gmail.com', externo: false },
@@ -20,6 +31,15 @@ const contacto = [
 		texto: 'LinkedIn',
 		href: 'https://www.linkedin.com/in/guillermo-gonzalez-delgado-ggdtype/',
 		externo: true,
+	},
+	/* Descarga, no navegación: ni pestaña nueva ni flecha de salida. El
+	   texto accesible dice lo que el visible calla, que es un PDF. */
+	{
+		texto: t.sobreMi.cv,
+		href: `/cv/${archivoCv}`,
+		externo: false,
+		descarga: archivoCv,
+		etiqueta: t.sobreMi.cvDescarga,
 	},
 ];
 ---
@@ -47,17 +67,35 @@ const contacto = [
 									href={enlace.href}
 									target={enlace.externo ? '_blank' : undefined}
 									rel={enlace.externo ? 'noopener noreferrer' : undefined}
+									download={enlace.descarga}
+									aria-label={enlace.etiqueta}
 								>
 									{enlace.texto}
-									<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-										<path
-											d="M5 2H2v10h10V9M8.5 1.5H12.5V5.5M12.5 1.5L6.5 7.5"
-											stroke="currentColor"
-											stroke-width="1.4"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-										/>
-									</svg>
+									{enlace.descarga ? (
+										/* basil:file-download-outline */
+										<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+											<path
+												d="M9.35467 8.77602C9.45828 8.69318 9.59055 8.6549 9.72239 8.66959C9.85423 8.68428 9.97483 8.75074 10.0577 8.85435C10.1405 8.95796 10.1788 9.09024 10.1641 9.22208C10.1494 9.35392 10.0829 9.47452 9.97934 9.55735L8.31667 10.8874C8.22763 10.96 8.11627 10.9998 8.00134 11H7.996C7.88314 10.9992 7.77388 10.9602 7.686 10.8894L6.02134 9.55735C5.91773 9.47452 5.85126 9.35392 5.83657 9.22208C5.82188 9.09024 5.86017 8.95796 5.943 8.85435C6.02584 8.75074 6.14644 8.68428 6.27828 8.66959C6.41012 8.6549 6.54239 8.69318 6.646 8.77602L7.5 9.46002V7.16669C7.5 7.03408 7.55268 6.9069 7.64645 6.81313C7.74022 6.71937 7.8674 6.66669 8 6.66669C8.13261 6.66669 8.25979 6.71937 8.35356 6.81313C8.44732 6.9069 8.5 7.03408 8.5 7.16669V9.46002L9.35467 8.77602Z"
+												fill="currentColor"
+											/>
+											<path
+												fill-rule="evenodd"
+												clip-rule="evenodd"
+												d="M4.66665 1.5C4.18042 1.5 3.7141 1.69315 3.37028 2.03697C3.02647 2.38079 2.83331 2.8471 2.83331 3.33333V12.6667C2.83331 13.1529 3.02647 13.6192 3.37028 13.963C3.7141 14.3068 4.18042 14.5 4.66665 14.5H11.3333C11.8195 14.5 12.2859 14.3068 12.6297 13.963C12.9735 13.6192 13.1666 13.1529 13.1666 12.6667V5.46533C13.1666 5.22138 13.0902 4.98356 12.948 4.78533L10.9386 1.98667C10.8307 1.83618 10.6885 1.71355 10.5238 1.62893C10.359 1.5443 10.1765 1.50011 9.99131 1.5H4.66665ZM3.83331 3.33333C3.83331 2.87333 4.20665 2.5 4.66665 2.5H9.49998V5.43133C9.49998 5.70733 9.72398 5.93133 9.99998 5.93133H12.1666V12.6667C12.1666 13.1267 11.7933 13.5 11.3333 13.5H4.66665C4.20665 13.5 3.83331 13.1267 3.83331 12.6667V3.33333Z"
+												fill="currentColor"
+											/>
+										</svg>
+									) : (
+										<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+											<path
+												d="M5 2H2v10h10V9M8.5 1.5H12.5V5.5M12.5 1.5L6.5 7.5"
+												stroke="currentColor"
+												stroke-width="1.4"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+											/>
+										</svg>
+									)}
 								</a>
 							</li>
 						))

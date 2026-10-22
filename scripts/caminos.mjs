@@ -452,6 +452,28 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) 
 }
 
 /*
+ * El CV de cada idioma: el enlace de «Sobre mí» lo descarga —sin pestaña
+ * nueva— y apunta al PDF de su idioma, que se sirve como PDF de verdad.
+ */
+console.log('\nCV en «Sobre mí»');
+for (const [ruta, sufijo] of [['/about', 'ES'], ['/en/about', 'EN']]) {
+	const { cuerpo } = await html(ruta);
+	const archivo = `CV_Guillermo_Gonzalez_Delgado_${sufijo}.pdf`;
+	const esperado = `/cv/${archivo}`;
+	const enlace = [...cuerpo.matchAll(/<a\b[^>]*\bdownload\b[^>]*>/g)].map((m) => m[0]).find((a) => a.includes('href="/cv/'));
+	const href = enlace?.match(/href="([^"]+)"/)?.[1];
+	const descarga = enlace?.match(/download="([^"]+)"/)?.[1];
+	const pestana = enlace ? /target=/.test(enlace) : false;
+	const res = href ? await fetch(base + href) : null;
+	const tipo = res?.headers.get('content-type') ?? '';
+	const firma = res ? Buffer.from(await res.arrayBuffer()).subarray(0, 5).toString() : '';
+	linea(
+		href === esperado && descarga === archivo && !pestana && res?.status === 200 && tipo.startsWith('application/pdf') && firma === '%PDF-',
+		`${ruta} → ${href ?? 'SIN ENLACE'}${href && href !== esperado ? ` · se esperaba ${esperado}` : ''}${descarga === archivo ? ' · download' : ' · SIN download'}${pestana ? ' · CON target' : ''} · ${res?.status ?? '-'} ${tipo || '(sin tipo)'}${firma === '%PDF-' ? '' : ' · NO ES UN PDF'}`,
+	);
+}
+
+/*
  * Que cada artefacto se vea entero, no solo que se sirva. Esto solo lo
  * sabe un navegador, así que se abre cada caso en Chrome y, por cada
  * marco, se miran dos cosas:

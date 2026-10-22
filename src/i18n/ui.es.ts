@@ -39,6 +39,8 @@ export const ui = {
 		metaDescripcion:
 			'Diseñador de producto en Madrid. Sistemas B2B complejos, design systems y prototipado en código con IA.',
 		contacto: 'Contáctame',
+		cv: 'Mi CV',
+		cvDescarga: 'Descargar mi CV (PDF)',
 	},
 	home: {
 		abrir: 'Abrir',
