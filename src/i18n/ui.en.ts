@@ -32,7 +32,7 @@ export const ui: Deep<Ui> = {
 	sobreMi: {
 		metaTitulo: 'About · Guillermo González Delgado',
 		metaDescripcion:
-			'Who I am, where I come from and how I work. Digital product designer, with typography and systems design as the ground.',
+			'Product designer based in Madrid. Complex B2B systems, design systems and AI-assisted code prototyping.',
 		contacto: 'Get in touch',
 	},
 	home: {
