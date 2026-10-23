@@ -28,6 +28,11 @@
      --orange-800 y --blue-800: la tinta del título sobre su aura. */
   --green-800: #0B4A32;
 
+  /* Tarjeta de las figuras escritas a mano: fondo hueso y borde gris
+     claro. Leídos del frame 1019:17 de Figma, donde no son variables. */
+  --color-tarjeta-fondo: #F9F8F6;
+  --color-tarjeta-borde: #E4E4E4;
+
   /* Resplandor de marca. Estilo de efecto "Sombra resaltada" de Figma:
      0 0 16px del acento al 32%. */
   --shadow-accent: 0 0 16px color-mix(in srgb, var(--color-accent) 32%, transparent);
