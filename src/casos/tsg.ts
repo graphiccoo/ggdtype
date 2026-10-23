@@ -7,8 +7,8 @@ import type { Artefacto } from './artefacto';
  */
 export const ARTEFACTOS = {
 	paneles: { archivo: 'tsg/Artefacto_01.svg', ancho: 694, alto: 370, expandible: true, sinLupa: true },
-	/* Diagrama, como el árbol del informe: se amplía con lupa. */
-	api: { archivo: 'tsg/Artefacto_04.svg', ancho: 710, alto: 340, expandible: true },
+	/* Diagrama sin ampliar: se lee entero a su tamaño. */
+	api: { archivo: 'tsg/Artefacto_04.svg', ancho: 710, alto: 340 },
 } satisfies Record<string, Artefacto>;
 
 /*
