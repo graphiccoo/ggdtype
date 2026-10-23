@@ -26,9 +26,6 @@ interface Props {
 	/* El nombre accesible de la figura: lo que se oye al llegar a ella. */
 	alt: string;
 	pie: string;
-	/* Como en `Artefacto`: `amplio` la saca de la columna, centrada en el
-	   mismo eje, hasta donde la ventana lo admita. */
-	ancho?: 'normal' | 'amplio';
 }
 
 const { label, tarjetas, alt, pie } = Astro.props;
