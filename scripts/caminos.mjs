@@ -434,7 +434,7 @@ for (const ruta of CASOS) {
 /*
  * Type Specimen Generator: lo propio de un caso escrito con la regla de
  * no usar raya larga. Su texto no la lleva en ningún idioma, y monta sus
- * seis secciones con cuatro pies: los de sus tres placeholders y el de la
+ * siete secciones con cuatro pies: los de sus tres placeholders y el de la
  * figura de tarjetas, que trae sus cuatro tarjetas.
  */
 console.log('\nType Specimen Generator');
@@ -448,8 +448,8 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) 
 	const texto = cuerpoHtml.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 	const rayas = cuenta(texto, /—/g);
 	linea(
-		secciones === 6 && pies === 4 && tarjetas === 4 && rayas === 0,
-		`${ruta} → ${secciones} secciones, ${pies} pies, ${tarjetas} tarjetas${secciones === 6 && pies === 4 && tarjetas === 4 ? '' : ' · se esperaban 6, 4 y 4'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
+		secciones === 7 && pies === 4 && tarjetas === 4 && rayas === 0,
+		`${ruta} → ${secciones} secciones, ${pies} pies, ${tarjetas} tarjetas${secciones === 7 && pies === 4 && tarjetas === 4 ? '' : ' · se esperaban 7, 4 y 4'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
 	);
 }
 
