@@ -78,7 +78,7 @@ const HACIA_ES = Object.fromEntries(Object.entries(EQUIVALENTES).map(([es, en]) 
 const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
-	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 1, pdf: 0, vídeos: 1, huecos: 1, traducidos: 0 },
+	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -445,8 +445,8 @@ for (const ruta of CASOS) {
 /*
  * Type Specimen Generator: lo propio de un caso escrito con la regla de
  * no usar raya larga. Su texto no la lleva en ningún idioma, y monta sus
- * siete secciones con cuatro pies: el del Artefacto 01, los de sus dos
- * placeholders y el de la figura de tarjetas, que trae sus cuatro tarjetas.
+ * siete secciones con cuatro pies, uno por artefacto, y la figura de
+ * tarjetas trae sus cuatro tarjetas.
  */
 console.log('\nType Specimen Generator');
 for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) {
