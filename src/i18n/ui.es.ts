@@ -58,6 +58,8 @@ export const ui = {
 		ampliar: 'Ampliar imagen del artefacto',
 		ampliado: 'Artefacto ampliado',
 		cerrar: 'Cerrar',
+		pausarVideo: 'Pausar vídeo',
+		reproducirVideo: 'Reproducir vídeo',
 	},
 	pdf: {
 		dialogo: 'Documento a pantalla completa',

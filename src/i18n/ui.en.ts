@@ -53,6 +53,8 @@ export const ui: Deep<Ui> = {
 		ampliar: 'Enlarge the artefact image',
 		ampliado: 'Enlarged artefact',
 		cerrar: 'Close',
+		pausarVideo: 'Pause video',
+		reproducirVideo: 'Play video',
 	},
 	pdf: {
 		dialogo: 'Full-screen document',

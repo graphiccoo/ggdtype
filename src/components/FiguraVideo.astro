@@ -1,0 +1,137 @@
+---
+/*
+ * Un artefacto de vídeo: hermano de `ArtefactoImagen`, en la misma
+ * columna y sobre el mismo lienzo gris, con su pie debajo.
+ *
+ * Sin JS es un vídeo normal: póster y controles nativos. Con JS, el
+ * script quita los controles, enseña un botón propio y reproduce solo
+ * mientras la figura está en pantalla (y nunca solo si se ha pedido
+ * menos movimiento). `preload="none"`: no se descarga nada hasta que se
+ * reproduce, así que la página no paga el vídeo si no se llega a él.
+ */
+import { media } from '../lib/media';
+import { idiomaDe } from '../i18n/idiomas';
+import { textos } from '../i18n/t';
+
+interface Props {
+	/* Ruta dentro de private/media, sin extensión: el WebM, el MP4 y el
+	   póster (`-poster.webp`) comparten nombre. */
+	archivo: string;
+	ancho: number;
+	alto: number;
+	/* Lo que se ve en el vídeo, para quien no lo ve. */
+	descripcion: string;
+	pie?: string;
+}
+
+const { archivo, ancho, alto, descripcion, pie } = Astro.props;
+const idioma = idiomaDe(Astro.url);
+const t = textos(idioma);
+
+const webm = media(`${archivo}.webm`, idioma);
+const mp4 = media(`${archivo}.mp4`, idioma);
+const poster = media(`${archivo}-poster.webp`, idioma);
+---
+
+<figure class="artefacto-figura col-artifact" data-figura-video>
+	<div class="artefacto-lienzo">
+		<div class="video-marco">
+			<video
+				muted
+				loop
+				playsinline
+				controls
+				preload="none"
+				poster={poster}
+				width={ancho}
+				height={alto}
+				aria-label={descripcion}
+			>
+				<source src={webm} type="video/webm" />
+				<source src={mp4} type="video/mp4" />
+			</video>
+
+			{/* Oculto hasta que el script toma el mando: sin JS mandan los
+			    controles nativos. */}
+			<button
+				class="video-boton"
+				type="button"
+				hidden
+				aria-label={t.artefacto.reproducirVideo}
+				data-pausar={t.artefacto.pausarVideo}
+				data-reproducir={t.artefacto.reproducirVideo}
+			>
+				<svg class="video-icono-reproducir" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+					<path d="M4 2.5v9l7.5-4.5z" fill="currentColor" />
+				</svg>
+				<svg class="video-icono-pausar" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+					<path d="M4 2.5h2v9H4zM8 2.5h2v9H8z" fill="currentColor" />
+				</svg>
+			</button>
+		</div>
+	</div>
+
+	{pie && <figcaption class="caption">{pie}</figcaption>}
+</figure>
+
+<style>
+	/* Ocupa el lienzo como lo hace la imagen de `ArtefactoImagen`. */
+	.video-marco {
+		position: relative;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.video-marco video {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* Discreto, en la esquina: el vídeo es el artefacto, no el botón. */
+	.video-boton {
+		display: flex;
+		position: absolute;
+		right: 8px;
+		bottom: 8px;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		color: var(--color-ink);
+		cursor: pointer;
+	}
+
+	.video-boton[hidden] {
+		display: none;
+	}
+
+	.video-boton:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	.video-boton svg {
+		flex: none;
+		width: 14px;
+		height: 14px;
+	}
+
+	/* El icono dice lo que hará el botón, no lo que pasa ahora. */
+	.video-boton:not(.is-reproduciendo) .video-icono-pausar,
+	.video-boton.is-reproduciendo .video-icono-reproducir {
+		display: none;
+	}
+</style>
+
+<script>
+	import { montarVideos } from '../scripts/figura-video';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdVideos', montarVideos);
+</script>
