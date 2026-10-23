@@ -31,14 +31,10 @@ interface Props {
 	ancho?: 'normal' | 'amplio';
 }
 
-const { label, tarjetas, alt, pie, ancho = 'normal' } = Astro.props;
+const { label, tarjetas, alt, pie } = Astro.props;
 ---
 
-<figure
-	class:list={['artefacto-figura', ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact']}
-	data-artefacto={label}
-	aria-label={alt}
->
+<figure class="artefacto-figura figura-tarjetas" data-artefacto={label} aria-label={alt}>
 	<ul class="tarjetas" role="list" style={`--filas: ${Math.ceil(tarjetas.length / 2)}`}>
 		{
 			tarjetas.map((tarjeta) => (
@@ -54,6 +50,22 @@ const { label, tarjetas, alt, pie, ancho = 'normal' } = Astro.props;
 </figure>
 
 <style>
+	/*
+	 * Ancho propio: 951px, el del frame de Figma, que no coincide con
+	 * ninguna columna del sitio (710 y 940). No se toca la retícula
+	 * compartida: la figura se centra en el eje de la columna de
+	 * artefactos con un margen negativo simétrico, y por debajo de 951px
+	 * se encoge con la ventana dejando el margen de página de móvil.
+	 * Doble clase a propósito: tiene que ganarle a `.artefacto-figura`,
+	 * que pone margin 0 y se carga después.
+	 */
+	.artefacto-figura.figura-tarjetas {
+		--figura-tarjetas-ancho: min(951px, 100vw - 2 * var(--padding-mobile));
+
+		width: var(--figura-tarjetas-ancho);
+		margin-inline: calc((100% - var(--figura-tarjetas-ancho)) / 2);
+	}
+
 	/* Dos columnas que se llenan de arriba abajo. `stretch` es el valor
 	   por defecto de la rejilla, pero se escribe: es lo que iguala las
 	   tarjetas de cada fila. */
@@ -65,7 +77,10 @@ const { label, tarjetas, alt, pie, ancho = 'normal' } = Astro.props;
 		align-items: stretch;
 		gap: 24px;
 		margin: 0;
-		padding: 0;
+		/* El contenedor blanco es parte del artefacto: 24px por los cuatro
+		   lados, como el frame de Figma. */
+		padding: 24px;
+		background: var(--color-white);
 		list-style: none;
 	}
 
@@ -96,7 +111,15 @@ const { label, tarjetas, alt, pie, ancho = 'normal' } = Astro.props;
 		color: var(--neutral-600);
 	}
 
+	/* En móvil, como el resto de artefactos: todo el ancho, con el
+	   contenedor blanco de borde a borde y las tarjetas en el margen de
+	   página. */
 	@media (max-width: 760px) {
+		.artefacto-figura.figura-tarjetas {
+			width: auto;
+			margin-inline: 0;
+		}
+
 		.tarjetas {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: none;
