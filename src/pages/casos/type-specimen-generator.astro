@@ -2,9 +2,7 @@
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import Artefacto from '../../components/Artefacto.astro';
 import FiguraTarjetas from '../../components/FiguraTarjetas.astro';
-import PortadaCaso from '../../components/PortadaCaso.astro';
 import Seccion from '../../components/Seccion.astro';
-import portadaTsg from '../../assets/portadas/Portada_TSG.svg';
 
 const meta = [
 	{ label: 'Rol', value: 'Diseño y desarrollo' },
@@ -50,10 +48,6 @@ const construccionAlt =
 	meta={meta}
 	description="Un plugin de Figma que genera especímenes tipográficos sin teclear los glifos uno a uno."
 >
-	<div class="col-text" slot="portada">
-		<PortadaCaso imagen={portadaTsg} titulo="Type Specimen Generator" aura="verde" />
-	</div>
-
 	<Seccion number={1} title="Un problema que solo tienen los tipógrafos">
 		<p>
 			Cuando terminas una tipografía, o cuando vas a presentar una que no es tuya en un manual de

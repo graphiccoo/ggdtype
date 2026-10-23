@@ -2,9 +2,7 @@
 import CaseLayout from '../../../layouts/CaseLayout.astro';
 import Artefacto from '../../../components/Artefacto.astro';
 import FiguraTarjetas from '../../../components/FiguraTarjetas.astro';
-import PortadaCaso from '../../../components/PortadaCaso.astro';
 import Seccion from '../../../components/Seccion.astro';
-import portadaTsg from '../../../assets/portadas/Portada_TSG.svg';
 
 const meta = [
 	{ label: 'Role', value: 'Design and development' },
@@ -49,10 +47,6 @@ const construccionAlt =
 	meta={meta}
 	description="A Figma plugin that generates type specimens without typing the glyphs one by one."
 >
-	<div class="col-text" slot="portada">
-		<PortadaCaso imagen={portadaTsg} titulo="Type Specimen Generator" aura="verde" />
-	</div>
-
 	<Seccion number={1} title="A problem only type designers have">
 		<p>
 			When you finish a typeface, or when you're presenting one that isn't yours in a brand manual,
