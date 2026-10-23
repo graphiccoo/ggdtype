@@ -12,8 +12,8 @@ import { POR_DEFECTO, type Idioma } from '../i18n/idiomas';
  * `scripts/optimizar-svg.mjs` en el `prebuild`; los exports de Figma no
  * se tocan y no viajan al build. En dev, donde no corre el optimizador,
  * vale también el export tal cual: así un artefacto recién añadido se ve
- * sin reiniciar nada. Lo que no es SVG —el WebP, el PDF— va sin
- * optimizar, que ya viene comprimido.
+ * sin reiniciar nada. Lo que no es SVG —el WebP, el PDF, los vídeos— va
+ * sin optimizar, que ya viene comprimido.
  *
  * private/originales no se importa nunca: no llega al build.
  */
@@ -28,7 +28,7 @@ const OPTIMIZADOS = import.meta.glob<string>('/private/media-min/**/*.svg', {
 const EXPORTS = import.meta.env.DEV
 	? import.meta.glob<string>('/private/media/**/*.svg', { eager: true, query: '?url', import: 'default' })
 	: {};
-const OTROS = import.meta.glob<string>('/private/media/**/*.{avif,gif,jpeg,jpg,pdf,png,webp}', {
+const OTROS = import.meta.glob<string>('/private/media/**/*.{avif,gif,jpeg,jpg,mp4,pdf,png,webm,webp}', {
 	eager: true,
 	query: '?url',
 	import: 'default',
