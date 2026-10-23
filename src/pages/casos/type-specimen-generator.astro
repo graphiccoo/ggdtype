@@ -1,18 +1,20 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import Artefacto from '../../components/Artefacto.astro';
+import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
 import FiguraTarjetas from '../../components/FiguraTarjetas.astro';
 import Seccion from '../../components/Seccion.astro';
+import { ARTEFACTOS } from '../../casos/tsg';
 
 const meta = [
 	{ label: 'Rol', value: 'Diseño y desarrollo' },
 	{ label: 'Tipo', value: 'Proyecto personal, plugin de Figma' },
 ];
 
-/* Todavía no hay exports: los artefactos son placeholders con su pie.
-   El alt describe lo que irá en cada hueco. */
+/* El Artefacto 01 es el export real. El 02 y el 04 siguen siendo
+   placeholders con su pie: su alt describe lo que irá en cada hueco. */
 const artefacto1Alt =
-	'Comparación de los dos paneles del plugin: el de la v1, con los campos Font, Size, Basic Set y Extended Set, y el de la v2, con el selector de fuente, los pesos, los tamaños y los tres tipos de espécimen.';
+	'A la izquierda, el panel de la v1, rotulado como el plugin original publicado, con los campos de fuente y tamaño y los botones Basic Set y Extended Set. A la derecha, el panel de la v2, rotulado como el rediseño, con cabecera marrón, selector de fuente, pesos, tamaños, los tipos Grid, Showcase y Cascade, con Grid marcado, y el botón Create specimen.';
 const artefacto2Alt =
 	'Espécimen Cascade generado por la v2: un texto de muestra repetido en varios tamaños, de menor a mayor, dentro de un frame con autolayout.';
 const artefacto3Alt =
@@ -93,12 +95,12 @@ const construccionAlt =
 				sabía.
 			</li>
 		</ul>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefacto 01: el panel de la v1 y el de la v2"
-			height="420px"
+			artefacto={ARTEFACTOS.paneles}
 			alt={artefacto1Alt}
-			pie="El panel de la v1 (Font, Size, Basic Set, Extended Set) y el de la v2."
+			pie="El panel de la v1 y el de la v2."
+			prioritaria
 		/>
 	</Seccion>
 
