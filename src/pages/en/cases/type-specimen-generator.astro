@@ -35,13 +35,12 @@ const construccion = [
 		descripcion: "A split TypeScript config, because the plugin sandbox isn't a DOM context.",
 	},
 	{
-		titulo: 'A known limit → TypeScope',
-		descripcion:
-			"Figma's API won't expose font metadata or apply OpenType features, so that depth lives in TypeScope.",
+		titulo: 'A known limit',
+		descripcion: "Figma's API won't expose font metadata or apply OpenType features.",
 	},
 ];
 const construccionAlt =
-	'Four cards: Svelte + Vite, Figma Plugin API, typed per environment, and a known limit that leads to TypeScope.';
+	"Four cards: Svelte + Vite, Figma Plugin API, typed per environment, and a known limit of Figma's API.";
 ---
 
 <CaseLayout
@@ -56,47 +55,47 @@ const construccionAlt =
 
 	<Seccion number={1} title="A problem only type designers have">
 		<p>
-			When you finish a typeface, or when you are about to present one that is not yours in a
-			brand manual, there is a piece you have to make: the character grid. A sample of glyphs laid
-			out in whatever weight and size it calls for.
+			When you finish a typeface, or when you're presenting one that isn't yours in a brand manual,
+			there's one piece you have to make: the character grid. A sample of glyphs laid out in the right
+			weight and size.
 		</p>
 		<p>
-			It is usually done by hand, character by character. You type the a, the b, the c, and so on
-			until basic Latin is done. Then extended Latin starts, and that is where the real problem
-			shows up: there are characters you do not know how to type. Diacritics (À Á Â Ã Ä Å), for
-			example, are not usually within reach on a normal keyboard. It does not just take a long
-			time: you also have to go and look up how to type each one.
+			It's usually done by hand, character by character. You type a, b, c, and so on until you finish
+			basic Latin. Then extended Latin begins, and that's where the real problem shows up: there are
+			characters you don't know how to type. Diacritics (À Á Â Ã Ä Å), for example, aren't usually
+			within reach on a normal keyboard. It's not just slow: you also have to look up how to type each
+			one.
 		</p>
 	</Seccion>
 
 	<Seccion number={2} title="The first version">
 		<p>
-			The work was tedious and I ran into it every time I designed a typeface, so I made a tool to
-			solve it. That was about two years ago, when vibe coding was starting to come up in
-			conversation, and I built it with ChatGPT.
+			Since the job was tedious and I ran into it every time I designed a typeface, I made a tool to
+			solve it. That was about two years ago, when vibe coding was starting to be a talking point, and
+			I built it with ChatGPT.
 		</p>
 		<p>
 			It half worked. The window asked for three decisions: the typeface, the size and the scope of
-			the set, Basic or Extended. With that it generated the glyphs, and it did nothing else.
+			the set, Basic or Extended. With that it generated the glyphs, and nothing else.
 		</p>
 		<p>What you noticed when using it:</p>
 		<ul class="lista">
 			<li>
-				<strong>The font was free text.</strong> You had to type the exact name of the typeface
-				and, if it did not match, nothing was drawn. In a tool meant to spare you from typing what
-				you cannot type, that friction had no place.
+				<strong>The font field was free text.</strong> You had to type the exact name of the
+				typeface and, if it didn't match, nothing was drawn. In a tool meant to spare you typing
+				what you can't type, that friction was out of place.
 			</li>
 			<li>
-				<strong>The auto layout did not fit.</strong> The specimen landed on the canvas with no
+				<strong>Auto layout didn't adjust.</strong> The specimen landed on the canvas with no
 				structure and had to be rearranged by hand.
 			</li>
 			<li>
-				<strong>One weight, Latin only and a fixed layout.</strong> You could not decide how
-				uppercase, lowercase, figures and punctuation were grouped.
+				<strong>One weight, Latin only and a fixed layout.</strong> You couldn't decide how
+				uppercase, lowercase, numbers and punctuation were grouped.
 			</li>
 			<li>
-				<strong>Glyphs only.</strong> A specimen is more than an alphabet, and the tool did not
-				know it.
+				<strong>Only glyphs.</strong> A specimen is more than an alphabet, and the tool didn't know
+				that.
 			</li>
 		</ul>
 		<Artefacto
@@ -110,9 +109,9 @@ const construccionAlt =
 
 	<Seccion number={3} title="What the second version generates">
 		<p>
-			v2 generates a single frame with auto layout on the canvas, editable afterwards like any
-			other. At the top it has a compact header with the family and a summary of the chosen weights
-			and sizes, and below it the blocks you tick. You can tick more than one at a time.
+			v2 generates a single frame with auto layout on the canvas, editable afterwards like any other.
+			At the top it has a compact header with the family and a summary of the chosen weights and
+			sizes, and below it the blocks you tick. You can tick more than one at a time.
 		</p>
 		<ul class="lista">
 			<li><strong>Grid.</strong> The full character set, glyph by glyph, in a grid.</li>
@@ -120,11 +119,14 @@ const construccionAlt =
 				<strong>Showcase.</strong> The family name set large and one line for each selected weight.
 			</li>
 			<li>
-				<strong>Cascade.</strong> A sample text repeated in every chosen size, from smallest to
+				<strong>Cascade.</strong> A sample text repeated at every chosen size, from smallest to
 				largest.
 			</li>
 		</ul>
-		<!-- PENDIENTE: por qué Grid, Showcase y Cascade -->
+		<p>
+			For now I think these three use cases make up a generic specimen good enough to start with,
+			though other options will come in the future.
+		</p>
 		<Artefacto
 			slot="artefactos"
 			label="Artefact 02: a generated specimen"
@@ -137,45 +139,58 @@ const construccionAlt =
 	<Seccion number={4} title="The panel">
 		<p>The panel has four controls: a font, the weights, the sizes and the specimen type.</p>
 		<p>
-			The font is a single picker with search, because someone who works with type can have
-			hundreds of families installed, and typing the exact name is no longer needed. Weights and
-			sizes are multi-select, and the three specimen types are checkboxes you can combine.
+			The font is a single selector with search, because anyone working with type may have hundreds of
+			families installed, and typing the exact name is no longer needed. Weights and sizes are multi-
+			select, and the three specimen types are checkboxes you can combine.
 		</p>
 		<p>
-			The interface uses IBM Plex Sans, a warm brown header (#5f533f) and the same brown on the
-			main button and on the ticked checkboxes. The colours, the type, the radii and the spacing
-			come from the tokens in the Figma mockup, not from eyeballing it.
-		</p>
-		<p>
-			A polishing detail: at its default size the panel overflowed by about 9 pixels and showed a
-			scrollbar. The cause was labels wrapping onto two lines. Shortening them to "Weights" and
-			"Sizes" gave the space back without touching the vertical rhythm. With that, the panel
-			settled into three zones (header, controls, anchored footer) and all four margins at 24
-			pixels.
+			The interface uses IBM Plex Sans, a warm brown header (#5f533f) and the same brown on the main
+			button and on ticked checkboxes.
 		</p>
 	</Seccion>
 
-	<!-- PENDIENTE: Cómo lo construí -->
-	<FiguraTarjetas
-		label="Artefact 03: how the plugin is built"
-		tarjetas={construccion}
-		alt={construccionAlt}
-		pie="How the plugin is built."
-	/>
+	<Seccion number={5} title="How I built it">
+		<p>
+			I built v2 with Claude Code, giving it narrow instructions and reviewing each step. Design and
+			architecture decisions were made before asking for code, and the code followed them.
+		</p>
+		<p>
+			There was a Svelte project already started, but it was scaffolding with no generation logic, so
+			v2 was written from scratch. Colours, type, radii and spacing come from the Figma mockup, not by
+			eye. v1 was kept in one branch and v2 was built in another, with small commits at each
+			milestone.
+		</p>
+		<p>
+			A Figma plugin has two halves that run in different places. The interface lives in an iframe,
+			with a DOM. The logic that writes to the document lives in a sandbox, with no DOM. That's why
+			there are two builds and two TypeScript configs.
+		</p>
+		<p>
+			So that v2 would replace the published version instead of showing up as a new plugin, the
+			manifest carries the real id of the Community listing.
+		</p>
+		<FiguraTarjetas
+			slot="artefactos"
+			label="Artefact 03: how the plugin is built"
+			tarjetas={construccion}
+			alt={construccionAlt}
+			pie="How the plugin is built."
+		/>
+	</Seccion>
 
-	<Seccion number={5} title="What Figma's API won't let you do">
+	<Seccion number={6} title="What Figma's API won't let you do">
 		<p>
-			I wanted to take the plugin further: read the font's metadata (designer, foundry, version)
-			and show its OpenType features and alternates. I ran into a limit of Figma's API.
+			I wanted to take the plugin further: read the font's metadata (designer, foundry, version) and
+			show its OpenType features and alternates. I hit a limit in Figma's API.
 		</p>
 		<p>
-			The API only exposes the family and the style of each font, not data from the file. And
-			OpenType features are read-only: a plugin can query them, but not apply them to text.
+			The API only exposes each font's family and style, not data from the file. And OpenType features
+			are read-only: a plugin can query them, but it can't apply them to text.
 		</p>
 		<p>
-			Doing it properly means parsing the font files with libraries like opentype.js or fontkit,
-			which makes no sense inside Figma's sandbox. I parked it in the plugin and took it to
-			TypeScope, where I control the ingestion and Figma is not the ceiling.
+			Doing it properly means reading the font files themselves with libraries like opentype.js or
+			fontkit, and that doesn't fit in a Figma plugin's sandbox. I left it out: it's work for a tool
+			that doesn't live inside Figma.
 		</p>
 		<Artefacto
 			slot="artefactos"
@@ -188,20 +203,19 @@ const construccionAlt =
 
 	<!-- PENDIENTE: Resultado -->
 
-	<Seccion number={6} title="What I take away">
+	<Seccion number={7} title="What I take away">
 		<p>
-			A tool that saves work cannot add friction at the first step. v1 asked you to type the exact
-			name of the typeface by hand, which is exactly what the plugin exists to avoid. In v2 it is a
-			picker with search.
+			A tool that saves work can't add friction at the first step. v1 asked you to type the typeface's
+			exact name by hand, exactly what the plugin exists to avoid. In v2 it's a selector with search.
 		</p>
 		<p>
-			A platform's ceiling decides where each feature lives. Font metadata and OpenType features do
-			not fit in a Figma plugin, and that boundary is what told me what should stay here and what
-			should go to TypeScope.
+			A platform's ceiling decides what fits in it. Font metadata and OpenType features don't fit in a
+			Figma plugin, and knowing that early meant not chasing a version of the plugin that couldn't be
+			built.
 		</p>
 		<p>
-			Rebuilding is not improving. v1 had little worth keeping, so v2 was written from scratch, with
-			the values from the Figma mockup as the source of truth and not by eye.
+			Rebuilding isn't improving. v1 had little worth keeping, so v2 was written from scratch, with
+			the Figma mockup's values as the source of truth rather than by eye.
 		</p>
 	</Seccion>
 </CaseLayout>

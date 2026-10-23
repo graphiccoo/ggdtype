@@ -36,13 +36,12 @@ const construccion = [
 			'Una configuración de TypeScript partida, porque el sandbox del plugin no es un contexto DOM.',
 	},
 	{
-		titulo: 'Un límite conocido → TypeScope',
-		descripcion:
-			'La API de Figma no expone los metadatos de la fuente ni aplica OpenType features, así que esa profundidad vive en TypeScope.',
+		titulo: 'Un límite conocido',
+		descripcion: 'La API de Figma no expone los metadatos de la fuente ni aplica OpenType features.',
 	},
 ];
 const construccionAlt =
-	'Cuatro tarjetas: Svelte + Vite, API de plugins de Figma, tipado por entorno y un límite conocido que lleva a TypeScope.';
+	'Cuatro tarjetas: Svelte + Vite, API de plugins de Figma, tipado por entorno y un límite conocido de la API de Figma.';
 ---
 
 <CaseLayout
@@ -64,21 +63,21 @@ const construccionAlt =
 		<p>
 			Normalmente se hace a mano, carácter por carácter. Escribes la a, la b, la c, y así hasta
 			terminar el latín básico. Después empieza el latín extendido, y ahí aparece el problema real:
-			hay caracteres que no sabes teclear. Los diacríticos (À Á Â Ã Ä Å), por ejemplo, no suelen
-			estar a mano en un teclado normal. No solo tardas mucho: además tienes que ir a buscar cómo se
-			escribe cada uno.
+			hay caracteres que no sabes teclear. Los diacríticos (À Á Â Ã Ä Å), por ejemplo, no suelen estar
+			a mano en un teclado normal. No solo tardas mucho: además tienes que ir a buscar cómo se escribe
+			cada uno.
 		</p>
 	</Seccion>
 
 	<Seccion number={2} title="La primera versión">
 		<p>
 			Como el trabajo era tedioso y me lo encontraba cada vez que diseñaba una tipo, hice una
-			herramienta que lo resolviese. Fue hace unos dos años, cuando el vibe coding empezaba a ser
-			tema de conversación, y la construí con ChatGPT.
+			herramienta que lo resolviese. Fue hace unos dos años, cuando el vibe coding empezaba a ser tema
+			de conversación, y la construí con ChatGPT.
 		</p>
 		<p>
-			Funcionaba a medias. La ventana pedía tres decisiones: la tipografía, el tamaño y el alcance
-			del set, Basic o Extended. Con eso generaba los glifos, y no hacía nada más.
+			Funcionaba a medias. La ventana pedía tres decisiones: la tipografía, el tamaño y el alcance del
+			set, Basic o Extended. Con eso generaba los glifos, y no hacía nada más.
 		</p>
 		<p>Lo que se notaba al usarla:</p>
 		<ul class="lista">
@@ -88,8 +87,8 @@ const construccionAlt =
 				teclear lo que no sabes teclear, esa fricción sobraba.
 			</li>
 			<li>
-				<strong>El autolayout no se ajustaba.</strong> El espécimen llegaba al lienzo sin
-				estructura y había que recolocarlo a mano.
+				<strong>El autolayout no se ajustaba.</strong> El espécimen llegaba al lienzo sin estructura
+				y había que recolocarlo a mano.
 			</li>
 			<li>
 				<strong>Un solo peso, solo latín y una disposición fija.</strong> No se podía decidir cómo
@@ -116,7 +115,9 @@ const construccionAlt =
 			elegidos, y debajo los bloques que marques. Se puede marcar más de uno a la vez.
 		</p>
 		<ul class="lista">
-			<li><strong>Grid.</strong> El set de caracteres completo, glifo a glifo, en una rejilla.</li>
+			<li>
+				<strong>Grid.</strong> El set de caracteres completo, glifo a glifo, en una rejilla.
+			</li>
 			<li>
 				<strong>Showcase.</strong> El nombre de la familia en grande y una línea por cada peso
 				seleccionado.
@@ -126,7 +127,10 @@ const construccionAlt =
 				menor a mayor.
 			</li>
 		</ul>
-		<!-- PENDIENTE: por qué Grid, Showcase y Cascade -->
+		<p>
+			De momento creo que estos tres casos de uso son lo que constituye un specimen genérico
+			suficiente para empezar, aunque en el futuro vendrán otras opciones.
+		</p>
 		<Artefacto
 			slot="artefactos"
 			label="Artefacto 02: un espécimen generado"
@@ -142,45 +146,57 @@ const construccionAlt =
 		</p>
 		<p>
 			La fuente es un selector único con buscador, porque quien trabaja con tipografía puede tener
-			cientos de familias instaladas y escribir el nombre exacto ya no es necesario. Pesos y
-			tamaños son de selección múltiple, y los tres tipos de espécimen son casillas combinables.
+			cientos de familias instaladas y escribir el nombre exacto ya no es necesario. Pesos y tamaños
+			son de selección múltiple, y los tres tipos de espécimen son casillas combinables.
 		</p>
 		<p>
 			La interfaz usa IBM Plex Sans, una cabecera marrón cálido (#5f533f) y el mismo marrón en el
-			botón principal y en las casillas marcadas. Los colores, la tipografía, los radios y los
-			espaciados salen de los tokens del mockup de Figma, no de ojo.
-		</p>
-		<p>
-			Un detalle de pulido: el panel desbordaba unos 9 píxeles a su tamaño por defecto y sacaba una
-			barra de scroll. La causa eran etiquetas que envolvían a dos líneas. Acortarlas a "Weights" y
-			"Sizes" devolvió el espacio sin tocar el ritmo vertical. Con eso, el panel quedó en tres zonas
-			(cabecera, controles, footer anclado) y los cuatro márgenes en 24 píxeles.
+			botón principal y en las casillas marcadas.
 		</p>
 	</Seccion>
 
-	<!-- PENDIENTE: Cómo lo construí -->
-	<FiguraTarjetas
-		label="Artefacto 03: cómo está construido el plugin"
-		tarjetas={construccion}
-		alt={construccionAlt}
-		pie="Cómo está construido el plugin."
-	/>
+	<Seccion number={5} title="Cómo lo construí">
+		<p>
+			La v2 la construí con Claude Code, dándole instrucciones acotadas y revisando cada paso. Las
+			decisiones de diseño y de arquitectura se tomaban antes de pedir código, y el código las seguía.
+		</p>
+		<p>
+			Había un proyecto de Svelte empezado, pero era un andamiaje sin lógica de generación, así que la
+			v2 se escribió entera. Los colores, la tipografía, los radios y los espaciados salen del mockup
+			de Figma, no de ojo. La v1 quedó guardada en una rama y la v2 se hizo en otra, con commits
+			pequeños en cada hito.
+		</p>
+		<p>
+			Un plugin de Figma tiene dos mitades que corren en sitios distintos. La interfaz vive en un
+			iframe, con DOM. La lógica que escribe en el documento vive en un sandbox, sin DOM. Por eso hay
+			dos builds y dos configuraciones de TypeScript.
+		</p>
+		<p>
+			Para que la v2 sustituyera a la versión publicada en lugar de aparecer como un plugin nuevo, el
+			manifest lleva el id real de la ficha de la comunidad.
+		</p>
+		<FiguraTarjetas
+			slot="artefactos"
+			label="Artefacto 03: cómo está construido el plugin"
+			tarjetas={construccion}
+			alt={construccionAlt}
+			pie="Cómo está construido el plugin."
+		/>
+	</Seccion>
 
-	<Seccion number={5} title="Lo que la API de Figma no deja hacer">
+	<Seccion number={6} title="Lo que la API de Figma no deja hacer">
 		<p>
-			Quise llevar el plugin más lejos: leer los metadatos de la fuente (diseñador, foundry,
-			versión) y mostrar sus OpenType features y alternates. Me topé con un límite de la API de
-			Figma.
+			Quise llevar el plugin más lejos: leer los metadatos de la fuente (diseñador, foundry, versión)
+			y mostrar sus OpenType features y alternates. Me topé con un límite de la API de Figma.
 		</p>
 		<p>
-			La API solo expone la familia y el estilo de cada fuente, no datos del archivo. Y las
-			OpenType features son de solo lectura: un plugin puede consultarlas, pero no aplicarlas a un
-			texto.
+			La API solo expone la familia y el estilo de cada fuente, no datos del archivo. Y las OpenType
+			features son de solo lectura: un plugin puede consultarlas, pero no aplicarlas a un texto.
 		</p>
 		<p>
-			Hacerlo bien exige parsear los archivos de fuente con librerías como opentype.js o fontkit,
-			algo que dentro del sandbox de Figma no tiene sentido. Lo dejé aparcado en el plugin y lo
-			llevé a TypeScope, donde controlo la ingesta y Figma no es el techo.
+			Hacerlo bien exige leer los propios archivos de fuente con librerías como opentype.js o fontkit,
+			y eso no cabe en el sandbox de un plugin de Figma. Lo dejé fuera: es trabajo para una
+			herramienta que no viva dentro de Figma.
 		</p>
 		<Artefacto
 			slot="artefactos"
@@ -193,20 +209,20 @@ const construccionAlt =
 
 	<!-- PENDIENTE: Resultado -->
 
-	<Seccion number={6} title="Qué me llevo">
+	<Seccion number={7} title="Qué me llevo">
 		<p>
 			Una herramienta que ahorra trabajo no puede añadir fricción en el primer paso. La v1 pedía
-			escribir a mano el nombre exacto de la tipografía, justo lo que el plugin existe para evitar.
-			En la v2 es un selector con buscador.
+			escribir a mano el nombre exacto de la tipografía, justo lo que el plugin existe para evitar. En
+			la v2 es un selector con buscador.
 		</p>
 		<p>
-			El techo de una plataforma decide dónde vive cada función. Los metadatos de la fuente y las
-			OpenType features no caben en un plugin de Figma, y esa frontera es la que me dijo qué debía
-			quedarse aquí y qué debía irse a TypeScope.
+			El techo de una plataforma decide qué cabe en ella. Los metadatos de la fuente y las OpenType
+			features no caben en un plugin de Figma, y saberlo pronto evitó perseguir una versión del plugin
+			que no se podía construir.
 		</p>
 		<p>
-			Reconstruir no es mejorar. La v1 tenía poco que conservar, así que la v2 se escribió entera,
-			con los valores del mockup de Figma como fuente de verdad y no a ojo.
+			Reconstruir no es mejorar. La v1 tenía poco que conservar, así que la v2 se escribió entera, con
+			los valores del mockup de Figma como fuente de verdad y no a ojo.
 		</p>
 	</Seccion>
 </CaseLayout>
