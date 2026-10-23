@@ -1,6 +1,5 @@
 ---
 import CaseLayout from '../../../layouts/CaseLayout.astro';
-import Artefacto from '../../../components/Artefacto.astro';
 import ArtefactoImagen from '../../../components/ArtefactoImagen.astro';
 import FiguraTarjetas from '../../../components/FiguraTarjetas.astro';
 import FiguraVideo from '../../../components/FiguraVideo.astro';
@@ -12,14 +11,13 @@ const meta = [
 	{ label: 'Type', value: 'Personal project, Figma plugin' },
 ];
 
-/* Artefact 01 is an image and 02 a video. 04 is still a placeholder
-   with its caption: its alt describes what the gap will hold. */
+/* Artefacts 01 and 04 are images and 02 a video. */
 const artefacto1Alt =
 	'On the left, the v1 panel, labelled as the original published plugin, with font and size fields and the Basic Set and Extended Set buttons. On the right, the v2 panel, labelled as the redesign, with a brown header, a font selector, weights, sizes, the Grid, Showcase and Cascade types, with Grid ticked, and a Create specimen button.';
 const artefacto2Descripcion =
 	'Screen recording of the plugin in Figma: the Biennal font, its weights and sizes and the Grid, Showcase and Cascade types are chosen, Create specimen is clicked and the specimen appears on the canvas. Then the frame is narrowed and the text reflows on its own, and the view moves through the family name, the cascade and the character set.';
-const artefacto3Alt =
-	'Diagram of what the Figma API exposes about a font, the family and the style, against what it does not: the file metadata and the ability to apply OpenType features.';
+const artefacto4Alt =
+	"Three-column diagram. On the left, what a font file contains: family, style, OpenType features, designer, foundry and version, and glyph outlines. In the middle, Figma's API. On the right, what the plugin sees: family and style come through; OpenType features come through read-only; metadata and glyph outlines don't come through.";
 
 /* How the plugin is built: the code figure for Artefact 03. */
 const construccion = [
@@ -188,11 +186,10 @@ const construccionAlt =
 			fontkit, and that doesn't fit in a Figma plugin's sandbox. I left it out: it's work for a tool
 			that doesn't live inside Figma.
 		</p>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefact 04: what the API exposes and what it does not"
-			height="320px"
-			alt={artefacto3Alt}
+			artefacto={ARTEFACTOS.api}
+			alt={artefacto4Alt}
 			pie="What the API exposes and what it does not."
 		/>
 	</Seccion>

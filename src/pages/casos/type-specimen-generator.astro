@@ -1,6 +1,5 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
-import Artefacto from '../../components/Artefacto.astro';
 import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
 import FiguraTarjetas from '../../components/FiguraTarjetas.astro';
 import FiguraVideo from '../../components/FiguraVideo.astro';
@@ -12,14 +11,13 @@ const meta = [
 	{ label: 'Tipo', value: 'Proyecto personal, plugin de Figma' },
 ];
 
-/* El Artefacto 01 es una imagen y el 02 un vídeo. El 04 sigue siendo
-   un placeholder con su pie: su alt describe lo que irá en el hueco. */
+/* Los artefactos 01 y 04 son imágenes y el 02 un vídeo. */
 const artefacto1Alt =
 	'A la izquierda, el panel de la v1, rotulado como el plugin original publicado, con los campos de fuente y tamaño y los botones Basic Set y Extended Set. A la derecha, el panel de la v2, rotulado como el rediseño, con cabecera marrón, selector de fuente, pesos, tamaños, los tipos Grid, Showcase y Cascade, con Grid marcado, y el botón Create specimen.';
 const artefacto2Descripcion =
 	'Grabación de pantalla del plugin en Figma: se elige la fuente Biennal, sus pesos y tamaños y los tipos Grid, Showcase y Cascade, se pulsa Create specimen y el espécimen aparece en el lienzo. Después se estrecha el frame y el texto se recoloca solo, y la vista recorre el nombre de la familia, la cascada y el set de caracteres.';
-const artefacto3Alt =
-	'Esquema de lo que la API de Figma expone de una fuente, la familia y el estilo, frente a lo que no: los metadatos del archivo y la posibilidad de aplicar OpenType features.';
+const artefacto4Alt =
+	'Diagrama en tres columnas. A la izquierda, lo que contiene un archivo de fuente: familia, estilo, OpenType features, diseñador, foundry y versión, y contornos de glifos. En el centro, la API de Figma. A la derecha, lo que ve el plugin: la familia y el estilo llegan; las OpenType features llegan solo en lectura; los metadatos y los contornos de glifos no llegan.';
 
 /* Cómo está construido el plugin: la figura en código del Artefacto 03. */
 const construccion = [
@@ -194,11 +192,10 @@ const construccionAlt =
 			y eso no cabe en el sandbox de un plugin de Figma. Lo dejé fuera: es trabajo para una
 			herramienta que no viva dentro de Figma.
 		</p>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefacto 04: lo que la API expone y lo que no"
-			height="320px"
-			alt={artefacto3Alt}
+			artefacto={ARTEFACTOS.api}
+			alt={artefacto4Alt}
 			pie="Lo que la API expone y lo que no."
 		/>
 	</Seccion>
