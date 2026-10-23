@@ -77,7 +77,7 @@ const HACIA_ES = Object.fromEntries(Object.entries(EQUIVALENTES).map(([es, en]) 
 const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, huecos: 0, traducidos: 7 },
-	tsg: { arañas: 0, tarjetas: 0, figuras: 3, artefactos: 0, pdf: 0, huecos: 3, traducidos: 0 },
+	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 0, pdf: 0, huecos: 3, traducidos: 0 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -434,20 +434,22 @@ for (const ruta of CASOS) {
 /*
  * Type Specimen Generator: lo propio de un caso escrito con la regla de
  * no usar raya larga. Su texto no la lleva en ningún idioma, y monta sus
- * seis secciones con los tres pies de sus placeholders.
+ * seis secciones con cuatro pies: los de sus tres placeholders y el de la
+ * figura de tarjetas, que trae sus cuatro tarjetas.
  */
 console.log('\nType Specimen Generator');
 for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) {
 	const { cuerpo } = await html(ruta);
 	const secciones = cuenta(cuerpo, /<h2 /g);
 	const pies = cuenta(cuerpo, /<figcaption class="caption"/g);
+	const tarjetas = cuenta(cuerpo, /<li class="tarjeta"/g);
 	/* El texto de la página; la cabecera ya la mira el bloque del <head>. */
 	const cuerpoHtml = cuerpo.match(/<body[\s\S]*<\/body>/)?.[0] ?? cuerpo;
 	const texto = cuerpoHtml.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 	const rayas = cuenta(texto, /—/g);
 	linea(
-		secciones === 6 && pies === 3 && rayas === 0,
-		`${ruta} → ${secciones} secciones, ${pies} pies${secciones === 6 && pies === 3 ? '' : ' · se esperaban 6 y 3'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
+		secciones === 6 && pies === 4 && tarjetas === 4 && rayas === 0,
+		`${ruta} → ${secciones} secciones, ${pies} pies, ${tarjetas} tarjetas${secciones === 6 && pies === 4 && tarjetas === 4 ? '' : ' · se esperaban 6, 4 y 4'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
 	);
 }
 
