@@ -1,6 +1,7 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import Artefacto from '../../components/Artefacto.astro';
+import FiguraTarjetas from '../../components/FiguraTarjetas.astro';
 import PortadaCaso from '../../components/PortadaCaso.astro';
 import Seccion from '../../components/Seccion.astro';
 import portadaTsg from '../../assets/portadas/Portada_TSG.svg';
@@ -18,6 +19,30 @@ const artefacto2Alt =
 	'Espécimen Cascade generado por la v2: un texto de muestra repetido en varios tamaños, de menor a mayor, dentro de un frame con autolayout.';
 const artefacto3Alt =
 	'Esquema de lo que la API de Figma expone de una fuente, la familia y el estilo, frente a lo que no: los metadatos del archivo y la posibilidad de aplicar OpenType features.';
+
+/* Cómo está construido el plugin: la figura en código del Artefacto 03. */
+const construccion = [
+	{
+		titulo: 'Svelte + Vite',
+		descripcion: 'Un build doble: un paquete para la interfaz y otro para el sandbox de Figma.',
+	},
+	{
+		titulo: 'API de plugins de Figma',
+		descripcion: 'Grid, Showcase y Cascade generados con autolayout, directamente sobre el lienzo.',
+	},
+	{
+		titulo: 'Tipado por entorno',
+		descripcion:
+			'Una configuración de TypeScript partida, porque el sandbox del plugin no es un contexto DOM.',
+	},
+	{
+		titulo: 'Un límite conocido → TypeScope',
+		descripcion:
+			'La API de Figma no expone los metadatos de la fuente ni aplica OpenType features, así que esa profundidad vive en TypeScope.',
+	},
+];
+const construccionAlt =
+	'Cuatro tarjetas: Svelte + Vite, API de plugins de Figma, tipado por entorno y un límite conocido que lleva a TypeScope.';
 ---
 
 <CaseLayout
@@ -134,6 +159,13 @@ const artefacto3Alt =
 	</Seccion>
 
 	<!-- PENDIENTE: Cómo lo construí -->
+	<FiguraTarjetas
+		label="Artefacto 03: cómo está construido el plugin"
+		tarjetas={construccion}
+		ancho="amplio"
+		alt={construccionAlt}
+		pie="Cómo está construido el plugin."
+	/>
 
 	<Seccion number={5} title="Lo que la API de Figma no deja hacer">
 		<p>
@@ -153,7 +185,7 @@ const artefacto3Alt =
 		</p>
 		<Artefacto
 			slot="artefactos"
-			label="Artefacto 03: lo que la API expone y lo que no"
+			label="Artefacto 04: lo que la API expone y lo que no"
 			height="320px"
 			alt={artefacto3Alt}
 			pie="Lo que la API expone y lo que no."
