@@ -3,20 +3,21 @@ import CaseLayout from '../../layouts/CaseLayout.astro';
 import Artefacto from '../../components/Artefacto.astro';
 import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
 import FiguraTarjetas from '../../components/FiguraTarjetas.astro';
+import FiguraVideo from '../../components/FiguraVideo.astro';
 import Seccion from '../../components/Seccion.astro';
-import { ARTEFACTOS } from '../../casos/tsg';
+import { ARTEFACTOS, VIDEOS } from '../../casos/tsg';
 
 const meta = [
 	{ label: 'Rol', value: 'Diseño y desarrollo' },
 	{ label: 'Tipo', value: 'Proyecto personal, plugin de Figma' },
 ];
 
-/* El Artefacto 01 es el export real. El 02 y el 04 siguen siendo
-   placeholders con su pie: su alt describe lo que irá en cada hueco. */
+/* El Artefacto 01 es una imagen y el 02 un vídeo. El 04 sigue siendo
+   un placeholder con su pie: su alt describe lo que irá en el hueco. */
 const artefacto1Alt =
 	'A la izquierda, el panel de la v1, rotulado como el plugin original publicado, con los campos de fuente y tamaño y los botones Basic Set y Extended Set. A la derecha, el panel de la v2, rotulado como el rediseño, con cabecera marrón, selector de fuente, pesos, tamaños, los tipos Grid, Showcase y Cascade, con Grid marcado, y el botón Create specimen.';
-const artefacto2Alt =
-	'Espécimen Cascade generado por la v2: un texto de muestra repetido en varios tamaños, de menor a mayor, dentro de un frame con autolayout.';
+const artefacto2Descripcion =
+	'Grabación de pantalla del plugin en Figma: se elige la fuente Biennal, sus pesos y tamaños y los tipos Grid, Showcase y Cascade, se pulsa Create specimen y el espécimen aparece en el lienzo. Después se estrecha el frame y el texto se recoloca solo, y la vista recorre el nombre de la familia, la cascada y el set de caracteres.';
 const artefacto3Alt =
 	'Esquema de lo que la API de Figma expone de una fuente, la familia y el estilo, frente a lo que no: los metadatos del archivo y la posibilidad de aplicar OpenType features.';
 
@@ -127,11 +128,10 @@ const construccionAlt =
 			De momento creo que estos tres casos de uso son lo que constituye un specimen genérico
 			suficiente para empezar, aunque en el futuro vendrán otras opciones.
 		</p>
-		<Artefacto
+		<FiguraVideo
 			slot="artefactos"
-			label="Artefacto 02: un espécimen generado"
-			height="480px"
-			alt={artefacto2Alt}
+			{...VIDEOS.especimen}
+			descripcion={artefacto2Descripcion}
 			pie="Un espécimen generado por la v2."
 		/>
 	</Seccion>
