@@ -68,6 +68,7 @@ const HACIA_ES = Object.fromEntries(Object.entries(EQUIVALENTES).map(([es, en]) 
  *   figuras    `<figure class="artefacto-figura">`, estáticas o no
  *   artefactos las imágenes servidas desde /_astro/
  *   pdf        disparadores del visor
+ *   vídeos     artefactos de vídeo, cada uno con WebM, MP4 y póster
  *   huecos     placeholders grises, artefactos que aún no tienen export
  *
  * `traducidos` son los archivos con variante `.en` exportada: la página
@@ -75,9 +76,9 @@ const HACIA_ES = Object.fromEntries(Object.entries(EQUIVALENTES).map(([es, en]) 
  * sirve ninguno.
  */
 const MONTAJE = {
-	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, huecos: 0, traducidos: 4 },
-	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, huecos: 0, traducidos: 7 },
-	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 1, pdf: 0, huecos: 2, traducidos: 0 },
+	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
+	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
+	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 1, pdf: 0, vídeos: 1, huecos: 1, traducidos: 0 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -157,6 +158,7 @@ for (const ruta of CASOS) {
 		figuras: cuenta(cuerpo, /<figure[^>]*class="[^"]*\bartefacto-figura\b/g),
 		artefactos: cuenta(cuerpo, /<img[^>]*src="[^"]*\/(Artefacto_[^"]+)"/g),
 		pdf: cuenta(cuerpo, /data-pdf="[^"]+"/g),
+		vídeos: cuenta(cuerpo, /<video\b/g),
 		huecos: cuenta(cuerpo, /class="[^"]*\bartefacto-placeholder\b/g),
 	};
 	const distinto = Object.keys(esperado).filter((k) => visto[k] !== esperado[k]);
@@ -171,6 +173,8 @@ for (const ruta of CASOS) {
 		...new Set([
 			...[...cuerpo.matchAll(/<img[^>]*src="([^"]*\/Artefacto_[^"]+)"/g)].map((m) => m[1]),
 			...[...cuerpo.matchAll(/data-pdf="([^"]+)"/g)].map((m) => m[1]),
+			...[...cuerpo.matchAll(/<source[^>]*src="([^"]*\/Artefacto_[^"]+)"/g)].map((m) => m[1]),
+			...[...cuerpo.matchAll(/<video[^>]*poster="([^"]*\/Artefacto_[^"]+)"/g)].map((m) => m[1]),
 		]),
 	];
 	const rotos = [];
@@ -179,14 +183,21 @@ for (const ruta of CASOS) {
 		const res = await fetch(base + medio, { method: 'HEAD' });
 		if (res.status !== 200) rotos.push(`${medio} → ${res.status}`);
 		if (!esDev && !/immutable/.test(res.headers.get('cache-control') ?? '')) sinCache.push(medio);
+		/* Un vídeo se pide por rangos: sin 206 no se puede saltar ni empezar
+		   a reproducir antes de bajarlo entero. */
+		if (/\.(mp4|webm)$/.test(medio)) {
+			const parcial = await fetch(base + medio, { headers: { Range: 'bytes=0-1023' } });
+			await parcial.arrayBuffer();
+			if (parcial.status !== 206) rotos.push(`${medio} → ${parcial.status} con Range, se esperaba 206`);
+		}
 	}
 	/* El hash del build va detrás del idioma: `Artefacto_01.en.DSIP6eTr.svg`. */
 	const traducidos = medios.filter((m) => /\/[^/]+\.en\./.test(m)).length;
 	const traducidosEsperados = ruta.startsWith('/en/') ? enIngles : 0;
 	linea(
-		/* Tantos archivos como artefactos y PDF tenga el caso: uno que solo
-		   lleva placeholders no pide ninguno. */
-		medios.length === esperado.artefactos + esperado.pdf &&
+		/* Tantos archivos como artefactos y PDF tenga el caso, y tres por
+		   vídeo: uno que solo lleva placeholders no pide ninguno. */
+		medios.length === esperado.artefactos + esperado.pdf + 3 * esperado.vídeos &&
 			rotos.length === 0 &&
 			sinCache.length === 0 &&
 			traducidos === traducidosEsperados,
