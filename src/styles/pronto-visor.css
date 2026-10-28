@@ -12,6 +12,13 @@
  * tarjetas) van con primitivas, que no cambian con el tema, porque en los
  * frames también son fijos. Lo que cambia con el interruptor son los
  * roles, que es lo que la guía enseña.
+ *
+ * Esos colores de la guía son de la documentación, no del sistema, y
+ * algunos no llegaban a AA: los grises secundarios (neutral/50, 4,48:1)
+ * y el azul de los rótulos sobre tarjeta (primary/50, 4,25:1). Suben al
+ * siguiente tono más oscuro de su rampa: primary/40 y, para los grises,
+ * neutral/30, porque neutral/40 es más claro que neutral/50 (el error de
+ * la rampa) y no llega. Los roles y valores del sistema no se tocan.
  */
 
 .vs {
@@ -366,7 +373,7 @@
 
 .vs-bloque-texto {
   font-size: 14px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 .vs-bloque-texto-ancho {
@@ -376,7 +383,7 @@
 
 .vs-nota {
   font-size: 12px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 /* Color · capas */
@@ -401,7 +408,7 @@
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 2px;
-  color: var(--primary-50);
+  color: var(--primary-40);
 }
 
 .vs-capa-titulo {
@@ -450,7 +457,7 @@
 .vs-superficie-hex,
 .vs-rol-on,
 .vs-rol-hex {
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 .vs-paleta-uso {
@@ -798,7 +805,7 @@
   flex-wrap: wrap;
   gap: 8px 32px;
   font-size: 13px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 .vs-leyenda li {
@@ -836,7 +843,7 @@
 .vs-espacio-valor,
 .vs-radio-valor {
   font-size: 12px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 .vs-espacio-barra {
@@ -886,7 +893,7 @@
 .vs-familia-nombre {
   font-weight: 500;
   font-size: 13px;
-  color: var(--primary-50);
+  color: var(--primary-40);
 }
 
 .vs-familia-muestra {
@@ -916,7 +923,7 @@
 
 .vs-familia-pesos-texto {
   font-size: 12px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 .vs-pesos {
@@ -939,7 +946,7 @@
 
 .vs-peso-nombre {
   font-size: 11px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 .vs-tamanos {
@@ -956,7 +963,7 @@
 
 .vs-tamano-valor {
   font-size: 11px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 .vs-tamano-muestra {
@@ -987,7 +994,7 @@
 
 .vs-estilos-texto {
   font-size: 14px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 /* Las tablas: en móvil no caben y se desplazan por dentro de su marco. */
@@ -1018,7 +1025,7 @@
   font-weight: 500;
   font-size: 12px;
   letter-spacing: 1px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
   background: var(--ui-background-subdued);
 }
 
@@ -1146,7 +1153,7 @@
 }
 
 .vs-interlineados li span:last-child {
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 /* Elevación */
@@ -1181,7 +1188,7 @@
 
 .vs-elevacion-uso {
   font-size: 12px;
-  color: var(--neutral-50);
+  color: var(--neutral-30);
 }
 
 @media (prefers-reduced-motion: reduce) {

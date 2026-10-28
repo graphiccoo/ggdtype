@@ -21,6 +21,12 @@ export interface EjeArana {
 	   donde los rangos no aplican. */
 	min?: number;
 	max?: number;
+	/* Opcionales, para la guía del sistema de Pronto; Perfiles no los usa
+	   y su dibujo no cambia. `resultado` pinta el punto del participante
+	   en ese eje; `nota` sustituye al rango bajo el nombre, para enseñar
+	   el texto de muestra del componente («-», «[Profile: min / max]»). */
+	resultado?: number;
+	nota?: string;
 }
 
 export interface OpcionesArana {
@@ -119,11 +125,22 @@ export function arana(ejes: EjeArana[], opciones: OpcionesArana): string {
 			const dx = p.x - CENTRO_X;
 			const anclaje = Math.abs(dx) < 8 ? 'middle' : dx > 0 ? 'start' : 'end';
 			const rango =
-				typeof eje.min === 'number' && typeof eje.max === 'number'
-					? `<tspan class="arana-rango" x="${redondear(p.x)}" dy="12">[${corto(eje.min)} / ${corto(eje.max)}]</tspan>`
-					: '';
+				typeof eje.nota === 'string'
+					? `<tspan class="arana-rango" x="${redondear(p.x)}" dy="12">${escapar(eje.nota)}</tspan>`
+					: typeof eje.min === 'number' && typeof eje.max === 'number'
+						? `<tspan class="arana-rango" x="${redondear(p.x)}" dy="12">[${corto(eje.min)} / ${corto(eje.max)}]</tspan>`
+						: '';
 			const clase = eje.destacado ? 'arana-etiqueta is-destacada' : 'arana-etiqueta';
 			return `<text class="${clase}" x="${redondear(p.x)}" y="${redondear(p.y)}" text-anchor="${anclaje}" dominant-baseline="middle">${escapar(eje.nombre)}${rango}</text>`;
+		})
+		.join('');
+
+	/* El resultado del participante: un punto por eje, encima de todo. */
+	const resultados = ejes
+		.map((eje, i) => {
+			if (typeof eje.resultado !== 'number') return '';
+			const p = punto(i, total, radioDe(eje.resultado));
+			return `<circle class="arana-resultado" cx="${redondear(p.x)}" cy="${redondear(p.y)}" r="3" />`;
 		})
 		.join('');
 
@@ -132,6 +149,7 @@ export function arana(ejes: EjeArana[], opciones: OpcionesArana): string {
 		`<g class="arana-rejilla">${anillos.join('')}</g>` +
 		banda +
 		`<circle class="arana-hueco" cx="${CENTRO_X}" cy="${CENTRO_Y}" r="${redondear(RADIO * HUECO)}" />` +
+		resultados +
 		etiquetas +
 		`</svg>`
 	);

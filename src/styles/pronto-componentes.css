@@ -1,0 +1,1420 @@
+/*
+ * Los componentes de la guía de Pronto (partes 02 y 03 del visor).
+ *
+ * Cada valor sale de su frame de Figma. Donde el archivo usa una variable
+ * va su token; donde usa un color suelto o una variable de la librería
+ * antigua que no está en las locales, va el valor escrito, con un
+ * comentario.
+ *
+ * Los componentes que en Figma tienen variantes «dark mode» las toman
+ * con el interruptor de tema (`.pronto[data-tema="oscuro"]`). Los que no
+ * las tienen se quedan como están: la guía enseña el archivo como era.
+ */
+
+/* ---------------------------------------------------------------- */
+/* Tarjeta de cada componente                                        */
+/* ---------------------------------------------------------------- */
+
+.vs-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: var(--vs-pad);
+  background: var(--base-white);
+}
+
+.vs-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid var(--ui-border);
+  border-radius: 24px;
+  background: var(--base-white);
+  scroll-margin-top: var(--vs-barra-alto);
+}
+
+.vs-tarjeta-cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-tarjeta-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.vs-tarjeta-titulo {
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.3px;
+  color: var(--secondary-10);
+}
+
+.vs-tarjeta-texto {
+  max-width: 1100px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--neutral-30);
+}
+
+/* La etiqueta del grupo. Los fondos #E8EEFF, #EEDCFF, #CDF7EC y #FFE7E1
+   no son variables del archivo: van tal cual. El texto del grupo de
+   datos, aqua/30 en Figma, no llegaba a AA sobre su fondo y sube a
+   aqua/20, como los demás textos de la documentación. */
+.vs-grupo {
+  padding: 8px 12px;
+  border-radius: 100px;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.vs-grupo.is-acciones { background: #e8eeff; color: var(--primary-40); }
+.vs-grupo.is-contenedores { background: #eedcff; color: var(--purple-30); }
+.vs-grupo.is-seleccion { background: #cdf7ec; color: var(--green-40); }
+.vs-grupo.is-comunicacion { background: #ffe7e1; color: var(--orange-40); }
+.vs-grupo.is-navegacion { background: var(--yellow-95); color: var(--yellow-40); }
+.vs-grupo.is-entrada { background: var(--primary-90); color: var(--primary-40); }
+.vs-grupo.is-datos { background: var(--aqua-95); color: var(--aqua-20); }
+.vs-grupo.is-estructura { background: var(--neutral-90); color: var(--neutral-30); }
+
+/* El escenario gris de cada tarjeta. */
+.vs-escenario {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 48px);
+  border-radius: 16px;
+  background: var(--ui-background-subdued);
+}
+
+.vs-subbloque {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-subtitulo {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--secondary-10);
+}
+
+.vs-subtexto {
+  font-size: 13px;
+  color: var(--neutral-30);
+}
+
+.vs-muestra {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-muestra-rotulo {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--neutral-30);
+}
+
+.vs-muestra-rotulo b {
+  font-weight: 500;
+  color: var(--secondary-10);
+}
+
+.vs-muestra-panel {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--base-white);
+}
+
+.vs-muestra-accion[hidden] {
+  display: none;
+}
+
+/* Fuera de la vista, pero con nombre para quien no ve las casillas. */
+.vs-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- */
+/* Botones                                                           */
+/* ---------------------------------------------------------------- */
+
+.pt-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: clamp(20px, 5vw, 72px);
+  background: var(--base-white);
+}
+
+.pt-doc-titulo {
+  font-weight: 500;
+  font-size: 32px;
+  color: var(--secondary-10);
+}
+
+.pt-doc-apartado {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pt-doc-subtitulo {
+  font-weight: 500;
+  font-size: 24px;
+  color: var(--primary-10);
+}
+
+.pt-doc-specs {
+  margin-top: 40px;
+}
+
+.pt-doc-linea {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--neutral-90);
+}
+
+.pt-estados {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pt-estados.is-oscuro {
+  border-radius: 8px;
+  background: var(--secondary-30);
+}
+
+.pt-estado {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+}
+
+@media (max-width: 760px) {
+  .pt-estados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pt-estado {
+    min-height: 72px;
+  }
+}
+
+/* El botón primario, a tamaño real: Button/Medium (Medium 14, 0,3 px),
+   8 x 24 de padding y radio de píldora. Los colores son primitivas del
+   archivo, no roles, así que el tema no los cambia: la fila oscura del
+   frame es la que enseña el botón sobre fondo oscuro. */
+.pt-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 24px;
+  border: 0;
+  border-radius: 52px;
+  background: var(--primary-50);
+  font: var(--estilo-medium);
+  letter-spacing: var(--estilo-medium-tracking);
+  color: var(--base-white);
+  white-space: nowrap;
+  cursor: default;
+}
+
+button.pt-boton {
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.pt-boton.is-hover,
+.pt-boton.is-focused,
+button.pt-boton:hover:not(:disabled),
+button.pt-boton:focus-visible {
+  background: var(--primary-90);
+  color: var(--secondary-10);
+}
+
+.pt-boton.is-hover {
+  padding-inline: 16px;
+}
+
+button.pt-boton:focus {
+  outline: none;
+}
+
+button.pt-boton:focus-visible {
+  outline: 2px solid var(--primary-50);
+  outline-offset: 2px;
+}
+
+.pt-boton.is-pressed,
+button.pt-boton:active:not(:disabled) {
+  background: var(--primary-40);
+  color: var(--base-white);
+}
+
+.pt-boton.is-disabled,
+button.pt-boton:disabled {
+  background: var(--surface-2);
+  color: var(--neutral-80);
+  cursor: not-allowed;
+}
+
+.is-oscuro .pt-boton.is-rest { background: var(--primary-80); color: var(--secondary-10); }
+.is-oscuro .pt-boton.is-hover,
+.is-oscuro .pt-boton.is-focused { background: var(--primary-50); color: var(--base-white); }
+.is-oscuro .pt-boton.is-pressed { background: var(--primary-80); color: var(--secondary-10); }
+.is-oscuro .pt-boton.is-disabled { background: var(--secondary-60); color: var(--secondary-80); }
+
+.pt-boton.is-icono-texto {
+  padding-left: 16px;
+}
+
+.pt-boton.is-icono {
+  padding: 8px;
+}
+
+.pt-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 40px;
+}
+
+.pt-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--primary-10);
+}
+
+.pt-spec-titulo {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.pt-spec-nota,
+.pt-spec-datos {
+  font-size: 14px;
+}
+
+.pt-spec-datos {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px 16px;
+}
+
+.pt-spec-datos b {
+  font-weight: 600;
+}
+
+.pt-spec-marco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 112px;
+  margin-top: 16px;
+  border: 1px dashed var(--secondary-80);
+  border-radius: 8px;
+}
+
+.pt-spec-medida {
+  font-weight: 500;
+  font-size: 10px;
+}
+
+/* Las zonas de padding, en rojo translúcido como en el frame. */
+.pt-boton.is-medido {
+  box-shadow:
+    inset 24px 0 0 rgba(255, 0, 0, 0.25),
+    inset -24px 0 0 rgba(255, 0, 0, 0.25);
+}
+
+.pt-boton.is-icono-texto.is-medido {
+  box-shadow:
+    inset 16px 0 0 rgba(255, 0, 0, 0.25),
+    inset -24px 0 0 rgba(255, 0, 0, 0.25);
+}
+
+.pt-boton.is-icono.is-medido {
+  box-shadow: inset 0 0 0 8px rgba(255, 0, 0, 0.25);
+}
+
+/* ---------------------------------------------------------------- */
+/* Modal                                                             */
+/* ---------------------------------------------------------------- */
+
+/* #272F3E (título y avisos) y los colores del hueco de contenido son
+   valores sueltos del archivo, no variables. */
+.pt-modal {
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--base-white);
+  box-shadow:
+    0 2px 6px rgba(18, 28, 43, 0.06),
+    0 8px 24px rgba(18, 28, 43, 0.07);
+}
+
+.pt-modal-cabeza,
+.pt-modal-pie {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.pt-modal-cabeza {
+  box-shadow: inset 0 -1px 0 #dfe3eb;
+}
+
+.pt-modal-pie {
+  justify-content: flex-end;
+  box-shadow: inset 0 1px 0 #dfe3eb;
+}
+
+.pt-modal-titulo {
+  flex: 1 1 auto;
+  font: var(--estilo-header);
+  letter-spacing: var(--estilo-header-tracking);
+  color: #272f3e;
+}
+
+.pt-modal-aviso {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #272f3e;
+}
+
+.pt-modal-cabeza .pt-modal-aviso {
+  flex: 0 1 auto;
+}
+
+.pt-modal-cerrar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #272f3e;
+}
+
+button.pt-modal-cerrar {
+  width: 32px;
+  height: 32px;
+  margin: -8px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+button.pt-modal-cerrar:focus {
+  outline: none;
+}
+
+button.pt-modal-cerrar:focus-visible {
+  outline: 2px solid var(--primary-50);
+}
+
+.pt-modal-cuerpo {
+  padding: 24px;
+}
+
+.pt-hueco {
+  padding-block: 4px;
+  border: 1px dashed #91d5ff;
+  background: #e6f7ff;
+  font-size: 14px;
+  text-align: center;
+  color: #1890ff;
+}
+
+.pt-dialogo {
+  width: min(850px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pt-dialogo::backdrop {
+  background: rgba(19, 28, 44, 0.4);
+}
+
+/* ---------------------------------------------------------------- */
+/* Cards                                                             */
+/* ---------------------------------------------------------------- */
+
+.pt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+/* El archivo las dibuja al 65,7 %: a tamaño real, 80 de alto, radio 8,
+   monograma de 32 y textos de 16 y 14. */
+.pt-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 16px 4px 16px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--base-white);
+}
+
+.pt-card-monograma {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-60);
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--base-white);
+}
+
+.pt-card-textos {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--secondary-10);
+}
+
+.pt-card-titulo {
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.pt-card-sub {
+  font-size: 14px;
+}
+
+.pt-card-mas {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--secondary-10);
+}
+
+.pt-card.is-simple { border-color: var(--neutral-80); }
+.pt-card.is-simple.is-hover,
+.pt-card.is-simple.is-focused { border-color: var(--neutral-60); }
+.pt-card.is-simple.is-pressed { border: 2px solid var(--neutral-80); }
+
+.pt-card.is-outlined { border-color: var(--neutral-80); background: var(--surface-1); }
+.pt-card.is-outlined.is-active,
+.pt-card.is-outlined.is-hover,
+.pt-card.is-outlined.is-focused { border-color: var(--neutral-60); }
+.pt-card.is-outlined.is-pressed { border: 2px solid var(--neutral-80); }
+
+.pt-card.is-filled { background: var(--surface-2); }
+.pt-card.is-filled.is-hover,
+.pt-card.is-filled.is-focused { box-shadow: 0 1px 4px var(--neutral-80); }
+.pt-card.is-filled.is-pressed { background: var(--neutral-90); }
+
+.pt-card.is-elevated {
+  box-shadow:
+    0 9px 28px rgba(142, 144, 153, 0.05),
+    0 6px 16px rgba(142, 144, 153, 0.12),
+    0 4px 6px var(--neutral-90);
+}
+
+.pt-card.is-elevated.is-hover,
+.pt-card.is-elevated.is-focused {
+  box-shadow:
+    3px 9px 28px rgba(142, 144, 153, 0.05),
+    2px 6px 16px rgba(142, 144, 153, 0.12),
+    3px 4px 6px var(--neutral-90);
+}
+
+.pt-card.is-elevated.is-pressed { box-shadow: 0 1px 4px var(--neutral-80); }
+
+/* ---------------------------------------------------------------- */
+/* Tags                                                              */
+/* ---------------------------------------------------------------- */
+
+.pt-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.pt-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.pt-tag:has(.pt-tag-quitar) {
+  padding-right: 4px;
+}
+
+.pt-tag.is-medium { font-size: 14px; line-height: 20px; }
+.pt-tag.is-small { font-size: 12px; line-height: 16px; }
+
+.pt-tag.is-primary { background: var(--primary-95); color: var(--primary-30); }
+.pt-tag.is-secondary { background: var(--neutral-95); color: var(--secondary-40); }
+
+.pt-tag-foto {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pt-tag.is-medium .pt-tag-foto { width: 20px; height: 20px; }
+.pt-tag.is-small .pt-tag-foto { width: 16px; height: 16px; }
+
+.pt-tag-quitar {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Mensajes en sección                                               */
+/* ---------------------------------------------------------------- */
+
+.pt-mensajes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 836px;
+  margin-inline: auto;
+}
+
+/* A tamaño real (el archivo los dibuja al 63,9 %): borde de color de 4
+   a la izquierda, 16 de padding y textos de 16 y 14. El azul y el fondo
+   usan roles (primary/mid-1 y surface/surface-1); los demás tipos usan
+   variables de la librería antigua: Verde 60 y Verde 99, Yellow 80 y 95,
+   Purple 30, Error 50 y 95. Verde 99 (#F3FFFA) no está en las locales. */
+.pt-mensaje {
+  --mensaje-color: var(--primary-mid-1);
+  --mensaje-fondo: var(--surface-surface-1);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  border-left: 4px solid var(--mensaje-color);
+  border-radius: 4px;
+  background: var(--mensaje-fondo);
+  box-shadow: 1px 3px 6px rgba(196, 198, 208, 0.5);
+}
+
+.pt-mensaje.is-exito { --mensaje-color: var(--green-60); --mensaje-fondo: #f3fffa; }
+.pt-mensaje.is-aviso { --mensaje-color: var(--yellow-80); --mensaje-fondo: var(--yellow-95); }
+.pt-mensaje.is-conocimiento { --mensaje-color: var(--purple-30); }
+.pt-mensaje.is-error { --mensaje-color: var(--error-50); --mensaje-fondo: var(--error-95); }
+
+.pt-mensaje-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--mensaje-color);
+}
+
+.pt-mensaje-contenido {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pt-mensaje-titulo {
+  min-height: 24px;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--secondary-10);
+}
+
+.pt-mensaje-texto {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--secondary-30);
+}
+
+.pt-mensaje-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--secondary-10);
+}
+
+.pt-mensaje-acciones {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--primary-40);
+}
+
+.pt-mensaje-control {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--secondary-10);
+}
+
+/* ---------------------------------------------------------------- */
+/* Stepper                                                           */
+/* ---------------------------------------------------------------- */
+
+/* #F5F7FB, #3F4759, #565E71 y #A3ABC0 son valores sueltos en el archivo,
+   aunque coinciden con surface/1, secondary/30, secondary/40 y
+   secondary/70. */
+.pt-stepper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 672px;
+  margin-inline: auto;
+}
+
+.pt-paso {
+  display: flex;
+  position: relative;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-paso + .pt-paso::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: calc(50% + 18px);
+  left: calc(-50% + 18px);
+  height: 2px;
+  background: var(--secondary-70);
+}
+
+.pt-paso-punto {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--secondary-30);
+  border-radius: 50%;
+  background: var(--surface-1);
+  font-size: 12px;
+  color: var(--secondary-30);
+}
+
+.pt-paso-nombre {
+  font-size: 12px;
+  color: var(--secondary-40);
+}
+
+/* ---------------------------------------------------------------- */
+/* Menús y toggle                                                    */
+/* ---------------------------------------------------------------- */
+
+.pt-menus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.pt-menu {
+  width: min(324px, 100%);
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--base-white);
+  box-shadow: 1px 3px 4px var(--neutral-80);
+}
+
+.pt-menu-cabecera {
+  margin-inline: 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--neutral-90);
+  font-size: 14px;
+  color: var(--primary-40);
+}
+
+.pt-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 16px;
+  background: var(--base-white);
+}
+
+.pt-item-icono,
+.pt-item-flecha {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--secondary-10);
+}
+
+.pt-item-textos {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pt-item-titulo {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--secondary-10);
+}
+
+.pt-item-sub {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--secondary-40);
+}
+
+.pt-toggle-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 1000px;
+  margin-inline: auto;
+}
+
+.pt-toggle-doc-titulo {
+  font-weight: 700;
+  font-size: 40px;
+  color: #000;
+}
+
+.pt-toggle-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .pt-toggle-fila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+/* El lienzo gris #F2F2F2 de la documentación de la librería. */
+.pt-toggle-lienzo {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  padding: 16px;
+  background: #f2f2f2;
+}
+
+.pt-item.is-toggle {
+  width: min(321px, 100%);
+}
+
+/* El interruptor del archivo, en su único estado dibujado: el pomo
+   claro sobre la pista gris. No hay estado encendido en Figma. */
+.pt-interruptor {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 16px;
+  border-radius: 50px;
+  background: var(--neutral-90);
+}
+
+.pt-interruptor::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--secondary-99);
+  box-shadow: 0 1px 2px rgba(19, 28, 44, 0.2);
+}
+
+.pt-toggle-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #000;
+}
+
+.pt-toggle-estado {
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.pt-toggle-nombre {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.pt-toggle-dato {
+  font-size: 12px;
+}
+
+.pt-toggle-estilo {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #fbeaea;
+  color: #a51c30;
+}
+
+/* ---------------------------------------------------------------- */
+/* Checkbox y radio                                                  */
+/* ---------------------------------------------------------------- */
+
+/* Las casillas y los radios son de verdad: el input va encima, invisible,
+   y la caja de debajo se pinta según su estado. El círculo de 40 de
+   hover, focus y selected es el «state layer» del archivo. */
+.pronto {
+  --casilla-borde: var(--secondary-40);
+  --casilla-marca: var(--primary-50);
+  --casilla-apagada: var(--neutral-70);
+  --casilla-error: var(--error-50);
+  --casilla-capa: var(--primary-95);
+  --casilla-capa-pulsada: var(--primary-90);
+}
+
+/* Las variantes «dark mode» del archivo. */
+.pronto[data-tema='oscuro'] {
+  --casilla-borde: var(--primary-80);
+  --casilla-marca: var(--primary-80);
+  --casilla-apagada: var(--secondary-60);
+  --casilla-error: var(--error-70);
+  --casilla-capa: var(--secondary-40);
+  --casilla-capa-pulsada: var(--secondary-50);
+}
+
+.pt-casillas,
+.pt-radios {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pt-casilla,
+.pt-radio {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.pt-casilla input,
+.pt-radio input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pt-casilla input:disabled,
+.pt-radio input:disabled {
+  cursor: not-allowed;
+}
+
+.pt-casilla:has(input:hover:not(:disabled)),
+.pt-casilla:has(input:focus-visible),
+.pt-radio:has(input:hover:not(:disabled)),
+.pt-radio:has(input:focus-visible) {
+  background: var(--casilla-capa);
+}
+
+.pt-casilla:has(input:active:not(:disabled)),
+.pt-radio:has(input:active:not(:disabled)) {
+  background: var(--casilla-capa-pulsada);
+}
+
+.pt-casilla:has(input:focus-visible),
+.pt-radio:has(input:focus-visible) {
+  outline: 2px solid var(--primary-primary);
+  outline-offset: 2px;
+}
+
+.pt-casilla-caja {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--casilla-borde);
+  border-radius: 2px;
+}
+
+.pt-casilla:has(input:checked) .pt-casilla-caja,
+.pt-casilla:has(input:indeterminate) .pt-casilla-caja,
+.pt-casilla.is-mixta .pt-casilla-caja {
+  border-color: var(--casilla-marca);
+}
+
+.pt-casilla:has(input:checked) .pt-casilla-caja::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 4.5px;
+  width: 4px;
+  height: 7px;
+  border: solid var(--casilla-marca);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+
+/* Indeterminada: con JS es `indeterminate`; sin JS, la clase pinta lo
+   mismo para que la casilla se vea igual. */
+.pt-casilla:has(input:indeterminate) .pt-casilla-caja::after,
+.pt-casilla.is-mixta:has(input:not(:checked)) .pt-casilla-caja::after {
+  content: '';
+  position: absolute;
+  top: 6.5px;
+  left: 3px;
+  width: 8px;
+  height: 1.6px;
+  background: var(--casilla-marca);
+}
+
+.pt-casilla:has(input:disabled) .pt-casilla-caja {
+  border-color: var(--casilla-apagada);
+}
+
+.pt-casilla.is-error .pt-casilla-caja {
+  border-color: var(--casilla-error);
+}
+
+.pt-radio-aro {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--casilla-borde);
+  border-radius: 50%;
+}
+
+.pt-radio:has(input:checked) .pt-radio-aro {
+  border-color: var(--casilla-marca);
+}
+
+.pt-radio:has(input:checked) .pt-radio-aro::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--casilla-marca);
+}
+
+.pt-radio:has(input:active:checked) .pt-radio-aro::after {
+  inset: 2px;
+}
+
+.pt-radio:has(input:disabled) .pt-radio-aro {
+  border-color: var(--casilla-apagada);
+}
+
+/* En oscuro, el radio en reposo usa primary/80 y su hover primary/90. */
+.pronto[data-tema='oscuro'] .pt-radio:has(input:hover:not(:disabled)) .pt-radio-aro {
+  border-color: var(--primary-90);
+}
+
+/* ---------------------------------------------------------------- */
+/* Component picker                                                  */
+/* ---------------------------------------------------------------- */
+
+.pt-pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.pt-picker-fila {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+/* #FBFDFF es primary/99 escrito suelto en el archivo. */
+.pt-picker {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--primary-99);
+  box-shadow: 1px 2px 5px rgba(63, 71, 89, 0.2);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.pt-picker.is-seleccionado {
+  box-shadow:
+    inset 0 0 0 2px var(--primary-60),
+    1px 2px 5px rgba(63, 71, 89, 0.2);
+}
+
+.pt-picker-mas {
+  color: var(--secondary-70);
+}
+
+.pt-picker-nombre {
+  overflow-wrap: anywhere;
+  font-size: clamp(14px, 2vw, 20px);
+  color: #000;
+}
+
+/* ---------------------------------------------------------------- */
+/* Campo de texto                                                    */
+/* ---------------------------------------------------------------- */
+
+.pt-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(380px, 100%);
+  margin-inline: auto;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--neutral-50);
+}
+
+.pt-campo:focus-within {
+  outline: 2px solid var(--primary-primary);
+}
+
+.pt-campo input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--secondary-10);
+}
+
+.pt-campo input::placeholder {
+  color: var(--neutral-50);
+}
+
+.pt-campo input:focus {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* Spider                                                            */
+/* ---------------------------------------------------------------- */
+
+.pt-aranas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 32px;
+}
+
+/* El dibujo es el de Perfiles (src/lib/arana.ts), con los colores del
+   archivo de Pronto: anillos #B5BED1 (Gray 6, de la librería antigua),
+   banda primary/90 con borde #005BBD al 70 % y puntos primary/90 con
+   borde primary/40. */
+.pt-arana .arana {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pt-arana .arana-anillo {
+  fill: none;
+  stroke: #b5bed1;
+  stroke-width: 1;
+}
+
+.pt-arana .arana-hueco {
+  fill: var(--base-white);
+  stroke: #b5bed1;
+}
+
+.pt-arana .arana-banda {
+  fill: var(--primary-90);
+}
+
+.pt-arana .arana-linea {
+  fill: none;
+  stroke: rgba(0, 91, 189, 0.7);
+  stroke-width: 1;
+}
+
+.pt-arana .arana-resultado {
+  fill: var(--primary-90);
+  stroke: var(--primary-40);
+  stroke-width: 1;
+}
+
+.pt-arana .arana-etiqueta {
+  font-family: var(--font-family);
+  font-size: 12px;
+  fill: var(--secondary-30);
+}
+
+.pt-arana .arana-rango {
+  fill: var(--secondary-60);
+}
+
+/* ---------------------------------------------------------------- */
+/* Media Drop                                                        */
+/* ---------------------------------------------------------------- */
+
+.pt-drop-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 654px;
+  margin-inline: auto;
+}
+
+/* El borde usa el rol secondary/secondary; el del hover, la variable
+   «Primary» de la librería antigua (#005BBD), que no es el primary/primary
+   local (#1075E1). */
+.pt-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  border: 1px dashed color-mix(in srgb, var(--secondary-secondary) 50%, transparent);
+  border-radius: 5px;
+  background: var(--base-white);
+}
+
+.pt-drop.is-hover {
+  border-color: color-mix(in srgb, #005bbd 50%, transparent);
+  background: var(--primary-95);
+}
+
+.pt-drop-icono {
+  color: var(--primary-80);
+}
+
+.pt-drop.is-hover .pt-drop-icono {
+  color: var(--secondary-70);
+}
+
+.pt-drop-texto {
+  font-size: 12px;
+  color: #272f3e;
+}
+
+.pt-drop-o {
+  color: var(--secondary-50);
+}
+
+.pt-drop-enlace {
+  font-weight: 500;
+  color: var(--primary-40);
+  text-decoration: underline;
+}
+
+.pt-drop-nota {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--secondary-40);
+}
+
+/* ---------------------------------------------------------------- */
+/* Dividers                                                          */
+/* ---------------------------------------------------------------- */
+
+.pt-divisores {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pt-divisores-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding-inline: clamp(0px, 3vw, 40px);
+}
+
+.pt-divisor,
+.pt-uso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--divisor, var(--surface-3));
+  font-size: 13px;
+  color: var(--secondary-10);
+}
+
+.pt-divisor.is-surface-2 { --divisor: var(--surface-2); }
+.pt-divisor.is-secondary-10 { --divisor: var(--secondary-10); }
+.pt-divisor.is-on-light { --divisor: color-mix(in srgb, var(--secondary-10) 20%, transparent); }
+
+.pt-divisor-valor {
+  color: var(--neutral-30);
+}
+
+.pt-uso {
+  flex-direction: column;
+  border-bottom-color: var(--surface-3);
+}
+
+.pt-uso-nombre {
+  font-weight: 500;
+}
+
+.pt-uso-texto {
+  font-size: 12px;
+  color: var(--neutral-30);
+}
+
+/* Inset: sangrado por la izquierda. Con ancla: además, deja el hueco del
+   elemento de anclaje. */
+.pt-uso.is-inset,
+.pt-uso.is-ancla {
+  border-bottom: 0;
+  background: linear-gradient(var(--surface-3), var(--surface-3)) no-repeat left 16px bottom / calc(100% - 16px) 1px;
+}
+
+.pt-uso.is-ancla {
+  background-position: left 44px bottom;
+  background-size: calc(100% - 44px) 1px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Cabeceras                                                         */
+/* ---------------------------------------------------------------- */
+
+.pt-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+  background: var(--surface-2);
+}
+
+.pt-cabecera-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.pt-cabecera-titulos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pt-cabecera-titulo {
+  font-weight: 500;
+  font-size: 22px;
+  color: var(--secondary-10);
+}
+
+.pt-guia {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 48px;
+  background: var(--primary-50);
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--base-white);
+}
+
+.pt-guia-punto {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--base-white);
+}
+
+.pt-cabecera-acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.pt-desnudo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 48px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--secondary-10);
+}
+
+.pt-cabecera-texto {
+  font-size: 13px;
+  color: var(--secondary-on-container);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.pt-boton {
+    transition: none;
+  }
+}

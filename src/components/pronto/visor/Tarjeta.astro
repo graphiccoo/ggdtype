@@ -1,0 +1,30 @@
+---
+/*
+ * La tarjeta de cada componente de la guía, como en los frames «Card ·»:
+ * título, la etiqueta de su grupo con el color del grupo, la descripción
+ * y el escenario gris donde va la muestra.
+ */
+interface Props {
+	id: string;
+	titulo: string;
+	grupo: string;
+	/* El color de la etiqueta, por grupo: cada uno tiene el suyo en Figma. */
+	tono: 'acciones' | 'contenedores' | 'seleccion' | 'comunicacion' | 'navegacion' | 'entrada' | 'datos' | 'estructura';
+	texto: string;
+}
+
+const { id, titulo, grupo, tono, texto } = Astro.props;
+---
+
+<article class="vs-tarjeta" id={id} aria-labelledby={`${id}-titulo`} data-vs-seccion>
+	<header class="vs-tarjeta-cabeza">
+		<div class="vs-tarjeta-fila">
+			<h3 class="vs-tarjeta-titulo" id={`${id}-titulo`}>{titulo}</h3>
+			<span class:list={['vs-grupo', `is-${tono}`]}>{grupo}</span>
+		</div>
+		<p class="vs-tarjeta-texto">{texto}</p>
+	</header>
+	<div class="vs-escenario">
+		<slot />
+	</div>
+</article>

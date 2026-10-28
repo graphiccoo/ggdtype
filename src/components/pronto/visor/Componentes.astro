@@ -1,0 +1,674 @@
+---
+/*
+ * Partes 02 y 03 de la guía: los quince componentes y el patrón de
+ * cabecera, cada uno en su tarjeta, como los frames «Card ·» de la página
+ * PRONTO REORDENADO.
+ *
+ * Las muestras van a tamaño real. En Figma, varias tarjetas enseñan la
+ * documentación de la librería reducida (los botones al 78,5 %, las
+ * tarjetas al 65,7 %, los mensajes al 63,9 %); aquí se deshace esa
+ * reducción y cada pieza mide lo que mide en el producto.
+ *
+ * Son interactivos los que lo piden: el botón, la casilla, el radio, el
+ * campo de búsqueda y el modal, que se abre de verdad en un <dialog>. El
+ * resto es estático: no se inventan estados que no estén en Figma.
+ *
+ * Lo de dentro de los componentes es UI de Panorama: no se traduce, y lo
+ * que está en español en el archivo va marcado con su `lang`.
+ */
+import Tarjeta from './Tarjeta.astro';
+import { ICONOS } from './iconos';
+import { arana, type EjeArana } from '../../../lib/arana';
+import type { TextosVisor } from './textos';
+
+interface Props {
+	t: TextosVisor;
+}
+
+const { t } = Astro.props;
+const c = t.componentes;
+const avatar = '/images/avatar.webp';
+
+/* Botones: los cinco estados del frame, sobre claro y sobre oscuro. */
+const ESTADOS_BOTON = ['Rest', 'Hover', 'Focused', 'Pressed', 'Disabled'];
+
+/* Tarjetas: cuatro estilos con sus cinco estados. Simple y Filled llaman
+   «Rest» al primero y las otras dos «Default», como en el archivo. */
+const ESTILOS_TARJETA = [
+	{ id: 'simple', nombre: 'Simple', uso: c.cards.simple, estados: ['Rest', 'Active', 'Hover', 'Focused', 'Pressed'] },
+	{ id: 'outlined', nombre: 'Outlined filled', uso: c.cards.outlined, estados: ['Default', 'Active', 'Hover', 'Focused', 'Pressed'] },
+	{ id: 'filled', nombre: 'Filled', uso: c.cards.filled, estados: ['Rest', 'Active', 'Hover', 'Focused', 'Pressed'] },
+	{ id: 'elevated', nombre: 'Elevated', uso: c.cards.elevated, estados: ['Default', 'Active', 'Hover', 'Focused', 'Pressed'] },
+];
+
+/* Tags: las 23 variantes del archivo, en su orden (falta una: small, sin
+   X, Secondary y con foto). */
+const TAGS = [
+	['big', true, 'primary', true],
+	['big', false, 'primary', true],
+	['big', true, 'primary', false],
+	['big', false, 'primary', false],
+	['medium', true, 'primary', true],
+	['medium', false, 'primary', true],
+	['medium', true, 'primary', false],
+	['medium', false, 'primary', false],
+	['small', true, 'primary', true],
+	['small', false, 'primary', true],
+	['small', true, 'primary', false],
+	['small', false, 'primary', false],
+	['big', true, 'secondary', true],
+	['big', false, 'secondary', true],
+	['big', true, 'secondary', false],
+	['big', false, 'secondary', false],
+	['medium', true, 'secondary', true],
+	['medium', false, 'secondary', true],
+	['medium', true, 'secondary', false],
+	['medium', false, 'secondary', false],
+	['small', true, 'secondary', true],
+	['small', true, 'secondary', false],
+	['small', false, 'secondary', false],
+] as const;
+
+/* Mensajes: los dieciséis del archivo, en su orden. */
+const MENSAJES = [
+	['info', 'abierto', 'formula', false],
+	['info', 'abierto', 'acciones', false],
+	['info', 'abierto', 'acciones', true],
+	['info', 'plegado', '', false],
+	['exito', 'abierto', 'formula', false],
+	['exito', 'abierto', 'acciones', false],
+	['exito', 'plegado', '', false],
+	['aviso', 'abierto', 'formula', false],
+	['aviso', 'abierto', 'acciones', false],
+	['aviso', 'plegado', '', false],
+	['conocimiento', 'abierto', 'formula', false],
+	['conocimiento', 'abierto', 'acciones', false],
+	['conocimiento', 'plegado', '', false],
+	['error', 'abierto', 'formula', false],
+	['error', 'abierto', 'acciones', false],
+	['error', 'plegado', '', false],
+] as const;
+const ICONO_MENSAJE = {
+	info: ICONOS.pregunta(),
+	exito: ICONOS.exito(),
+	aviso: ICONOS.advertencia(),
+	conocimiento: ICONOS.libro(),
+	error: ICONOS.error(),
+};
+
+const PASOS = ['Modules', 'Variables', 'Weights', 'Review'];
+
+/* Spider: tres ejes, como en el frame. El rango y el resultado son los
+   del dibujo de muestra. */
+const ejes = (modo: 'vacio' | 'rango' | 'resultado'): EjeArana[] =>
+	[
+		{ min: 3.2, max: 4.6, resultado: 4.4 },
+		{ min: 3, max: 4.6, resultado: 3.4 },
+		{ min: 2.6, max: 4.6, resultado: 4.1 },
+	].map((r) => ({
+		nombre: 'Variable_name',
+		nota: modo === 'vacio' ? '-' : '[Profile: min / max]',
+		...(modo === 'vacio' ? {} : { min: r.min, max: r.max }),
+		...(modo === 'resultado' ? { resultado: r.resultado } : {}),
+	}));
+const aranas = (['vacio', 'rango', 'resultado'] as const).map((modo, i) =>
+	arana(ejes(modo), { escalaMin: 1, escalaMax: 5, titulo: c.spider.estados[i] }),
+);
+
+const PICKER = [
+	{ nombre: 'COMPONENT_PICKER_DEFAULT', contenido: 'mas' },
+	{ nombre: 'COMPONENT_PICKER_REST', contenido: '💀' },
+	{ nombre: 'COMPONENT_PICKER_HOVER', contenido: '🎛' },
+	{ nombre: 'COMPONENT_PICKER_SELECTED ACTIVE', contenido: '💀' },
+];
+
+const DIVISORES = [
+	{ nombre: 'Surface 3', valor: '#C1C6D2', clase: 'is-surface-3' },
+	{ nombre: 'Surface 2', valor: '#EDEFF4', clase: 'is-surface-2' },
+	{ nombre: 'Secondary 10', valor: '#131C2C', clase: 'is-secondary-10' },
+	{ nombre: 'On Light', valor: '#131C2C · 20', clase: 'is-on-light' },
+];
+---
+
+<section class="vs-banda" aria-labelledby="componentes">
+	<p class="vs-banda-parte">{c.parte}</p>
+	<h2 class="vs-banda-titulo" id="componentes">{c.titulo}</h2>
+	<p class="vs-banda-texto">{c.texto}</p>
+</section>
+
+<div class="vs-tarjetas">
+	<!-- Botones -->
+	<Tarjeta id="botones" titulo={c.botones.titulo} grupo={c.grupos.acciones} tono="acciones" texto={c.botones.texto}>
+		<div class="pt-doc" lang="en">
+			<p class="pt-doc-titulo">Primary Buttons</p>
+			<div class="pt-doc-apartado">
+				<p class="pt-doc-subtitulo">Standard</p>
+				<hr class="pt-doc-linea" />
+			</div>
+			{/* La fila clara: el primero es un botón de verdad, con su hover,
+			    su foco y su pulsado; el último, uno deshabilitado. Los del
+			    medio enseñan cada estado fijo. */}
+			<div class="pt-estados">
+				{
+					ESTADOS_BOTON.map((estado) =>
+						estado === 'Rest' ? (
+							<span class="pt-estado">
+								<button class="pt-boton" type="button">{estado}</button>
+							</span>
+						) : estado === 'Disabled' ? (
+							<span class="pt-estado">
+								<button class="pt-boton" type="button" disabled>
+									{estado}
+								</button>
+							</span>
+						) : (
+							<span class="pt-estado">
+								<span class={`pt-boton is-${estado.toLowerCase()}`}>{estado}</span>
+							</span>
+						),
+					)
+				}
+			</div>
+			<div class="pt-estados is-oscuro">
+				{
+					ESTADOS_BOTON.map((estado) => (
+						<span class="pt-estado">
+							<span class={`pt-boton is-${estado.toLowerCase()}`}>{estado}</span>
+						</span>
+					))
+				}
+			</div>
+
+			<p class="pt-doc-subtitulo pt-doc-specs">Primary Specs - Standard</p>
+			<div class="pt-specs">
+				<div class="pt-spec">
+					<p class="pt-spec-titulo">Text</p>
+					<div class="pt-spec-datos">
+						<p>Padding top/bottom: <b>24 px</b></p>
+						<p>Text box: <b>20 px</b></p>
+						<p>Padding left/right: <b>24 px</b></p>
+						<p>Font Size: <b>14 px</b></p>
+					</div>
+					<div class="pt-spec-marco">
+						<span class="pt-spec-medida">24 px</span>
+						<span class="pt-boton is-medido">Primary</span>
+						<span class="pt-spec-medida">24 px</span>
+					</div>
+				</div>
+				<div class="pt-spec">
+					<p class="pt-spec-titulo">Icon + Text</p>
+					<p class="pt-spec-nota">Icon color should behave same way as texts do.</p>
+					<div class="pt-spec-datos">
+						<p>Padding left: <b>16 px</b></p>
+						<p>Padding top/bottom: <b>8 px</b></p>
+						<p>Text box: <b>20 px</b></p>
+						<p>Padding right: <b>24 px</b></p>
+						<p>Icon: <b>16 x 16 px</b></p>
+						<p>Font Size: <b>14 px</b></p>
+					</div>
+					<div class="pt-spec-marco">
+						<span class="pt-spec-medida">16 px</span>
+						<span class="pt-boton is-icono-texto is-medido"><span set:html={ICONOS.reloj()} />Primary</span>
+						<span class="pt-spec-medida">24 px</span>
+					</div>
+				</div>
+				<div class="pt-spec">
+					<p class="pt-spec-titulo">Icon</p>
+					<p class="pt-spec-nota">Icon color should behave same way as texts do.</p>
+					<div class="pt-spec-datos">
+						<p>Padding top/bottom: <b>8 px</b></p>
+						<p>Icon: <b>16 x 16 px</b></p>
+						<p>Padding left/right: <b>8 px</b></p>
+					</div>
+					<div class="pt-spec-marco">
+						<span class="pt-boton is-icono is-medido" set:html={ICONOS.reloj()} />
+						<span class="pt-spec-medida">8 px</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</Tarjeta>
+
+	<!-- Modal -->
+	<Tarjeta id="modal" titulo={c.modal.titulo} grupo={c.grupos.contenedores} tono="contenedores" texto={c.modal.texto}>
+		<div class="vs-subbloque">
+			<p class="vs-subtitulo">{c.modal.tamanos}</p>
+			<p class="vs-subtexto">{c.modal.tamanosTexto}</p>
+		</div>
+		{
+			[
+				{ nombre: c.modal.grande, rotulo: '1000 px', ancho: 1000 },
+				/* Rotulado 700, pero el frame mide 850: así se enseña. */
+				{ nombre: c.modal.mediano, rotulo: '700 px', ancho: 850 },
+				{ nombre: c.modal.pequeno, rotulo: '500 px', ancho: 500 },
+			].map((m) => (
+				<div class="vs-muestra">
+					<p class="vs-muestra-rotulo">
+						<b>{m.nombre}</b>
+						{m.rotulo}
+					</p>
+					<div class="vs-muestra-panel">
+						<div class="pt-modal" style={`max-width: ${m.ancho}px`} lang="en">
+							<div class="pt-modal-cabeza">
+								<p class="pt-modal-titulo">Basic Modal</p>
+								<span class="pt-modal-cerrar" set:html={ICONOS.cerrar()} />
+							</div>
+							<div class="pt-modal-cuerpo">
+								<p class="pt-hueco">content</p>
+							</div>
+							<div class="pt-modal-pie">
+								<span class="pt-boton" lang="es">
+									Confirmar
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			))
+		}
+		<div class="vs-subbloque">
+			<p class="vs-subtitulo">{c.modal.contenido}</p>
+			<p class="vs-subtexto">{c.modal.contenidoTexto}</p>
+		</div>
+		{
+			[
+				{ nombre: 'Basic', uso: c.modal.basic, aviso: '' },
+				{ nombre: 'Down Text', uso: c.modal.down, aviso: 'pie' },
+				{ nombre: 'Up Text', uso: c.modal.up, aviso: 'cabeza' },
+			].map((m) => (
+				<div class="vs-muestra">
+					<p class="vs-muestra-rotulo">
+						<b>{m.nombre}</b>
+						{m.uso}
+					</p>
+					<div class="vs-muestra-panel">
+						<div class="pt-modal" style="max-width: 750px" lang="en">
+							<div class="pt-modal-cabeza">
+								<p class="pt-modal-titulo">Basic Modal</p>
+								{m.aviso === 'cabeza' && (
+									<p class="pt-modal-aviso">
+										<span set:html={ICONOS.aviso()} />
+										Your choices will overwrite existing information
+									</p>
+								)}
+								<span class="pt-modal-cerrar" set:html={ICONOS.cerrar()} />
+							</div>
+							<div class="pt-modal-cuerpo">
+								<p class="pt-hueco">content</p>
+							</div>
+							<div class="pt-modal-pie">
+								{m.aviso === 'pie' && (
+									<p class="pt-modal-aviso">
+										<span set:html={ICONOS.aviso()} />
+										Your choices will overwrite existing information, except for already completed phases
+									</p>
+								)}
+								<span class="pt-boton" lang="es">
+									botón
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			))
+		}
+
+		{/* El modal de verdad. Sin JavaScript no hay botón que lo abra. */}
+		<div class="vs-muestra-accion" data-pt-modal-abrir hidden>
+			<button class="pt-boton" type="button">{c.modal.abrir}</button>
+		</div>
+		<dialog class="pt-dialogo" aria-labelledby="pt-dialogo-titulo" data-pt-modal lang="en">
+			<div class="pt-modal">
+				<div class="pt-modal-cabeza">
+					<p class="pt-modal-titulo" id="pt-dialogo-titulo">Basic Modal</p>
+					<button class="pt-modal-cerrar" type="button" aria-label={c.modal.cerrar} data-pt-modal-cerrar set:html={ICONOS.cerrar()} />
+				</div>
+				<div class="pt-modal-cuerpo">
+					<p class="pt-hueco">content</p>
+				</div>
+				<div class="pt-modal-pie">
+					<button class="pt-boton" type="button" lang="es" data-pt-modal-cerrar>Confirmar</button>
+				</div>
+			</div>
+		</dialog>
+	</Tarjeta>
+
+	<!-- Cards -->
+	<Tarjeta id="cards" titulo={c.cards.titulo} grupo={c.grupos.contenedores} tono="contenedores" texto={c.cards.texto}>
+		{
+			ESTILOS_TARJETA.map((estilo) => (
+				<div class="vs-muestra">
+					<p class="vs-muestra-rotulo">
+						<b>{estilo.nombre}</b>
+						{estilo.uso}
+					</p>
+					<div class="vs-muestra-panel">
+						<ul class="pt-cards" lang="en">
+							{estilo.estados.map((estado) => (
+								<li class={`pt-card is-${estilo.id} is-${estado.toLowerCase()}`}>
+									<span class="pt-card-monograma" aria-hidden="true">
+										A
+									</span>
+									<span class="pt-card-textos">
+										<span class="pt-card-titulo">Header</span>
+										<span class="pt-card-sub">Subhead</span>
+									</span>
+									<span class="pt-card-mas" set:html={ICONOS.puntos()} />
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			))
+		}
+	</Tarjeta>
+
+	<!-- Tags -->
+	<Tarjeta id="tags" titulo={c.tags.titulo} grupo={c.grupos.seleccion} tono="seleccion" texto={c.tags.texto}>
+		<ul class="pt-tags">
+			{
+				TAGS.map(([tam, quitar, aspecto, foto]) => (
+					<li class={`pt-tag is-${tam} is-${aspecto}`}>
+						{foto && <img class="pt-tag-foto" src={avatar} alt="" width="21" height="21" />}
+						<span>Guillermo González</span>
+						{quitar && <span class="pt-tag-quitar" set:html={ICONOS.cerrar(14)} />}
+					</li>
+				))
+			}
+		</ul>
+	</Tarjeta>
+
+	<!-- Mensajes en sección -->
+	<Tarjeta id="mensajes" titulo={c.mensajes.titulo} grupo={c.grupos.comunicacion} tono="comunicacion" texto={c.mensajes.texto}>
+		<ul class="pt-mensajes">
+			{
+				MENSAJES.map(([tipo, estado, extra, cierre]) => (
+					<li class={`pt-mensaje is-${tipo}`}>
+						<span class="pt-mensaje-icono" set:html={ICONO_MENSAJE[tipo]} />
+						<div class="pt-mensaje-contenido">
+							<p class="pt-mensaje-titulo" lang="en">
+								How do we calculate ?
+							</p>
+							{estado === 'abierto' && (
+								<p class="pt-mensaje-texto" lang="es">
+									Los resultados de un perfil provienen de la fórmula que hayas definido en el set-up del
+									proyecto, en ella has asociado pesos a cada uno de los X que componen el perfil.
+								</p>
+							)}
+							{extra === 'formula' && (
+								<div class="pt-mensaje-formula" lang="en">
+									<p>Raw result x Weight = Refined result</p>
+									<p>Σ Refined result = Profile result</p>
+								</div>
+							)}
+							{extra === 'acciones' && (
+								<p class="pt-mensaje-acciones" lang="en">
+									<span>Action 1</span>
+									<span>Action 2</span>
+								</p>
+							)}
+						</div>
+						<span
+							class="pt-mensaje-control"
+							set:html={cierre ? ICONOS.cerrar(18) : estado === 'abierto' ? ICONOS.arriba() : ICONOS.abajo()}
+						/>
+					</li>
+				))
+			}
+		</ul>
+	</Tarjeta>
+
+	<!-- Stepper -->
+	<Tarjeta id="stepper" titulo={c.stepper.titulo} grupo={c.grupos.navegacion} tono="navegacion" texto={c.stepper.texto}>
+		<ol class="pt-stepper" lang="en">
+			{
+				PASOS.map((paso, i) => (
+					<li class="pt-paso">
+						<span class="pt-paso-punto">{i + 1}</span>
+						<span class="pt-paso-nombre">{paso}</span>
+					</li>
+				))
+			}
+		</ol>
+	</Tarjeta>
+
+	<!-- Menús y listas -->
+	<Tarjeta id="menus" titulo={c.menus.titulo} grupo={c.grupos.navegacion} tono="navegacion" texto={c.menus.texto}>
+		<div class="vs-muestra">
+			<p class="vs-muestra-rotulo">
+				<b>{c.menus.menu}</b>
+				{c.menus.menuTexto}
+			</p>
+			<div class="vs-muestra-panel pt-menus">
+				{
+					[true, false].map((cabecera) => (
+						<div class="pt-menu" lang="en">
+							{cabecera && <p class="pt-menu-cabecera">Actions run over all participants selected (100)</p>}
+							<ul>
+								{[1, 2, 3, 4].map(() => (
+									<li class="pt-item">
+										<span class="pt-item-icono" set:html={ICONOS.marca()} />
+										<span class="pt-item-textos">
+											<span class="pt-item-titulo" lang="es">
+												Item pretérito
+											</span>
+											<span class="pt-item-sub">Drop out assessors from the project</span>
+										</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</Tarjeta>
+
+	<!-- Checkbox -->
+	<Tarjeta id="checkbox" titulo={c.checkbox.titulo} grupo={c.grupos.seleccion} tono="seleccion" texto={c.checkbox.texto}>
+		{/* Casillas de verdad. Con el ratón encima, el foco por teclado y
+		    al pulsar toman los estados hover, focus y selected del
+		    archivo; con el tema oscuro, sus variantes «dark mode». */}
+		<ul class="pt-casillas">
+			{
+				(['vacia', 'marcada', 'mixta', 'deshabilitada', 'error'] as const).map((tipo, i) => (
+					<li>
+						<label class={`pt-casilla is-${tipo}`}>
+							<input
+								type="checkbox"
+								checked={tipo === 'marcada'}
+								disabled={tipo === 'deshabilitada'}
+								aria-invalid={tipo === 'error' ? 'true' : undefined}
+								data-pt-mixta={tipo === 'mixta' ? '' : undefined}
+							/>
+							<span class="pt-casilla-caja" aria-hidden="true"></span>
+							<span class="vs-oculto">{c.checkbox.estados[i]}</span>
+						</label>
+					</li>
+				))
+			}
+		</ul>
+	</Tarjeta>
+
+	<!-- Radio -->
+	<Tarjeta id="radio" titulo={c.radio.titulo} grupo={c.grupos.seleccion} tono="seleccion" texto={c.radio.texto}>
+		<fieldset class="pt-radios">
+			<legend class="vs-oculto">{c.radio.grupo}</legend>
+			{
+				c.radio.opciones.map((opcion, i) => (
+					<label class="pt-radio">
+						<input type="radio" name="pt-radio" checked={i === 0} />
+						<span class="pt-radio-aro" aria-hidden="true"></span>
+						<span class="vs-oculto">{opcion}</span>
+					</label>
+				))
+			}
+			<label class="pt-radio">
+				<input type="radio" name="pt-radio" disabled />
+				<span class="pt-radio-aro" aria-hidden="true"></span>
+				<span class="vs-oculto">{c.radio.deshabilitada}</span>
+			</label>
+		</fieldset>
+	</Tarjeta>
+
+	<!-- Toggle -->
+	<Tarjeta id="toggle" titulo={c.toggle.titulo} grupo={c.grupos.seleccion} tono="seleccion" texto={c.toggle.texto}>
+		<div class="pt-toggle-doc" lang="en">
+			<p class="pt-toggle-doc-titulo">Toggle</p>
+			{
+				[false, true].map((conInterruptor) => (
+					<div class="pt-toggle-fila">
+						<div class="pt-toggle-lienzo">
+							<div class="pt-item is-toggle">
+								<span class="pt-item-icono" set:html={ICONOS.marca()} />
+								<span class="pt-item-textos">
+									<span class="pt-item-titulo" lang="es">
+										Item pretérito
+									</span>
+									<span class="pt-item-sub">Drop out assessors from the project</span>
+								</span>
+								{conInterruptor && <span class="pt-interruptor" aria-hidden="true" />}
+								<span class="pt-item-flecha" set:html={ICONOS.flecha()} />
+							</div>
+						</div>
+						<div class="pt-toggle-datos">
+							<p class="pt-toggle-estado">{String(conInterruptor)}</p>
+							<p class="pt-toggle-nombre">
+								<span set:html={ICONOS.texto()} />
+								Invite to videocall
+							</p>
+							<p class="pt-toggle-dato">Text color: {conInterruptor ? '#565E71' : '#131C2C'}</p>
+							<p class="pt-toggle-dato">
+								Text style: <span class="pt-toggle-estilo">{conInterruptor ? 'Body/Body 3' : 'Body/Body 2'}</span>
+							</p>
+						</div>
+					</div>
+				))
+			}
+		</div>
+	</Tarjeta>
+
+	<!-- Component picker -->
+	<Tarjeta id="picker" titulo={c.picker.titulo} grupo={c.grupos.seleccion} tono="seleccion" texto={c.picker.texto}>
+		<ul class="pt-pickers" lang="en">
+			{
+				PICKER.map((p, i) => (
+					<li class="pt-picker-fila">
+						<span class:list={['pt-picker', i === 3 && 'is-seleccionado']} aria-hidden="true">
+							{p.contenido === 'mas' ? <span class="pt-picker-mas" set:html={ICONOS.mas()} /> : p.contenido}
+						</span>
+						<span class="pt-picker-nombre">{p.nombre}</span>
+					</li>
+				))
+			}
+		</ul>
+	</Tarjeta>
+
+	<!-- Campos de texto -->
+	<Tarjeta id="campos" titulo={c.campos.titulo} grupo={c.grupos.entrada} tono="entrada" texto={c.campos.texto}>
+		<label class="pt-campo" lang="en">
+			<span class="pt-campo-icono" set:html={ICONOS.buscar()} />
+			<input type="search" placeholder="Search" aria-label="Search" />
+		</label>
+	</Tarjeta>
+
+	<!-- Spider -->
+	<Tarjeta id="spider" titulo={c.spider.titulo} grupo={c.grupos.datos} tono="datos" texto={c.spider.texto}>
+		<div class="pt-aranas" lang="en">
+			{aranas.map((dibujo) => <div class="pt-arana" set:html={dibujo} />)}
+		</div>
+	</Tarjeta>
+
+	<!-- Media Drop -->
+	<Tarjeta id="media-drop" titulo={c.mediaDrop.titulo} grupo={c.grupos.carga} tono="entrada" texto={c.mediaDrop.texto}>
+		{
+			[
+				{ nombre: 'Rest', uso: c.mediaDrop.reposo, clase: '' },
+				{ nombre: 'Hover', uso: '#EDF2FF · Primary 95', clase: 'is-hover' },
+			].map((m) => (
+				<div class="vs-muestra">
+					<p class="vs-muestra-rotulo">
+						<b>{m.nombre}</b>
+						{m.uso}
+					</p>
+					<div class="vs-muestra-panel">
+						<div class="pt-drop-bloque" lang="en">
+							<div class={`pt-drop ${m.clase}`}>
+								<span class="pt-drop-icono" set:html={ICONOS.subir()} />
+								<p class="pt-drop-texto">
+									Drag your files <span class="pt-drop-o">or</span> <span class="pt-drop-enlace">Browse</span>
+								</p>
+							</div>
+							<p class="pt-drop-nota">The file extension must be .png and .jpg</p>
+						</div>
+					</div>
+				</div>
+			))
+		}
+	</Tarjeta>
+
+	<!-- Dividers -->
+	<Tarjeta id="dividers" titulo={c.dividers.titulo} grupo={c.grupos.estructura} tono="estructura" texto={c.dividers.texto}>
+		<div class="pt-divisores">
+			<p class="vs-subtitulo">{c.dividers.colores}</p>
+			<ul class="pt-divisores-lista">
+				{
+					DIVISORES.map((d) => (
+						<li class={`pt-divisor ${d.clase}`}>
+							<span class="pt-divisor-nombre">{d.nombre}</span>
+							<span class="pt-divisor-valor">{d.valor}</span>
+						</li>
+					))
+				}
+			</ul>
+			<p class="vs-subtitulo">{c.dividers.usos}</p>
+			<ul class="pt-divisores-lista">
+				<li class="pt-uso is-full">
+					<span class="pt-uso-nombre">{c.dividers.full}</span>
+					<span class="pt-uso-texto">{c.dividers.fullTexto}</span>
+				</li>
+				<li class="pt-uso is-inset">
+					<span class="pt-uso-nombre">{c.dividers.inset}</span>
+					<span class="pt-uso-texto">{c.dividers.insetTexto}</span>
+				</li>
+				<li class="pt-uso is-ancla">
+					<span class="pt-uso-nombre">{c.dividers.ancla}</span>
+					<span class="pt-uso-texto">{c.dividers.anclaTexto}</span>
+				</li>
+			</ul>
+		</div>
+	</Tarjeta>
+</div>
+
+<section class="vs-banda" aria-labelledby="patrones">
+	<p class="vs-banda-parte">{t.patrones.parte}</p>
+	<h2 class="vs-banda-titulo" id="patrones">{t.patrones.titulo}</h2>
+	<p class="vs-banda-texto">{t.patrones.texto}</p>
+</section>
+
+<div class="vs-tarjetas">
+	<Tarjeta
+		id="cabeceras"
+		titulo={t.patrones.cabeceras.titulo}
+		grupo={c.grupos.patterns}
+		tono="entrada"
+		texto={t.patrones.cabeceras.texto}
+	>
+		<div class="pt-cabecera">
+			<div class="pt-cabecera-fila">
+				<div class="pt-cabecera-titulos">
+					<p class="pt-cabecera-titulo" lang="es">Entrevista de Feedback</p>
+					<span class="pt-guia" lang="es"><span class="pt-guia-punto"></span>Guía rápida</span>
+				</div>
+				<div class="pt-cabecera-acciones" lang="en">
+					<span class="pt-desnudo"><span set:html={ICONOS.ojo()} />View Report</span>
+					<span class="pt-desnudo"><span set:html={ICONOS.puntos(16)} />More actions</span>
+				</div>
+			</div>
+			<p class="pt-cabecera-texto" lang="en">
+				Form with fields enabled for editing (clicking on ‘Edit’), allowing for a comprehensive assessment of the
+				participant's results in this project.
+			</p>
+		</div>
+	</Tarjeta>
+</div>

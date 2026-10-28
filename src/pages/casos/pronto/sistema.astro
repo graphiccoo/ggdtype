@@ -23,18 +23,18 @@ const t: TextosVisor = {
 		claro: 'Claro',
 		oscuro: 'Oscuro',
 	},
-	indice: { etiqueta: 'Secciones', grupos: { fundamentos: 'Fundamentos' } },
+	indice: { etiqueta: 'Secciones', grupos: { fundamentos: 'Fundamentos', componentes: 'Componentes', patrones: 'Patrones' } },
 	fundamentos: {
 		parte: 'PARTE 01',
 		titulo: 'Fundamentos',
 		texto:
-			'Los cimientos del sistema: color, retícula, escala de espaciado, tipografía y la capa de tokens que da nombre a todo lo anterior. Antes de cualquier componente.',
+			'Los cimientos del sistema. Color, retícula, escala de espaciado, tipografía y la capa de tokens que da nombre a todo lo anterior, antes de cualquier componente.',
 		antetitulo: '01 · FUNDAMENTOS',
 	},
 	color: {
 		titulo: 'Color',
 		texto:
-			'La base cromática se rehízo por completo para cumplir los requisitos de contraste de accesibilidad (WCAG), que empezaban a ser obligatorios. El resultado es un sistema de dos capas: una paleta tonal que fija cada color en once pasos, y una capa de variables semánticas que asigna esos tonos a roles concretos (fondo, texto, contenedor) con equivalencia en tema claro y oscuro.',
+			'La base cromática se rehízo por completo para cumplir los requisitos de contraste de accesibilidad (WCAG), que empezaban a ser obligatorios. El resultado es un sistema de dos capas, una paleta tonal que fija cada color en once pasos y una capa de variables semánticas que asigna esos tonos a roles concretos (fondo, texto, contenedor), con equivalencia en tema claro y oscuro.',
 		capa1: 'CAPA 1',
 		capa2: 'CAPA 2',
 		paletaTitulo: 'Paleta tonal',
@@ -58,7 +58,7 @@ const t: TextosVisor = {
 			brown: 'Acento',
 		},
 		superficieTitulo: 'Surface',
-		superficieTexto: 'Fondos del producto. No son tonales: son roles de superficie por elevación.',
+		superficieTexto: 'Fondos del producto. No son tonales, son roles de superficie por elevación.',
 		rolesTexto:
 			'Cada rol apunta a un tono de la paleta y cambia de valor según el tema. Se muestra el rol Primary como ejemplo; Secondary, Neutral y los de estado siguen el mismo patrón.',
 		temaClaro: 'Tema claro',
@@ -81,7 +81,7 @@ const t: TextosVisor = {
 	tipografia: {
 		titulo: 'Tipografía',
 		texto:
-			'La familia del sistema es Roboto. La escala se organiza en cinco familias de estilos según su función: Heading, Tagline, Subtitle, Body y Button. Cada estilo fija tamaño, peso, interlineado, espacio de párrafo e interletraje.',
+			'La familia del sistema es Roboto. La escala se organiza en cinco familias de estilos según su función (Heading, Tagline, Subtitle, Body y Button). Cada estilo fija tamaño, peso, interlineado, espacio de párrafo e interletraje.',
 		pesosTitulo: 'Pesos en uso',
 		pesosTexto:
 			'Roboto tiene muchos pesos, pero el sistema usa solo cuatro para mantener la consistencia. Regular cubre casi todos los casos.',
@@ -124,10 +124,142 @@ const t: TextosVisor = {
 	tokens: {
 		titulo: 'Tokens',
 		texto:
-			'Los tokens no eran un sistema complejo de alias anidados: eran, sobre todo, un acuerdo de nombres entre diseño y desarrollo. Cada valor crudo de la paleta o la escala (un primitivo) se referencia desde un nombre semántico que describe su uso, y ese nombre es el que viaja al código.',
+			'Los tokens no eran un sistema complejo de alias anidados. Eran, sobre todo, un acuerdo de nombres entre diseño y desarrollo. Cada valor crudo de la paleta o la escala (un primitivo) se referencia desde un nombre semántico que describe su uso, y ese nombre es el que viaja al código.',
 		columnas: ['TOKEN SEMÁNTICO', 'APUNTA A', 'VALOR'],
 		directo: 'Spacing · valor directo',
 		nota: 'Son los nombres reales de las variables de este archivo. El punto no era la profundidad del sistema, sino que diseño y desarrollo nombraran lo mismo de la misma manera.',
+	},
+	componentes: {
+		parte: 'PARTE 02',
+		titulo: 'Componentes',
+		texto:
+			'La biblioteca, organizada por propósito. Se muestran las piezas documentadas en su forma definitiva, con sus variantes y estados, tal como viven en la librería compartida con desarrollo.',
+		grupos: {
+			acciones: 'Acciones',
+			contenedores: 'Contenedores',
+			seleccion: 'Selección',
+			comunicacion: 'Comunicación',
+			navegacion: 'Navegación',
+			entrada: 'Introducción de texto',
+			carga: 'Carga de archivos',
+			datos: 'Visualización de datos',
+			estructura: 'Estructura',
+			patterns: 'Patterns',
+		},
+		botones: {
+			titulo: 'Botones',
+			texto:
+				'Botón primario en sus cinco estados (reposo, hover, foco, pulsado y deshabilitado) sobre fondo claro y fondo oscuro, con las especificaciones de padding para texto, texto + icono e icono.',
+		},
+		modal: {
+			titulo: 'Modal',
+			texto:
+				'Diálogo modal para confirmaciones y tareas puntuales sin salir de la pantalla. Se compone siempre de cabecera, contenido y pie, y varía en dos ejes independientes, el tamaño del contenedor y la disposición del aviso en pie o cabecera.',
+			tamanos: 'Tamaños',
+			tamanosTexto: 'Tres anchos fijos según la densidad de la tarea. La altura se adapta al contenido.',
+			grande: 'Grande',
+			mediano: 'Mediano',
+			pequeno: 'Pequeño',
+			contenido: 'Contenido',
+			contenidoTexto: 'La misma estructura admite tres disposiciones, según haga falta un aviso y dónde deba leerse.',
+			basic: 'solo acciones en el pie',
+			down: 'aviso en el pie, junto a las acciones',
+			up: 'aviso en la cabecera, junto al cierre',
+			abrir: 'Abrir un modal',
+			cerrar: 'Cerrar',
+		},
+		cards: {
+			titulo: 'Cards',
+			texto:
+				'Tarjeta de contenido con cabecera, cuerpo y acciones, en cuatro estilos de contorno y relleno. Cada estilo se muestra en sus cinco estados.',
+			simple: 'contorno',
+			outlined: 'contorno + relleno',
+			filled: 'relleno',
+			elevated: 'con sombra',
+		},
+		tags: {
+			titulo: 'Tags',
+			texto:
+				'Chips de persona, con avatar opcional y botón para quitar, en tres tamaños y sus variantes de estilo. Se usan para mostrar y gestionar las personas seleccionadas.',
+		},
+		mensajes: {
+			titulo: 'Mensajes en sección',
+			texto:
+				'Mensajes contextuales que aparecen dentro de una sección para informar, confirmar o advertir. Hay cinco variantes de color (azul, verde, amarillo, morado y rojo), en estados plegado y desplegado.',
+		},
+		stepper: {
+			titulo: 'Stepper',
+			texto: 'Indicador de progreso por pasos para procesos guiados, como el setup de un perfil o una evaluación.',
+		},
+		menus: {
+			titulo: 'Menús y listas',
+			texto:
+				'Menú desplegable y sus ítems. Cada fila combina un texto principal con una descripción secundaria; el menú admite cabecera de contexto y selección.',
+			menu: 'Menú',
+			menuTexto: 'con y sin cabecera',
+		},
+		checkbox: {
+			titulo: 'Checkbox',
+			texto:
+				'Casilla de verificación en sus estados sobre fondo claro y oscuro, incluyendo seleccionado, indeterminado y deshabilitado.',
+			estados: ['Sin marcar', 'Marcada', 'Indeterminada', 'Deshabilitada', 'Con error'],
+		},
+		radio: {
+			titulo: 'Radio',
+			texto: 'Botón de opción para selección única dentro de un grupo, en todos sus estados.',
+			grupo: 'Ejemplo de grupo de opciones',
+			opciones: ['Opción 1', 'Opción 2', 'Opción 3'],
+			deshabilitada: 'Opción deshabilitada',
+		},
+		toggle: {
+			titulo: 'Toggle',
+			texto: 'Fila de menú con interruptor, en sus dos estados, desactivado (false) y activado (true).',
+		},
+		picker: {
+			titulo: 'Component picker',
+			texto:
+				'Botón circular que abre el emoji picker para asignar un icono, en sus cuatro estados (vacío, con icono, hover y seleccionado).',
+		},
+		campos: {
+			titulo: 'Campos de texto',
+			texto:
+				'Campo de búsqueda del sistema. Los campos de texto completos viven dentro de los flujos documentados; aquí se muestra la pieza base.',
+		},
+		spider: {
+			titulo: 'Spider',
+			texto:
+				'Gráfico radar sobre un conjunto de variables, en sus tres estados. Vacío, con el rango del perfil y con el resultado del participante sobre ese rango. Es la visualización central de los informes y los perfiles.',
+			estados: ['Spider vacío', 'Spider con el rango del perfil', 'Spider con el resultado del participante sobre el rango'],
+		},
+		mediaDrop: {
+			titulo: 'Media Drop',
+			texto:
+				'Zona de arrastrar y soltar para subir archivos (Excel/CSV o imágenes). Se muestra en sus estados de interacción; los estados de carga (error, aviso, éxito) se resuelven con mensajes asociados.',
+			reposo: 'en reposo',
+		},
+		dividers: {
+			titulo: 'Dividers',
+			texto:
+				'Línea de 1 px que agrupa contenido y crea jerarquía. Se usa solo cuando el espacio en blanco no basta para separar. Tres colores sólidos y variantes con transparencia; tres usos según el anclaje.',
+			colores: 'Colores',
+			usos: 'Usos',
+			full: 'Full width',
+			fullTexto: 'Separación fuerte entre secciones principales o elementos independientes; recorre todo el ancho.',
+			inset: 'Inset',
+			insetTexto: 'Separa contenido relacionado dentro de una sección; sangrado por la izquierda.',
+			ancla: 'Inset con ancla',
+			anclaTexto: 'Para listas con icono o avatar. Alineado con el título, deja hueco al elemento de anclaje.',
+		},
+	},
+	patrones: {
+		parte: 'PARTE 03',
+		titulo: 'Patterns',
+		texto: 'Composiciones recurrentes que combinan varios componentes para resolver una misma necesidad en toda la plataforma.',
+		cabeceras: {
+			titulo: 'Cabeceras',
+			texto:
+				'Cabecera de página con título, estado o guía rápida, y las acciones principales alineadas a la derecha. Da contexto y punto de entrada a las acciones de cada pantalla.',
+		},
 	},
 };
 ---

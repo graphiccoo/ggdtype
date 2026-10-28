@@ -6,7 +6,10 @@
  *  - el interruptor Claro | Oscuro, que pone `data-tema` en la guía y con
  *    él cambian a la vez todos los roles de color (pronto-tokens.css);
  *  - aria-current en el enlace de la sección que se está leyendo;
- *  - en móvil, el índice plegado al entrar y que se pliega al elegir.
+ *  - en móvil, el índice plegado al entrar y que se pliega al elegir;
+ *  - el modal de verdad, en un <dialog>: Escape lo cierra (es nativo) y
+ *    el foco vuelve al botón que lo abrió;
+ *  - la casilla indeterminada, que solo existe desde JavaScript.
  */
 
 type Tema = 'claro' | 'oscuro';
@@ -84,10 +87,33 @@ function montarIndice() {
 	);
 }
 
+function montarModal() {
+	const abrir = document.querySelector<HTMLElement>('[data-pt-modal-abrir]');
+	const dialogo = document.querySelector<HTMLDialogElement>('[data-pt-modal]');
+	const boton = abrir?.querySelector('button');
+	if (!abrir || !dialogo || !boton) return;
+
+	abrir.hidden = false;
+	/* El modal hereda el tema de la guía al abrirse: vive dentro de ella. */
+	boton.addEventListener('click', () => dialogo.showModal());
+	dialogo
+		.querySelectorAll('[data-pt-modal-cerrar]')
+		.forEach((cerrar) => cerrar.addEventListener('click', () => dialogo.close()));
+	/* Clic en el fondo: el propio <dialog> es el fondo. */
+	dialogo.addEventListener('click', (evento) => {
+		if (evento.target === dialogo) dialogo.close();
+	});
+	dialogo.addEventListener('close', () => boton.focus());
+}
+
 export function montarVisorSistema() {
 	const guia = document.querySelector<HTMLElement>('[data-vs-guia]');
 	if (!guia || guia.dataset.vsListo) return;
 	guia.dataset.vsListo = '';
 	montarTema(guia);
 	montarIndice();
+	montarModal();
+	guia.querySelectorAll<HTMLInputElement>('[data-pt-mixta]').forEach((casilla) => {
+		casilla.indeterminate = true;
+	});
 }

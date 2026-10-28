@@ -23,18 +23,18 @@ const t: TextosVisor = {
 		claro: 'Light',
 		oscuro: 'Dark',
 	},
-	indice: { etiqueta: 'Sections', grupos: { fundamentos: 'Foundations' } },
+	indice: { etiqueta: 'Sections', grupos: { fundamentos: 'Foundations', componentes: 'Components', patrones: 'Patterns' } },
 	fundamentos: {
 		parte: 'PART 01',
 		titulo: 'Foundations',
 		texto:
-			'The groundwork of the system: colour, grid, spacing scale, typography and the token layer that names all of it. Before any component.',
+			'The groundwork of the system. Colour, grid, spacing scale, typography and the token layer that names all of it, before any component.',
 		antetitulo: '01 · FOUNDATIONS',
 	},
 	color: {
 		titulo: 'Colour',
 		texto:
-			'The colour base was rebuilt from scratch to meet accessibility contrast requirements (WCAG), which were becoming mandatory. The result is a two-layer system: a tonal palette that sets each colour in eleven steps, and a layer of semantic variables that assigns those tones to specific roles (background, text, container), with an equivalent in light and dark themes.',
+			'The colour base was rebuilt from scratch to meet accessibility contrast requirements (WCAG), which were becoming mandatory. The result is a two-layer system, a tonal palette that sets each colour in eleven steps and a layer of semantic variables that assigns those tones to specific roles (background, text, container), with an equivalent in light and dark themes.',
 		capa1: 'LAYER 1',
 		capa2: 'LAYER 2',
 		paletaTitulo: 'Tonal palette',
@@ -57,7 +57,7 @@ const t: TextosVisor = {
 			brown: 'Accent',
 		},
 		superficieTitulo: 'Surface',
-		superficieTexto: "Product backgrounds. They aren't tonal: they're surface roles by elevation.",
+		superficieTexto: "Product backgrounds. They aren't tonal, they're surface roles by elevation.",
 		rolesTexto:
 			'Each role points to a palette tone and changes value with the theme. The Primary role is shown as an example; Secondary, Neutral and the status roles follow the same pattern.',
 		temaClaro: 'Light theme',
@@ -80,7 +80,7 @@ const t: TextosVisor = {
 	tipografia: {
 		titulo: 'Typography',
 		texto:
-			"The system's typeface is Roboto. The scale is organised into five style families by function: Heading, Tagline, Subtitle, Body and Button. Each style sets size, weight, line height, paragraph spacing and letter spacing.",
+			"The system's typeface is Roboto. The scale is organised into five style families by function (Heading, Tagline, Subtitle, Body and Button). Each style sets size, weight, line height, paragraph spacing and letter spacing.",
 		pesosTitulo: 'Weights in use',
 		pesosTexto: 'Roboto has many weights, but the system uses only four to stay consistent. Regular covers almost every case.',
 		escalaTitulo: 'Size scale',
@@ -118,10 +118,141 @@ const t: TextosVisor = {
 	tokens: {
 		titulo: 'Tokens',
 		texto:
-			"Tokens weren't a complex system of nested aliases: above all, they were a naming agreement between design and development. Each raw value from the palette or the scale (a primitive) is referenced by a semantic name that describes its use, and that name is the one that travels to the code.",
+			"Tokens weren't a complex system of nested aliases. Above all, they were a naming agreement between design and development. Each raw value from the palette or the scale (a primitive) is referenced by a semantic name that describes its use, and that name is the one that travels to the code.",
 		columnas: ['SEMANTIC TOKEN', 'POINTS TO', 'VALUE'],
 		directo: 'Spacing · direct value',
 		nota: "These are the real variable names in this file. The point wasn't the depth of the system, but that design and development named the same things the same way.",
+	},
+	componentes: {
+		parte: 'PART 02',
+		titulo: 'Components',
+		texto:
+			'The library, organised by purpose. The documented pieces are shown in their final form, with their variants and states, as they live in the library shared with development.',
+		grupos: {
+			acciones: 'Actions',
+			contenedores: 'Containers',
+			seleccion: 'Selection',
+			comunicacion: 'Communication',
+			navegacion: 'Navigation',
+			entrada: 'Text input',
+			carga: 'File upload',
+			datos: 'Data visualisation',
+			estructura: 'Structure',
+			patterns: 'Patterns',
+		},
+		botones: {
+			titulo: 'Buttons',
+			texto:
+				'Primary button in its five states (rest, hover, focus, pressed and disabled) on light and dark backgrounds, with padding specs for text, text + icon and icon.',
+		},
+		modal: {
+			titulo: 'Modal',
+			texto:
+				'Modal dialog for confirmations and one-off tasks without leaving the screen. It always has a header, content and footer, and varies along two independent axes, the container size and whether the notice sits in the footer or the header.',
+			tamanos: 'Sizes',
+			tamanosTexto: 'Three fixed widths depending on how dense the task is. The height adapts to the content.',
+			grande: 'Large',
+			mediano: 'Medium',
+			pequeno: 'Small',
+			contenido: 'Content',
+			contenidoTexto: 'The same structure allows three layouts, depending on whether a notice is needed and where it should be read.',
+			basic: 'actions only in the footer',
+			down: 'notice in the footer, next to the actions',
+			up: 'notice in the header, next to the close button',
+			abrir: 'Open a modal',
+			cerrar: 'Close',
+		},
+		cards: {
+			titulo: 'Cards',
+			texto:
+				'Content card with header, body and actions, in four outline and fill styles. Each style is shown in its five states.',
+			simple: 'outline',
+			outlined: 'outline + fill',
+			filled: 'fill',
+			elevated: 'with shadow',
+		},
+		tags: {
+			titulo: 'Tags',
+			texto:
+				"Person chips, with an optional avatar and a remove button, in three sizes and their style variants. They're used to show and manage the people selected.",
+		},
+		mensajes: {
+			titulo: 'In-section messages',
+			texto:
+				'Contextual messages that appear inside a section to inform, confirm or warn. There are five colour variants (blue, green, yellow, purple and red), in collapsed and expanded states.',
+		},
+		stepper: {
+			titulo: 'Stepper',
+			texto: 'Step-by-step progress indicator for guided processes, such as setting up a profile or an assessment.',
+		},
+		menus: {
+			titulo: 'Menus and lists',
+			texto:
+				'Dropdown menu and its items. Each row combines a main text with a secondary description; the menu allows a context header and selection.',
+			menu: 'Menu',
+			menuTexto: 'with and without header',
+		},
+		checkbox: {
+			titulo: 'Checkbox',
+			texto: 'Checkbox in its states on light and dark backgrounds, including checked, indeterminate and disabled.',
+			estados: ['Unchecked', 'Checked', 'Indeterminate', 'Disabled', 'With error'],
+		},
+		radio: {
+			titulo: 'Radio',
+			texto: 'Radio button for a single choice within a group, in all its states.',
+			grupo: 'Example option group',
+			opciones: ['Option 1', 'Option 2', 'Option 3'],
+			deshabilitada: 'Disabled option',
+		},
+		toggle: {
+			titulo: 'Toggle',
+			texto: 'Menu row with a switch, in its two states, off (false) and on (true).',
+		},
+		picker: {
+			titulo: 'Component picker',
+			texto:
+				'Round button that opens the emoji picker to assign an icon, in its four states (empty, with icon, hover and selected).',
+		},
+		campos: {
+			titulo: 'Text fields',
+			texto:
+				"The system's search field. The full text fields live inside the documented flows; here the base piece is shown.",
+		},
+		spider: {
+			titulo: 'Spider',
+			texto:
+				"Radar chart over a set of variables, in its three states. Empty, with the profile range and with the participant's result over that range. It's the central visualisation of the reports and the profiles.",
+			estados: ['Empty spider', 'Spider with the profile range', "Spider with the participant's result over the range"],
+		},
+		mediaDrop: {
+			titulo: 'Media Drop',
+			texto:
+				"Drag-and-drop area to upload files (Excel/CSV or images). It's shown in its interaction states; the upload states (error, warning, success) are handled with associated messages.",
+			reposo: 'at rest',
+		},
+		dividers: {
+			titulo: 'Dividers',
+			texto:
+				"A 1 px line that groups content and creates hierarchy. It's used only when white space isn't enough to separate. Three solid colours and variants with transparency; three uses depending on the anchor.",
+			colores: 'Colours',
+			usos: 'Uses',
+			full: 'Full width',
+			fullTexto: 'Strong separation between main sections or independent elements; it runs the full width.',
+			inset: 'Inset',
+			insetTexto: 'Separates related content within a section; indented from the left.',
+			ancla: 'Inset with anchor',
+			anclaTexto: 'For lists with an icon or avatar. Aligned with the title, it leaves room for the anchor element.',
+		},
+	},
+	patrones: {
+		parte: 'PART 03',
+		titulo: 'Patterns',
+		texto: 'Recurring compositions that combine several components to meet the same need across the platform.',
+		cabeceras: {
+			titulo: 'Headers',
+			texto:
+				"Page header with a title, status or quick guide, and the main actions aligned to the right. It gives context and an entry point to each screen's actions.",
+		},
 	},
 };
 ---

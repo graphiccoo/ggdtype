@@ -3,7 +3,8 @@
  * El visor del sistema de Pronto: una guía de estilo viva, reconstruida en
  * HTML y CSS con los tokens reales del archivo de Figma.
  *
- * Una sola página con todas las secciones, cada una con su ancla. Arriba,
+ * Una sola página con todas las secciones, cada una con su ancla: los
+ * fundamentos, los quince componentes y el patrón de cabecera. Arriba,
  * la barra: volver al caso, el título y el interruptor Claro | Oscuro, que
  * cambia a la vez todos los roles de color. A la izquierda, el índice;
  * en móvil se pliega en un <details> encima del contenido.
@@ -18,7 +19,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/roboto.css';
 import '../../../casos/pronto/tokens/pronto-tokens.css';
 import '../../../styles/pronto-visor.css';
+import '../../../styles/pronto-componentes.css';
 import Fundamentos from './Fundamentos.astro';
+import Componentes from './Componentes.astro';
 import type { TextosVisor } from './textos';
 
 interface Props {
@@ -39,6 +42,32 @@ const grupos = [
 			{ id: 'elevacion', nombre: t.elevacion.titulo },
 			{ id: 'tokens', nombre: t.tokens.titulo },
 		],
+	},
+	{
+		id: 'componentes',
+		nombre: t.indice.grupos.componentes,
+		secciones: [
+			{ id: 'botones', nombre: t.componentes.botones.titulo },
+			{ id: 'modal', nombre: t.componentes.modal.titulo },
+			{ id: 'cards', nombre: t.componentes.cards.titulo },
+			{ id: 'tags', nombre: t.componentes.tags.titulo },
+			{ id: 'mensajes', nombre: t.componentes.mensajes.titulo },
+			{ id: 'stepper', nombre: t.componentes.stepper.titulo },
+			{ id: 'menus', nombre: t.componentes.menus.titulo },
+			{ id: 'checkbox', nombre: t.componentes.checkbox.titulo },
+			{ id: 'radio', nombre: t.componentes.radio.titulo },
+			{ id: 'toggle', nombre: t.componentes.toggle.titulo },
+			{ id: 'picker', nombre: t.componentes.picker.titulo },
+			{ id: 'campos', nombre: t.componentes.campos.titulo },
+			{ id: 'spider', nombre: t.componentes.spider.titulo },
+			{ id: 'media-drop', nombre: t.componentes.mediaDrop.titulo },
+			{ id: 'dividers', nombre: t.componentes.dividers.titulo },
+		],
+	},
+	{
+		id: 'patrones',
+		nombre: t.indice.grupos.patrones,
+		secciones: [{ id: 'cabeceras', nombre: t.patrones.cabeceras.titulo }],
 	},
 ];
 ---
@@ -102,6 +131,7 @@ const grupos = [
 
 			<main class="vs-guia pronto" data-vs-guia>
 				<Fundamentos t={t} />
+				<Componentes t={t} />
 			</main>
 		</div>
 	</div>
