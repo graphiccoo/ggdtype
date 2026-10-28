@@ -1,13 +1,14 @@
 import type { Artefacto } from './artefacto';
 
 /*
- * Los artefactos del caso de Pronto. El 01 y el 01b son dos figuras
- * seguidas: la familia Primary con sus roles y, debajo, las otras diez
- * familias.
+ * Los artefactos del caso de Pronto. El 00 es el diagrama de Venn de la
+ * sección 1. El 01 y el 01b son dos figuras seguidas: la familia Primary
+ * con sus roles y, debajo, las otras diez familias.
  */
 const plano = { expandible: true, sinLupa: true, enProsa: true } as const;
 
 export const ARTEFACTOS = {
+	venn: { archivo: 'pronto/Artefacto_00.svg', ancho: 951, alto: 593, ...plano },
 	color: { archivo: 'pronto/Artefacto_01.svg', ancho: 951, alto: 600, ...plano },
 	familias: { archivo: 'pronto/Artefacto_01b.svg', ancho: 951, alto: 325, ...plano },
 } satisfies Record<string, Artefacto>;

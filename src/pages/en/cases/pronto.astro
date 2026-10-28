@@ -18,8 +18,11 @@ const meta = [
 	},
 ];
 
-/* Artefacts 01 and 01b are two figures in a row. The other three are
-   still placeholders: the alt describes what will go in each, provisional. */
+/* Artefact 00 goes in section 1. Artefacts 01 and 01b are two figures in a
+   row. The other three are still placeholders: the alt describes what will
+   go in each, provisional. */
+const artefacto0Alt =
+	'Venn diagram with two circles. Speed, every time each element on the screen had to be designed or taken from earlier designs. Consistency, design decisions were made without being recorded. In the overlap, everything was done from scratch.';
 const artefacto1Alt =
 	'Tonal ramp of the Primary family, from white to 10. On the left, the light theme roles and the tone each points to, Primary 50, On Primary white, Container 90 and On Container 10. On the right, the same roles in the dark theme, Primary 80, On Primary 20, Container 30 and On Container 90.';
 const artefacto1bAlt =
@@ -55,6 +58,12 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			without a record. If someone new joined the team, or time passed between one project and the
 			next, things that should have been the same stopped being the same.
 		</p>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.venn}
+			alt={artefacto0Alt}
+			pie="Speed and consistency, two problems with the same cause."
+			prioritaria
+		/>
 		<p>
 			In a single block of the report, for example, there were fourteen different combinations of
 			weight, size, line height and letter spacing. Section titles in that same block were set some
@@ -95,7 +104,6 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			artefacto={ARTEFACTOS.color}
 			alt={artefacto1Alt}
 			pie="The two layers of colour. Eleven tones per family and the roles that use them, in light and dark themes."
-			prioritaria
 		/>
 		<ArtefactoImagen
 			artefacto={ARTEFACTOS.familias}

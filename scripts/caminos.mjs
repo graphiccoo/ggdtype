@@ -82,7 +82,7 @@ const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
-	pronto: { arañas: 0, tarjetas: 0, figuras: 5, artefactos: 2, pdf: 0, vídeos: 0, huecos: 3, traducidos: 2 },
+	pronto: { arañas: 0, tarjetas: 0, figuras: 6, artefactos: 3, pdf: 0, vídeos: 0, huecos: 3, traducidos: 3 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -489,12 +489,13 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) 
 }
 
 /*
- * Pronto: seis secciones con cinco pies, uno por figura, tres de ellas
- * entre párrafos. El 01 y el 01b son dos figuras seguidas, sin prosa en
- * medio, cada una con su lienzo, su pie, su alt y su botón de ampliar sin
- * lupa: la primera es la imagen prioritaria de la página y la segunda se
- * difiere. En inglés, las dos son el export traducido. Sin raya larga en
- * el texto.
+ * Pronto: seis secciones con seis pies, uno por figura, cuatro de ellas
+ * entre párrafos. El 00 va en la sección 1, entre el párrafo de la
+ * consistencia y el del bloque del informe, y es la imagen prioritaria de
+ * la página. El 01 y el 01b son dos figuras seguidas, sin prosa en medio,
+ * y se difieren. Cada una con su lienzo, su pie, su alt y su botón de
+ * ampliar sin lupa. En inglés, todas son el export traducido. Sin raya
+ * larga en el texto.
  */
 console.log('\nPronto');
 for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
@@ -505,20 +506,28 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 	const cuerpoHtml = cuerpo.match(/<body[\s\S]*<\/body>/)?.[0] ?? cuerpo;
 	const texto = cuerpoHtml.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 	const rayas = cuenta(texto, /—/g);
-	const bien = secciones === 6 && pies === 5 && enProsa === 3;
+	const bien = secciones === 6 && pies === 6 && enProsa === 4;
 	linea(
 		bien && rayas === 0,
-		`${ruta} → ${secciones} secciones, ${pies} pies, ${enProsa} entre párrafos${bien ? '' : ' · se esperaban 6, 5 y 3'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
+		`${ruta} → ${secciones} secciones, ${pies} pies, ${enProsa} entre párrafos${bien ? '' : ' · se esperaban 6, 6 y 4'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
 	);
 
-	/* Las dos figuras con imagen, en orden, y que la segunda siga a la
-	   primera sin nada en medio. */
+	/* Las tres figuras con imagen, en orden: el 00 entre sus dos párrafos
+	   de la sección 1, y el 01b justo detrás del 01, sin nada en medio. */
 	const ingles = ruta.startsWith('/en/');
-	const figuras = [...cuerpo.matchAll(/<figure\b[^>]*>(?:(?!<\/figure>)[\s\S])*?<\/figure>/g)].filter((m) =>
+	/* Sin otro `<figure` dentro: los comentarios del CSS en línea nombran
+	   la etiqueta, y la coincidencia empezaría allí. */
+	const figuras = [...cuerpo.matchAll(/<figure\b[^>]*>(?:(?!<\/figure>|<figure\b)[\s\S])*?<\/figure>/g)].filter((m) =>
 		/<img\b[^>]*src="[^"]*\/Artefacto_/.test(m[0]),
 	);
 	const seguidas =
-		figuras.length === 2 && /^\s*$/.test(cuerpo.slice(figuras[0].index + figuras[0][0].length, figuras[1].index));
+		figuras.length === 3 && /^\s*$/.test(cuerpo.slice(figuras[1].index + figuras[1][0].length, figuras[2].index));
+	const antes = figuras[0] ? cuerpo.slice(0, figuras[0].index) : '';
+	const despues = figuras[0] ? cuerpo.slice(figuras[0].index + figuras[0][0].length) : '';
+	const enSuSitio =
+		cuenta(antes, /<h2 /g) === 1 &&
+		/<strong>(Consistencia|Consistency)\.<\/strong>[^<]*<\/p>\s*$/.test(antes) &&
+		/^\s*<p>\s*(En un solo bloque del informe|In a single block of the report)/.test(despues);
 	const atributo = (img, nombre) => img.match(new RegExp(`\\b${nombre}="([^"]*)"`))?.[1];
 	const vistas = figuras.map(({ 0: figura }) => {
 		const img = figura.match(/<img\b[^>]*>/)[0];
@@ -534,13 +543,14 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 	});
 	const comun = { alt: true, pie: true, lienzos: 1, ampliable: true };
 	const esperadas = [
-		{ archivo: `Artefacto_01${ingles ? '.en' : ''}.svg`, medidas: '951×600', carga: 'eager/sync/high', ...comun },
+		{ archivo: `Artefacto_00${ingles ? '.en' : ''}.svg`, medidas: '951×593', carga: 'eager/sync/high', ...comun },
+		{ archivo: `Artefacto_01${ingles ? '.en' : ''}.svg`, medidas: '951×600', carga: 'lazy/async', ...comun },
 		{ archivo: `Artefacto_01b${ingles ? '.en' : ''}.svg`, medidas: '951×325', carga: 'lazy/async', ...comun },
 	];
-	const figurasBien = seguidas && JSON.stringify(vistas) === JSON.stringify(esperadas);
+	const figurasBien = seguidas && enSuSitio && JSON.stringify(vistas) === JSON.stringify(esperadas);
 	linea(
 		figurasBien,
-		`${ruta} → ${vistas.map((v) => `${v.archivo} ${v.medidas} ${v.carga}${v.alt ? '' : ' SIN ALT'}${v.pie ? '' : ' SIN PIE'}`).join(' · ') || '(sin imágenes)'}${seguidas ? ', seguidas' : ' · NO SEGUIDAS'}${figurasBien ? ', cada una con su lienzo, su pie y ampliable sin lupa' : ` · se esperaba ${esperadas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}`).join(' · ')}, una figura cada una, ampliables y sin lupa`}`,
+		`${ruta} → ${vistas.map((v) => `${v.archivo} ${v.medidas} ${v.carga}${v.alt ? '' : ' SIN ALT'}${v.pie ? '' : ' SIN PIE'}`).join(' · ') || '(sin imágenes)'}${enSuSitio ? ', el 00 en su sitio' : ' · EL 00 FUERA DE SITIO'}${seguidas ? ', 01 y 01b seguidas' : ' · 01 Y 01b NO SEGUIDAS'}${figurasBien ? ', cada una con su lienzo, su pie y ampliable sin lupa' : ` · se esperaba ${esperadas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}`).join(' · ')}, una figura cada una, ampliables y sin lupa`}`,
 	);
 }
 

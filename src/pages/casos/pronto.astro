@@ -18,8 +18,11 @@ const meta = [
 	},
 ];
 
-/* El 01 y el 01b son dos figuras seguidas. Los otros tres son todavía
-   huecos: el alt describe lo que irá en cada uno, provisional. */
+/* El 00 va en la sección 1. El 01 y el 01b son dos figuras seguidas. Los
+   otros tres son todavía huecos: el alt describe lo que irá en cada uno,
+   provisional. */
+const artefacto0Alt =
+	'Diagrama de Venn con dos círculos. Velocidad, cada vez había que diseñar todos los elementos de la pantalla o reutilizar diseños. Consistencia, las decisiones de diseño se tomaban sin dejar constancia. En la intersección, todo se hacía de nuevo.';
 const artefacto1Alt =
 	'Rampa tonal de la familia Primary, del blanco al 10. A la izquierda, los roles del tema claro y el tono al que apuntan, Primary 50, On Primary blanco, Container 90 y On Container 10. A la derecha, los mismos roles en tema oscuro, Primary 80, On Primary 20, Container 30 y On Container 90.';
 const artefacto1bAlt =
@@ -55,6 +58,12 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			sin dejar constancia. Si entraba alguien nuevo al equipo, o pasaba tiempo entre un proyecto y
 			otro, cosas que debían ser iguales dejaban de serlo.
 		</p>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.venn}
+			alt={artefacto0Alt}
+			pie="Velocidad y consistencia, dos problemas con la misma causa."
+			prioritaria
+		/>
 		<p>
 			En un solo bloque del informe, por ejemplo, convivían catorce combinaciones distintas de peso,
 			tamaño, interlineado e interletraje. Los títulos de apartado del mismo bloque iban unos en
@@ -95,7 +104,6 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			artefacto={ARTEFACTOS.color}
 			alt={artefacto1Alt}
 			pie="Las dos capas del color. Once tonos por familia y los roles que los usan, en tema claro y oscuro."
-			prioritaria
 		/>
 		<ArtefactoImagen
 			artefacto={ARTEFACTOS.familias}
