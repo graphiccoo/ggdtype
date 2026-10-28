@@ -1,0 +1,179 @@
+---
+import CaseLayout from '../../../layouts/CaseLayout.astro';
+import Artefacto from '../../../components/Artefacto.astro';
+import Seccion from '../../../components/Seccion.astro';
+import { ARTEFACTOS } from '../../../casos/pronto';
+
+const meta = [
+	{ label: 'Role', value: 'Product Designer' },
+	{
+		label: 'Origin',
+		value: 'A personal initiative that became an assignment, with the design manager selling it and overseeing it',
+	},
+	{ label: 'Duration', value: 'About 2 years of gradual rollouts' },
+	{
+		label: 'Team',
+		value: 'Two front-end developers who built the repo and the Storybook',
+	},
+];
+
+/* All four artefacts are still placeholders: the alt describes what will
+   go in each one. Captions and alts are provisional. */
+const artefacto1Alt =
+	"Pronto's two colour layers. At the top, the tonal palette, with each colour family in eleven steps. Below, the roles that use those tones, such as background, text and container, in light and dark themes.";
+const artefacto2Alt =
+	"The same report block in two versions. Before, with fourteen different combinations of weight, size, line height and letter spacing. After, with the system's eight named styles and more line height in the body.";
+const artefacto3Alt = "The platform's main blue before the change and Pronto's new blue.";
+const artefacto4Alt = "Pronto's components, grouped by purpose.";
+
+const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
+---
+
+<CaseLayout
+	title="Pronto, the design system of a talent assessment platform"
+	year="2023 - 2025"
+	meta={meta}
+	description="It started as a personal exercise in gathering data. It ended up as the platform's design system."
+>
+	<Seccion number={1} title="What was there">
+		<p>
+			Panorama had been running for many years and its design system was minimal: one typeface and a
+			few colours. It couldn't even be called a design system. There was no scale for how type was
+			used, colours had no assigned meaning and accessibility rules weren't met. At the component
+			level there was nothing.
+		</p>
+		<p>That caused two problems.</p>
+		<p>
+			<strong>Speed.</strong> Every time we defined a need and started designing, every element on
+			the screen had to be drawn from scratch.
+		</p>
+		<p>
+			<strong>Consistency.</strong> Since everything was made anew, design decisions were taken
+			without a record. If someone new joined the team, or time passed between one project and the
+			next, things that should have been the same stopped being the same.
+		</p>
+		<p>
+			In a single block of the report, for example, there were fourteen different combinations of
+			weight, size, line height and letter spacing. Section titles in that same block were set some
+			in Medium and some in SemiBold, and the body was 14&nbsp;px with a line height of 16, too tight
+			for long paragraphs.
+		</p>
+	</Seccion>
+
+	<Seccion number={2} title="How did it go from initiative to assignment?">
+		<p>
+			Nobody asked for it at first. I started sorting what I was using into a small repository, so I
+			wouldn't have to redraw it every time and so the decisions would be written down somewhere.
+		</p>
+		<p>
+			Inma, the design manager, saw the point and was the one who let it become an assignment. What
+			started as a folder of components ended up as the reorganisation and redesign of the minimal
+			system that was there.
+		</p>
+	</Seccion>
+
+	<Seccion number={3} title="The audit and the basics">
+		<p>
+			Before redesigning anything, we had to know what there was. I did a thorough audit of the
+			whole platform to find where the problems were, where accessibility wasn't met and where
+			elements that should have been the same weren't.
+		</p>
+		<p>
+			Accessibility worried us in particular. It was becoming mandatory, and the colour base didn't
+			meet it.
+		</p>
+		<p>
+			From there we started with the basics, as in any system, with a gallery of tokens. Colour is
+			arranged in two layers. The first is a tonal palette that sets each colour in eleven steps. The
+			second assigns those tones to specific roles (background, text, container), with a version for
+			light and dark themes.
+		</p>
+		<Artefacto
+			label="Artefact 01: the two colour layers"
+			height={alto(ARTEFACTOS.color)}
+			enProsa={ARTEFACTOS.color.enProsa}
+			alt={artefacto1Alt}
+			pie="The two colour layers. Eleven tones per family and the roles that use them, in light and dark themes."
+		/>
+		<p>
+			The tokens weren't a complex alias system. They were, above all, an agreement on names, so
+			design and development would call the same thing the same way.
+		</p>
+		<p>
+			Type went the same way as colour. Applying the system's styles to that block, the fourteen
+			combinations came down to eight named styles and the body gained line height. The block grows
+			by 7%, but it reads better.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefact 02: type before and after"
+			height={alto(ARTEFACTOS.tipografia)}
+			alt={artefacto2Alt}
+			pie="The same report block, before and after applying the system's styles."
+		/>
+	</Seccion>
+
+	<Seccion number={4} title="Changing the blue">
+		<p>
+			The first changes were the biggest. The platform's main blue vibrated when combined with other
+			colours and failed on contrast in several parts of the product. It had to change.
+		</p>
+		<p>
+			Changing a product's main colour isn't just a design decision. Inma and I had to explain to the
+			company's partners, and then to users, what was going to change, why, and why it was good for
+			everyone. It wasn't a sale as such, but it was close to one.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefact 03: the blue, before and after"
+			height={alto(ARTEFACTOS.azul)}
+			alt={artefacto3Alt}
+			pie="The main blue, before and after the change."
+		/>
+	</Seccion>
+
+	<Seccion number={5} title="With development">
+		<p>
+			The system had two sides. In design, a Figma file with the foundations and the components. In
+			development, a Storybook we set up with the two front-end developers, where the team went to
+			find code that was already built and reuse it.
+		</p>
+		<Artefacto
+			label="Artefact 04: the components"
+			height={alto(ARTEFACTOS.componentes)}
+			enProsa={ARTEFACTOS.componentes.enProsa}
+			alt={artefacto4Alt}
+			pie="Pronto's components, sorted by purpose."
+		/>
+		<p>
+			It wasn't launched all at once. It was a platform with many years behind it and a lot to
+			change, so it was audited and changed in parts, in gradual rollouts. It took about two years and
+			the process never closed, because I left before it did.
+		</p>
+		<p>
+			The result isn't a huge system. It's a set of well-defined basics and a few patterns. It made it
+			into code and was used a lot, and the development team was grateful for it. I don't have
+			figures, but they started working quite a bit faster and with far fewer errors.
+		</p>
+	</Seccion>
+
+	<Seccion number={6} title="What I take away">
+		<p>
+			A design system in a product that already exists isn't built from scratch. It goes in piece by
+			piece and is never fully finished. What matters is that each piece that goes in is well
+			resolved.
+		</p>
+		<p>
+			Consistency isn't lost through carelessness. It's lost because on a large platform, where
+			processes pass through many hands and many people who change and build things, there's a lot of
+			room for information to get lost.
+		</p>
+		<p>
+			And some changes aren't won in Figma. The blue had to be explained before it could be made.
+			There was a little reluctance at first. We did the rollouts across different branches of the
+			platform; we had a staging one that lived separately, where we did all the QA and the
+			presentations to partners. There was never any head-on resistance to any of the changes we
+			proposed. We were doing something right.
+		</p>
+	</Seccion>
+</CaseLayout>

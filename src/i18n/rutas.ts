@@ -25,6 +25,7 @@ export const RUTAS: Equivalencia[] = [
 	{ es: '/otros-trabajos', en: '/en/other-work', enConstruccion: true },
 	{ es: '/casos/informes-automaticos', en: '/en/cases/automated-reports' },
 	{ es: '/casos/perfiles', en: '/en/cases/profiles' },
+	{ es: '/casos/pronto', en: '/en/cases/pronto' },
 	{ es: '/casos/type-specimen-generator', en: '/en/cases/type-specimen-generator' },
 ];
 
