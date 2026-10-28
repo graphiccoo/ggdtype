@@ -18,6 +18,9 @@ interface Props {
 	   del sistema, no un estilo suelto: la variante vive en layout.css
 	   y la puede pedir cualquier artefacto. */
 	ancho?: 'normal' | 'amplio';
+	/* Intercalado entre párrafos, como `enProsa` en `ArtefactoImagen`:
+	   la misma clase, así que el hueco ocupa ya el sitio de la figura. */
+	enProsa?: boolean;
 	/* Pie de la figura. Lo lleva igual el placeholder que la imagen: el
 	   pie es del artefacto, no del archivo, y se escribe desde el primer
 	   día aunque el export llegue después. */
@@ -31,6 +34,7 @@ const {
 	alt = label,
 	expandable = false,
 	ancho = 'normal',
+	enProsa = false,
 	pie,
 } = Astro.props;
 
@@ -38,7 +42,11 @@ const src = archivo ? media(archivo, idiomaDe(Astro.url)) : undefined;
 ---
 
 <figure
-	class:list={['artefacto', 'artefacto-figura', ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact']}
+	class:list={[
+		'artefacto',
+		'artefacto-figura',
+		enProsa ? 'artefacto-en-prosa' : ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact',
+	]}
 	data-expandable={expandable && src ? '' : undefined}
 >
 	{
