@@ -262,21 +262,16 @@ export function initExpandableArtefactos() {
 		/* El marco se ancla a la imagen, no al figure entero, para que el
 		   botón quede centrado sobre ella y no sobre el conjunto con el
 		   figcaption. Si el artefacto trae lienzo se usa ese —lleve una
-		   página o dos—; si trae varios, que son piezas apiladas, cada uno
-		   se amplía por su cuenta. Sin lienzo se envuelve la imagen suelta. */
-		const frames = [...figure.querySelectorAll<HTMLElement>('.artefacto-lienzo')];
-		if (frames.length === 0) {
+		   página o dos—; si no, se envuelve la imagen suelta. */
+		let frame = figure.querySelector<HTMLElement>('.artefacto-lienzo');
+		if (!frame) {
 			const image = figure.querySelector('img');
 			if (!image) return;
 			const wrapper = document.createElement('div');
 			image.replaceWith(wrapper);
 			wrapper.appendChild(image);
-			frames.push(wrapper);
+			frame = wrapper;
 		}
-		frames.forEach((frame) => montar(figure, frame));
-	});
-
-	function montar(figure: HTMLElement, frame: HTMLElement) {
 		frame.classList.add('expand-frame');
 		/* La lupa se puede desactivar por artefacto. El atributo se copia al
 		   lienzo para que el clon del overlay lo herede al clonarse, sin
@@ -310,5 +305,5 @@ export function initExpandableArtefactos() {
 			frame.classList.add('is-visible');
 		});
 		frame.addEventListener('mouseleave', () => grace.release());
-	}
+	});
 }

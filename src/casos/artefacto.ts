@@ -25,27 +25,3 @@ export interface Artefacto {
 	/* Intercalado entre párrafos en lugar de en la columna de artefactos. */
 	enProsa?: boolean;
 }
-
-/*
- * Una de las imágenes de un artefacto apilado. Cada pieza lleva sus
- * medidas porque no tienen por qué coincidir más que en el ancho.
- */
-export interface Pieza {
-	archivo: string;
-	ancho: number;
-	alto: number;
-}
-
-/*
- * Varias imágenes, una debajo de otra, en una sola figura con un solo
- * pie. A diferencia de las páginas enfrentadas, cada pieza es una imagen
- * por derecho propio: lleva su alt y se amplía por separado. Se pegan
- * sin hueco; si hace falta divisoria, la trae el dibujo.
- */
-export interface ArtefactoApilado {
-	piezas: Pieza[];
-	expandible?: boolean;
-	sinLupa?: boolean;
-	zoom?: number;
-	enProsa?: boolean;
-}

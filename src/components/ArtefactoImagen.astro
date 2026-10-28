@@ -1,8 +1,7 @@
 ---
 /*
- * Un artefacto de caso: el marco gris con su imagen —o sus dos páginas,
- * o varias piezas apiladas—, servida como estático del build (ver
- * `lib/media.ts`).
+ * Un artefacto de caso: el marco gris con su imagen —o sus dos páginas—,
+ * servida como estático del build (ver `lib/media.ts`).
  *
  * El montaje (qué archivo, qué medidas, si se amplía y con qué lupa)
  * vive en el `artefactos.ts` de cada caso, uno solo para los dos
@@ -11,12 +10,11 @@
  */
 import { media } from '../lib/media';
 import { idiomaDe } from '../i18n/idiomas';
-import type { Artefacto, ArtefactoApilado } from '../casos/artefacto';
+import type { Artefacto } from '../casos/artefacto';
 
 interface Props {
-	artefacto: Artefacto | ArtefactoApilado;
-	/* Uno por pieza cuando el artefacto es apilado, en el mismo orden. */
-	alt: string | string[];
+	artefacto: Artefacto;
+	alt: string;
 	pie?: string;
 	/*
 	 * La primera imagen del caso asoma en la ventana nada más abrir y es
@@ -30,26 +28,10 @@ interface Props {
 const { artefacto, alt, pie, prioritaria = false } = Astro.props;
 const idioma = idiomaDe(Astro.url);
 
-/* Apilado: un lienzo por pieza, cada una con su alt, y solo la primera
-   puede ser la prioritaria. */
-const piezas =
-	'piezas' in artefacto
-		? artefacto.piezas.map((pieza, indice) => ({
-				...pieza,
-				src: media(pieza.archivo, idioma),
-				alt: Array.isArray(alt) ? (alt[indice] ?? '') : alt,
-				prioritaria: prioritaria && indice === 0,
-			}))
-		: null;
-
-const paginas =
-	'piezas' in artefacto
-		? []
-		: (Array.isArray(artefacto.archivo) ? artefacto.archivo : [artefacto.archivo]).map((archivo) =>
-				media(archivo, idioma),
-			);
+const paginas = (Array.isArray(artefacto.archivo) ? artefacto.archivo : [artefacto.archivo]).map(
+	(archivo) => media(archivo, idioma),
+);
 const dobles = paginas.length > 1;
-const altUnico = Array.isArray(alt) ? alt.join(' ') : alt;
 ---
 
 <figure
@@ -66,42 +48,24 @@ const altUnico = Array.isArray(alt) ? alt.join(' ') : alt;
 
 	    Decodificar un SVG de este tamaño bloquea el hilo principal, así
 	    que todas menos la prioritaria se decodifican aparte. */}
-	{
-		piezas ? (
-			/* Cada pieza en su propio lienzo: así `expand.ts` le pone su
-			   botón y la amplía sola. */
-			piezas.map((pieza) => (
-				<div class="artefacto-lienzo artefacto-lienzo-apilado">
+	<div class="artefacto-lienzo" role={dobles ? 'img' : undefined} aria-label={dobles ? alt : undefined}>
+		{
+			paginas.map((src, indice) => (
+				<>
+					{indice > 0 && <span class="artefacto-separador" />}
 					<img
-						src={pieza.src}
-						alt={pieza.alt}
-						width={pieza.ancho}
-						height={pieza.alto}
-						loading={pieza.prioritaria ? 'eager' : 'lazy'}
-						fetchpriority={pieza.prioritaria ? 'high' : undefined}
-						decoding={pieza.prioritaria ? 'sync' : 'async'}
+						src={src}
+						alt={dobles ? '' : alt}
+						width={artefacto.ancho}
+						height={artefacto.alto}
+						loading={prioritaria ? 'eager' : 'lazy'}
+						fetchpriority={prioritaria ? 'high' : undefined}
+						decoding={prioritaria ? 'sync' : 'async'}
 					/>
-				</div>
+				</>
 			))
-		) : (
-			<div class="artefacto-lienzo" role={dobles ? 'img' : undefined} aria-label={dobles ? altUnico : undefined}>
-				{paginas.map((src, indice) => (
-					<>
-						{indice > 0 && <span class="artefacto-separador" />}
-						<img
-							src={src}
-							alt={dobles ? '' : altUnico}
-							width={'ancho' in artefacto ? artefacto.ancho : undefined}
-							height={'alto' in artefacto ? artefacto.alto : undefined}
-							loading={prioritaria ? 'eager' : 'lazy'}
-							fetchpriority={prioritaria ? 'high' : undefined}
-							decoding={prioritaria ? 'sync' : 'async'}
-						/>
-					</>
-				))}
-			</div>
-		)
-	}
+		}
+	</div>
 
 	{pie && <figcaption class="caption">{pie}</figcaption>}
 </figure>
