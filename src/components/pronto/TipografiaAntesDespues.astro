@@ -22,7 +22,7 @@
 
  *
  * Los textos que son voz del caso (título, líneas de datos, rótulos del
- * selector, marca de altura y pie) llegan de la página; el bloque es de
+ * selector y pie) llegan de la página; el bloque es de
  * Panorama y va siempre en inglés.
  */
 import '../../styles/pronto-tipografia.css';
@@ -37,11 +37,10 @@ interface Props {
 	rotuloDespues: string;
 	lineaAntes: string;
 	lineaDespues: string;
-	marca: string;
 	pie: string;
 }
 
-const { montaje, titulo, rotuloAntes, rotuloDespues, lineaAntes, lineaDespues, marca, pie } = Astro.props;
+const { montaje, titulo, rotuloAntes, rotuloDespues, lineaAntes, lineaDespues, pie } = Astro.props;
 
 const estados = [
 	{ estado: 'antes', rotulo: rotuloAntes, linea: lineaAntes },
@@ -59,7 +58,6 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 >
 	<div
 		class="artefacto-lienzo tipo-lienzo"
-		data-estado="antes"
 		style={`--tipo-ancho-real: ${anchoReal}px; --tipo-margen: ${montaje.margen}px`}
 	>
 		<div class="tipo-panel">
@@ -101,14 +99,7 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 							<span class="tipo-rotulo-linea">{linea}</span>
 						</p>
 						<div class="tipo-escala">
-							<div class="tipo-bloque">
-								<BloqueInforme estado={estado} />
-								{estado === 'antes' && (
-									<div class="tipo-marca" aria-hidden="true" data-tipo-marca hidden>
-										<span class="tipo-marca-etiqueta">{marca}</span>
-									</div>
-								)}
-							</div>
+							<BloqueInforme estado={estado} />
 						</div>
 					</div>
 				))
@@ -132,6 +123,11 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 	}
 
 	.tipo-panel {
+		/* De la cabecera, o del rótulo sin JS, a la tarjeta del bloque. Va
+		   fuera de la zona escalada, así que mide 24 a cualquier escala.
+		   tokens.css no tiene un espaciado de 24 con nombre. */
+		--tipo-separacion: 24px;
+
 		display: flex;
 		flex-direction: column;
 		container-type: inline-size;
@@ -144,7 +140,7 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px 24px;
-		padding: 16px 16px 0;
+		padding: 16px 16px var(--tipo-separacion);
 	}
 
 	.tipo-cabecera-textos {
@@ -256,7 +252,12 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 		flex-direction: column;
 		gap: 4px;
 		margin: 0;
-		padding: 16px 16px 0;
+		padding: 0 16px var(--tipo-separacion);
+	}
+
+	/* El segundo rótulo va tras la primera tarjeta, no tras la cabecera. */
+	.tipo-estado + .tipo-estado .tipo-rotulo {
+		padding-top: 16px;
 	}
 
 	.tipo-rotulo[hidden] {
@@ -278,55 +279,16 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 
 	.tipo-escala {
 		width: var(--tipo-ancho-real);
-		padding: var(--tipo-margen);
+		/* Sin margen arriba: la separación con la cabecera es la de
+		   arriba, sin escalar. */
+		padding: 0 var(--tipo-margen) var(--tipo-margen);
 		box-sizing: border-box;
 		zoom: var(--tipo-escala);
 	}
 
-	.tipo-bloque {
-		position: relative;
-	}
-
-	/*
-	 * Dónde acababa el bloque antes. La altura la mide el script, sin
-	 * escalar y con la fuente ya cargada, y como va dentro de la zona
-	 * escalada, escala con ella. La línea va en el naranja de acento y la
-	 * etiqueta en el naranja oscuro, que es el que da contraste.
-	 */
-	.tipo-marca {
-		position: absolute;
-		top: calc(var(--tipo-altura-antes, 0px) - 1px);
-		left: 0;
-		width: 100%;
-		border-top: 1px dashed var(--color-accent);
-		opacity: 0;
-		pointer-events: none;
-		transition: opacity 200ms cubic-bezier(0.65, 0, 0.35, 1);
-	}
-
-	.tipo-marca[hidden] {
-		display: none;
-	}
-
-	.tipo-lienzo[data-estado='despues'] .tipo-marca {
-		opacity: 1;
-	}
-
-	.tipo-marca-etiqueta {
-		position: absolute;
-		right: 16px;
-		bottom: 3px;
-		font-family: var(--font-sans);
-		font-size: 0.6875rem; /* 11px */
-		line-height: normal;
-		color: var(--orange-700);
-		white-space: nowrap;
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.tipo-selector-fondo,
-		.tipo-opcion,
-		.tipo-marca {
+		.tipo-opcion {
 			transition: none;
 		}
 	}

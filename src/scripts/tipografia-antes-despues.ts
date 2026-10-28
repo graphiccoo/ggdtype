@@ -24,7 +24,7 @@ function controlar(lienzo: HTMLElement, anchoReal: number) {
 	const bloque = lienzo.querySelector<HTMLElement>('[data-bt]');
 	const linea = lienzo.querySelector<HTMLElement>('[data-tipo-linea]');
 	const selector = lienzo.querySelector<HTMLElement>('[data-tipo-selector]');
-	if (!bloque || !linea || !selector) return null;
+	if (!bloque || !linea || !selector) return;
 	const botones = [...selector.querySelectorAll<HTMLButtonElement>('button[data-valor]')];
 
 	const escala = () => bloque.getBoundingClientRect().width / anchoReal || 1;
@@ -58,7 +58,6 @@ function controlar(lienzo: HTMLElement, anchoReal: number) {
 			boton.setAttribute('aria-pressed', String(activo));
 		});
 		selector.dataset.activo = estado;
-		lienzo.dataset.estado = estado;
 		linea.textContent = (estado === 'antes' ? linea.dataset.antes : linea.dataset.despues) ?? '';
 		if (bloque.dataset.estado === estado) return;
 
@@ -79,11 +78,6 @@ function controlar(lienzo: HTMLElement, anchoReal: number) {
 	botones.forEach((boton) =>
 		boton.addEventListener('click', () => poner(boton.dataset.valor as Estado)),
 	);
-
-	return {
-		/* La marca va donde acaba el bloque antes. */
-		medirMarca: () => lienzo.style.setProperty('--tipo-altura-antes', `${alturaEn('antes')}px`),
-	};
 }
 
 function montar(figura: HTMLElement) {
@@ -98,16 +92,10 @@ function montar(figura: HTMLElement) {
 	figura.querySelector('[data-tipo-estado="despues"]')?.remove();
 	figura.querySelectorAll('[data-tipo-rotulo]').forEach((rotulo) => rotulo.remove());
 	figura
-		.querySelectorAll<HTMLElement>('[data-tipo-linea], [data-tipo-selector], [data-tipo-marca]')
+		.querySelectorAll<HTMLElement>('[data-tipo-linea], [data-tipo-selector]')
 		.forEach((nodo) => (nodo.hidden = false));
 
-	const pagina = controlar(lienzo, anchoReal);
-	if (!pagina) return;
-
-	/* Con la del sistema la altura es otra: se vuelve a medir cuando la
-	   fuente ha llegado. */
-	pagina.medirMarca();
-	document.fonts.ready.then(pagina.medirMarca);
+	controlar(lienzo, anchoReal);
 }
 
 export function montarTipografia() {
