@@ -82,7 +82,7 @@ const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
-	pronto: { arañas: 0, tarjetas: 0, figuras: 6, artefactos: 4, pdf: 0, vídeos: 0, huecos: 1, traducidos: 4 },
+	pronto: { arañas: 0, tarjetas: 0, figuras: 6, artefactos: 5, pdf: 0, vídeos: 0, huecos: 0, traducidos: 5 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -512,9 +512,9 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 		`${ruta} → ${secciones} secciones, ${pies} pies, ${enProsa} entre párrafos${bien ? '' : ' · se esperaban 6, 6 y 4'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
 	);
 
-	/* Las cuatro figuras con imagen, en orden: el 00 entre sus dos párrafos
+	/* Las cinco figuras con imagen, en orden: el 00 entre sus dos párrafos
 	   de la sección 1, el 01b justo detrás del 01, sin nada en medio, y
-	   después el 03. */
+	   después el 03 y el 04. */
 	const ingles = ruta.startsWith('/en/');
 	/* Sin otro `<figure` dentro: los comentarios del CSS en línea nombran
 	   la etiqueta, y la coincidencia empezaría allí. */
@@ -522,7 +522,7 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 		/<img\b[^>]*src="[^"]*\/Artefacto_/.test(m[0]),
 	);
 	const seguidas =
-		figuras.length === 4 && /^\s*$/.test(cuerpo.slice(figuras[1].index + figuras[1][0].length, figuras[2].index));
+		figuras.length === 5 && /^\s*$/.test(cuerpo.slice(figuras[1].index + figuras[1][0].length, figuras[2].index));
 	const antes = figuras[0] ? cuerpo.slice(0, figuras[0].index) : '';
 	const despues = figuras[0] ? cuerpo.slice(figuras[0].index + figuras[0][0].length) : '';
 	const enSuSitio =
@@ -548,6 +548,7 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 		{ archivo: `Artefacto_01${ingles ? '.en' : ''}.svg`, medidas: '951×600', carga: 'lazy/async', ...comun },
 		{ archivo: `Artefacto_01b${ingles ? '.en' : ''}.svg`, medidas: '951×325', carga: 'lazy/async', ...comun },
 		{ archivo: `Artefacto_03${ingles ? '.en' : ''}.svg`, medidas: '951×391', carga: 'lazy/async', ...comun },
+		{ archivo: `Artefacto_04${ingles ? '.en' : ''}.svg`, medidas: '951×490', carga: 'lazy/async', ...comun },
 	];
 	const figurasBien = seguidas && enSuSitio && JSON.stringify(vistas) === JSON.stringify(esperadas);
 	linea(

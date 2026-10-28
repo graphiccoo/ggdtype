@@ -1,11 +1,10 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import '../../styles/roboto.css';
-import Artefacto from '../../components/Artefacto.astro';
 import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
 import Seccion from '../../components/Seccion.astro';
 import TipografiaAntesDespues from '../../components/pronto/TipografiaAntesDespues.astro';
-import { ARTEFACTOS, HUECOS, TIPOGRAFIA } from '../../casos/pronto';
+import { ARTEFACTOS, TIPOGRAFIA } from '../../casos/pronto';
 
 const meta = [
 	{ label: 'Rol', value: 'Product Designer' },
@@ -21,8 +20,7 @@ const meta = [
 ];
 
 /* El 00 va en la sección 1. El 01 y el 01b son dos figuras seguidas. El
-   02 es el bloque del informe en HTML, sin alt porque no es una imagen.
-   El 04 es todavía un hueco: el alt describe lo que irá, provisional. */
+   02 es el bloque del informe en HTML, sin alt porque no es una imagen. */
 const artefacto0Alt =
 	'Diagrama de Venn con dos círculos. Velocidad, cada vez había que diseñar todos los elementos de la pantalla o reutilizar diseños. Consistencia, las decisiones de diseño se tomaban sin dejar constancia. En la intersección, todo se hacía de nuevo.';
 const artefacto1Alt =
@@ -31,9 +29,9 @@ const artefacto1bAlt =
 	'Las otras diez familias de la paleta, Secondary, Neutral, Error, Green, Yellow, Purple, Orange, Aqua, Pink y Brown, cada una con sus once tonos del 10 al 99. Tres casillas están vacías, Error 10, Green 99 y Orange 99.';
 const artefacto3Alt =
 	'Comparación del azul principal en un botón y en un enlace. El azul antiguo, #1681F9, da un contraste de 3,79:1 con texto blanco y como texto sobre blanco. El nuevo, #1075E1, da 4,51:1 en los dos casos. AA pide 4,5:1.';
-const artefacto4Alt = 'Los componentes de Pronto, agrupados según su propósito.';
+const artefacto4Alt =
+	'Tabla de seis roles de color con su nombre en Figma, su variable en código y el tono que toman en tema claro y oscuro. Primary, 50 y 80. On Primary, blanco y 20. Container, 90 y 30. On Container, 10 y 90. Error, 40 y 80. On Error, blanco y 20.';
 
-const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 ---
 
 <CaseLayout
@@ -157,12 +155,10 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			componentes. En desarrollo, un Storybook que montamos con las dos desarrolladoras de front,
 			donde el equipo iba a buscar el código ya hecho para reutilizarlo.
 		</p>
-		<Artefacto
-			label="Artefacto 04: los componentes"
-			height={alto(HUECOS.componentes)}
-			enProsa={HUECOS.componentes.enProsa}
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.roles}
 			alt={artefacto4Alt}
-			pie="Los componentes de Pronto, ordenados por propósito."
+			pie="Los roles de color se llamaban igual en Figma y en código."
 		/>
 		<p>
 			No se lanzó de una vez. Era una plataforma con muchos años de vida y mucho que cambiar, así que
