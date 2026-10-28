@@ -29,6 +29,7 @@ const PAGINAS = {
 		'/about',
 		'/otros-trabajos',
 		'/casos/perfiles',
+		'/casos/pronto',
 		'/casos/informes-automaticos',
 		'/casos/type-specimen-generator',
 	],
@@ -37,6 +38,7 @@ const PAGINAS = {
 		'/en/about',
 		'/en/other-work',
 		'/en/cases/profiles',
+		'/en/cases/pronto',
 		'/en/cases/automated-reports',
 		'/en/cases/type-specimen-generator',
 	],
@@ -53,6 +55,7 @@ const EQUIVALENTES = {
 	'/about': '/en/about',
 	'/otros-trabajos': '/en/other-work',
 	'/casos/perfiles': '/en/cases/profiles',
+	'/casos/pronto': '/en/cases/pronto',
 	'/casos/informes-automaticos': '/en/cases/automated-reports',
 	'/casos/type-specimen-generator': '/en/cases/type-specimen-generator',
 };
@@ -79,13 +82,16 @@ const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
+	pronto: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 0, pdf: 0, vídeos: 0, huecos: 4, traducidos: 0 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
 		? MONTAJE.perfiles
 		: /type-specimen-generator/.test(ruta)
 			? MONTAJE.tsg
-			: MONTAJE.informe;
+			: /pronto/.test(ruta)
+				? MONTAJE.pronto
+				: MONTAJE.informe;
 
 /* Las dos direcciones de la pantalla de acceso, que ya no existe, con y
    sin barra final. */
@@ -367,16 +373,21 @@ for (const [idioma, rutas] of Object.entries(PAGINAS)) {
 
 /*
  * El panel de portadas de la home: la fila de cada caso lleva a su
- * página en el idioma de la home, sin rodeos.
+ * página en el idioma de la home, sin rodeos, y en este orden: los tres
+ * casos de Panorama seguidos y el proyecto personal al final.
  */
+const ORDEN_FILAS = {
+	'/': ['/casos/informes-automaticos', '/casos/perfiles', '/casos/pronto', '/casos/type-specimen-generator'],
+	'/en/': ['/en/cases/automated-reports', '/en/cases/profiles', '/en/cases/pronto', '/en/cases/type-specimen-generator'],
+};
 console.log('\nFilas de casos en la portada');
 for (const portada of ['/', '/en/']) {
 	const { cuerpo } = await html(portada);
 	const filas = [...cuerpo.matchAll(/<a[^>]*class="home-row"[^>]*href="([^"]+)"|<a[^>]*href="([^"]+)"[^>]*class="home-row"/g)].map(
 		(m) => m[1] ?? m[2],
 	);
-	const esperadas = CASOS.filter((ruta) => esDeIdioma(ruta, portada === '/' ? 'es' : 'en'));
-	const bien = esperadas.every((ruta) => filas.includes(ruta)) && filas.length === esperadas.length;
+	const esperadas = ORDEN_FILAS[portada];
+	const bien = filas.join() === esperadas.join();
 	linea(bien, `${portada} → ${filas.join(', ') || '(ninguna)'}${bien ? '' : ` · se esperaba ${esperadas.join(', ')}`}`);
 
 	/* Ninguna fila abre un overlay: todas son enlaces y la página no
@@ -387,6 +398,19 @@ for (const portada of ['/', '/en/']) {
 	linea(
 		todas > 0 && sinEnlace === 0 && dialogos === 0 && !/data-obras|aria-haspopup/.test(cuerpo),
 		`${portada} → ${todas} filas, todas enlaces${sinEnlace ? ` · ${sinEnlace} SIN ENLACE` : ''}${dialogos ? ` · ${dialogos} DIÁLOGO(S)` : ', ningún overlay'}`,
+	);
+
+	/* La portada de Pronto: su abstracción sobre el aura violeta, emparejada
+	   con su fila por la ruta del idioma. */
+	const rutaPronto = portada === '/' ? '/casos/pronto' : '/en/cases/pronto';
+	const caja = cuerpo.match(new RegExp(`data-para="${rutaPronto}"[\\s\\S]*?<p class="portada-titulo[^>]*>([^<]*)`));
+	const tituloPronto = portada === '/' ? 'Pronto, el sistema de diseño de Panorama' : 'Pronto, Panorama&#39;s design system';
+	const conAura = !!caja && /class="portada portada-pronto/.test(caja[0]);
+	const conSvg = !!caja && /<img[^>]*src="[^"]*Portada_Pronto[^"]*\.svg/.test(caja[0]);
+	const titulo = caja?.[1].trim();
+	linea(
+		conAura && conSvg && (titulo === tituloPronto || titulo === tituloPronto.replace('&#39;', "'")),
+		`${portada} → portada de Pronto${conAura ? ' · aura violeta' : ' · SIN portada-pronto'}${conSvg ? ' · Portada_Pronto.svg' : ' · SIN SVG'} · «${titulo ?? '(sin título)'}»`,
 	);
 }
 
@@ -461,6 +485,27 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) 
 	linea(
 		secciones === 7 && pies === 4 && tarjetas === 4 && rayas === 0,
 		`${ruta} → ${secciones} secciones, ${pies} pies, ${tarjetas} tarjetas${secciones === 7 && pies === 4 && tarjetas === 4 ? '' : ' · se esperaban 7, 4 y 4'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
+	);
+}
+
+/*
+ * Pronto: seis secciones con cuatro pies, uno por artefacto, los cuatro
+ * todavía en gris, dos de ellos entre párrafos. Sin raya larga en el
+ * texto de ningún idioma.
+ */
+console.log('\nPronto');
+for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
+	const { cuerpo } = await html(ruta);
+	const secciones = cuenta(cuerpo, /<h2 /g);
+	const pies = cuenta(cuerpo, /<figcaption class="caption"/g);
+	const enProsa = cuenta(cuerpo, /<figure[^>]*class="[^"]*\bartefacto-en-prosa\b/g);
+	const cuerpoHtml = cuerpo.match(/<body[\s\S]*<\/body>/)?.[0] ?? cuerpo;
+	const texto = cuerpoHtml.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+	const rayas = cuenta(texto, /—/g);
+	const bien = secciones === 6 && pies === 4 && enProsa === 2;
+	linea(
+		bien && rayas === 0,
+		`${ruta} → ${secciones} secciones, ${pies} pies, ${enProsa} entre párrafos${bien ? '' : ' · se esperaban 6, 4 y 2'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
 	);
 }
 
