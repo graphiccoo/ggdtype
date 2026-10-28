@@ -24,7 +24,7 @@ export const projects: Project[] = [
 		href: '/casos/perfiles',
 	},
 	{
-		title: { es: 'Pronto', en: 'Pronto' },
+		title: { es: 'Pronto, sistema de diseño', en: 'Pronto, design system' },
 		label: { es: 'Panorama', en: 'Panorama' },
 		year: '2023 - 2025',
 		href: '/casos/pronto',
