@@ -10,11 +10,6 @@ import { prefersReducedMotion } from './scroll';
  * un botón Expand y abre el único overlay de la página. El overlay lee la
  * imagen y el alt del artefacto que lo invoca, así que dar de alta un
  * artefacto nuevo no obliga a tocar este archivo.
- *
- * La copia del overlay es un clon, sin los manejadores del original. Un
- * artefacto interactivo que necesite los suyos escucha en su <figure>:
- * `artefacto:ampliado` llega con la copia en `detail.copia` cuando ya está
- * en el overlay, y `artefacto:cerrado`, justo antes de retirarla.
  */
 
 const FADE = 200; /* apertura y cierre del overlay */
@@ -51,7 +46,6 @@ export function initExpandableArtefactos() {
 	const closeButton: HTMLButtonElement = posibleCierre;
 
 	let trigger: HTMLButtonElement | null = null;
-	let figura: HTMLElement | null = null;
 	let closingTimer = 0;
 	let isClosing = false;
 
@@ -84,10 +78,8 @@ export function initExpandableArtefactos() {
 		isClosing = false;
 
 		dialog.querySelector('.expand-content')?.remove();
-		const copia = compose(frame);
-		dialog.insertBefore(copia, closeButton);
+		dialog.insertBefore(compose(frame), closeButton);
 		trigger = source;
-		figura = frame.closest('figure');
 
 		if (!wasOpen) {
 			scroll.lock();
@@ -95,7 +87,6 @@ export function initExpandableArtefactos() {
 			dialog.showModal();
 		}
 		closeButton.focus();
-		figura?.dispatchEvent(new CustomEvent('artefacto:ampliado', { detail: { copia } }));
 
 		if (prefersReducedMotion()) {
 			dialog.classList.add('is-open');
@@ -112,8 +103,6 @@ export function initExpandableArtefactos() {
 			isClosing = false;
 			dialog.close();
 			scroll.unlock();
-			figura?.dispatchEvent(new CustomEvent('artefacto:cerrado'));
-			figura = null;
 			dialog.querySelector('.expand-content')?.remove();
 			hideLens();
 			trigger?.focus();

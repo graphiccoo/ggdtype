@@ -19,10 +19,7 @@
  * otro, escalados igual, cada uno con su rótulo y su línea de datos. El
  * script deja uno solo, destapa el selector y lleva la línea de datos a la
  * cabecera, para que el bloque exista una sola vez en el DOM.
- *
- * Se amplía como las demás figuras, sin lupa: el diálogo compartido clona
- * el lienzo y el script de esta figura cablea el selector de la copia,
- * que ahí va a tamaño real.
+
  *
  * Los textos que son voz del caso (título, líneas de datos, rótulos del
  * selector, marca de altura y pie) llegan de la página; el bloque es de
@@ -32,9 +29,9 @@ import '../../styles/pronto-tipografia.css';
 import BloqueInforme from './BloqueInforme.astro';
 
 interface Props {
-	/* Del montaje del caso: el ancho real del bloque, el margen blanco que
-	   lo rodea dentro del lienzo y si se amplía. */
-	montaje: { ancho: number; margen: number; expandible: boolean; sinLupa: boolean };
+	/* Del montaje del caso: el ancho real del bloque y el margen blanco que
+	   lo rodea dentro del lienzo. */
+	montaje: { ancho: number; margen: number };
 	titulo: string;
 	rotuloAntes: string;
 	rotuloDespues: string;
@@ -59,8 +56,6 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 	class="artefacto-figura col-artifact tipo"
 	data-tipo
 	data-tipo-ancho={montaje.ancho}
-	data-expandable={montaje.expandible ? '' : undefined}
-	data-no-zoom={montaje.sinLupa ? '' : undefined}
 >
 	<div
 		class="artefacto-lienzo tipo-lienzo"
@@ -123,12 +118,7 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 	<figcaption class="caption">{pie}</figcaption>
 </figure>
 
-<style is:global>
-	/*
-	 * Global y no scoped: el diálogo de ampliar clona el lienzo fuera de la
-	 * figura, y la copia tiene que seguir llevando estos estilos.
-	 */
-
+<style>
 	/* El factor de escala como número. Registrada para que se calcule en el
 	   contenedor, sin escalar, y llegue ya resuelta a la zona escalada. */
 	@property --tipo-escala {
@@ -331,34 +321,6 @@ const anchoReal = montaje.ancho + montaje.margen * 2;
 		line-height: normal;
 		color: var(--orange-700);
 		white-space: nowrap;
-	}
-
-	/*
-	 * Ampliado: la copia del lienzo, a tamaño real. El diálogo compartido
-	 * ajusta su contenido al alto de la ventana; este no cabe, así que
-	 * aquí el diálogo se desplaza y el botón de cerrar se queda a la vista.
-	 */
-	.expand:has(> .tipo-lienzo) {
-		align-items: safe center;
-		justify-content: safe center;
-		overflow: auto;
-	}
-
-	.expand-content.tipo-lienzo {
-		width: max-content;
-	}
-
-	.expand-content.tipo-lienzo .tipo-panel {
-		width: var(--tipo-ancho-real);
-	}
-
-	.expand-content.tipo-lienzo .tipo-escala {
-		zoom: 1;
-	}
-
-	.expand:has(> .tipo-lienzo) .expand-close {
-		position: sticky;
-		bottom: 0;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

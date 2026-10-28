@@ -14,17 +14,13 @@
  * de la zona escalada se escala también. Por eso todas las alturas se
  * guardan sin escalar: lo medido entre el factor, que es el ancho pintado
  * del bloque entre su ancho real.
- *
- * El mismo control sirve para la figura de la página y para su copia en
- * el diálogo de ampliar: lo que se cambia en la copia pasa a la página,
- * así que al cerrar se queda.
  */
 
 type Estado = 'antes' | 'despues';
 
 const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function controlar(lienzo: HTMLElement, anchoReal: number, alCambiar?: (estado: Estado) => void) {
+function controlar(lienzo: HTMLElement, anchoReal: number) {
 	const bloque = lienzo.querySelector<HTMLElement>('[data-bt]');
 	const linea = lienzo.querySelector<HTMLElement>('[data-tipo-linea]');
 	const selector = lienzo.querySelector<HTMLElement>('[data-tipo-selector]');
@@ -55,7 +51,7 @@ function controlar(lienzo: HTMLElement, anchoReal: number, alCambiar?: (estado: 
 		if (evento.target === bloque && evento.propertyName === 'height') bloque.style.height = '';
 	});
 
-	const poner = (estado: Estado, animar = true) => {
+	const poner = (estado: Estado) => {
 		botones.forEach((boton) => {
 			const activo = boton.dataset.valor === estado;
 			boton.classList.toggle('is-activo', activo);
@@ -68,7 +64,7 @@ function controlar(lienzo: HTMLElement, anchoReal: number, alCambiar?: (estado: 
 
 		const desde = bloque.getBoundingClientRect().height / escala();
 		const hasta = alturaEn(estado);
-		if (!animar || reducido() || Math.abs(desde - hasta) < 0.5) {
+		if (reducido() || Math.abs(desde - hasta) < 0.5) {
 			bloque.style.height = '';
 			bloque.dataset.estado = estado;
 			return;
@@ -81,18 +77,11 @@ function controlar(lienzo: HTMLElement, anchoReal: number, alCambiar?: (estado: 
 	};
 
 	botones.forEach((boton) =>
-		boton.addEventListener('click', () => {
-			const estado = boton.dataset.valor as Estado;
-			poner(estado);
-			alCambiar?.(estado);
-		}),
+		boton.addEventListener('click', () => poner(boton.dataset.valor as Estado)),
 	);
 
 	return {
-		poner,
-		estado: () => bloque.dataset.estado as Estado,
-		/* La marca va donde acaba el bloque antes. Se guarda en el lienzo
-		   para que la copia del diálogo la herede al clonarse. */
+		/* La marca va donde acaba el bloque antes. */
 		medirMarca: () => lienzo.style.setProperty('--tipo-altura-antes', `${alturaEn('antes')}px`),
 	};
 }
@@ -119,22 +108,6 @@ function montar(figura: HTMLElement) {
 	   fuente ha llegado. */
 	pagina.medirMarca();
 	document.fonts.ready.then(pagina.medirMarca);
-
-	/* La copia del diálogo llega con el estado de la página, pero sin
-	   manejadores y quizá con una altura a medio animar. */
-	figura.addEventListener('artefacto:ampliado', (evento) => {
-		const copia = (evento as CustomEvent<{ copia: HTMLElement }>).detail.copia;
-		copia.querySelector<HTMLElement>('[data-bt]')?.style.removeProperty('height');
-		const ampliada = controlar(copia, anchoReal, (estado) => pagina.poner(estado, false));
-		ampliada?.poner(pagina.estado(), false);
-		/* La marca heredada se midió reducida, y a tamaño real Chrome
-		   redondea las líneas de otra manera: se mide otra vez aquí. */
-		ampliada?.medirMarca();
-		/* El foco está en cerrar, que va al final: el diálogo se abre por
-		   arriba, con el botón fijo al pie a la vista. */
-		const dialogo = copia.closest('dialog');
-		if (dialogo) dialogo.scrollTop = 0;
-	});
 }
 
 export function montarTipografia() {

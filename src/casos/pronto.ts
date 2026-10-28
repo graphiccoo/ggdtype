@@ -17,9 +17,9 @@ export const ARTEFACTOS = {
  * El 02 no es una imagen: es el bloque del informe reconstruido en HTML,
  * con un selector Antes | Después. Va en la columna normal: su tarjeta
  * mide 820 y, con 16 de margen blanco alrededor, se reduce hasta caber en
- * el lienzo como cualquier imagen. Se amplía a tamaño real, sin lupa.
+ * el lienzo como cualquier imagen. No se amplía.
  */
-export const TIPOGRAFIA = { ancho: 820, margen: 16, expandible: true, sinLupa: true } as const;
+export const TIPOGRAFIA = { ancho: 820, margen: 16 } as const;
 
 /*
  * Los que aún no tienen export: huecos grises con las medidas tentativas
