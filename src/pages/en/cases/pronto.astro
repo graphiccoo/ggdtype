@@ -1,8 +1,9 @@
 ---
 import CaseLayout from '../../../layouts/CaseLayout.astro';
 import Artefacto from '../../../components/Artefacto.astro';
+import ArtefactoImagen from '../../../components/ArtefactoImagen.astro';
 import Seccion from '../../../components/Seccion.astro';
-import { ARTEFACTOS } from '../../../casos/pronto';
+import { ARTEFACTOS, HUECOS } from '../../../casos/pronto';
 
 const meta = [
 	{ label: 'Role', value: 'Product Designer' },
@@ -17,10 +18,12 @@ const meta = [
 	},
 ];
 
-/* All four artefacts are still placeholders: the alt describes what will
-   go in each one. Captions and alts are provisional. */
+/* Artefact 01 is two pieces, each with its own alt. The other three are
+   still placeholders: the alt describes what will go in each, provisional. */
 const artefacto1Alt =
-	"Pronto's two colour layers. At the top, the tonal palette, with each colour family in eleven steps. Below, the roles that use those tones, such as background, text and container, in light and dark themes.";
+	'Tonal ramp of the Primary family, from white to 10. On the left, the light theme roles and the tone each points to, Primary 50, On Primary white, Container 90 and On Container 10. On the right, the same roles in the dark theme, Primary 80, On Primary 20, Container 30 and On Container 90.';
+const artefacto1bAlt =
+	'The other ten families in the palette, Secondary, Neutral, Error, Green, Yellow, Purple, Orange, Aqua, Pink and Brown, each with its eleven tones from 10 to 99. Three cells are empty, Error 10, Green 99 and Orange 99.';
 const artefacto2Alt =
 	"The same report block in two versions. Before, with fourteen different combinations of weight, size, line height and letter spacing. After, with the system's eight named styles and more line height in the body.";
 const artefacto3Alt = "The platform's main blue before the change and Pronto's new blue.";
@@ -88,12 +91,11 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			second assigns those tones to specific roles (background, text, container), with a version for
 			light and dark themes.
 		</p>
-		<Artefacto
-			label="Artefact 01: the two colour layers"
-			height={alto(ARTEFACTOS.color)}
-			enProsa={ARTEFACTOS.color.enProsa}
-			alt={artefacto1Alt}
-			pie="The two colour layers. Eleven tones per family and the roles that use them, in light and dark themes."
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.color}
+			alt={[artefacto1Alt, artefacto1bAlt]}
+			pie="The two layers of colour. Eleven tones per family and the roles that use them, in light and dark themes."
+			prioritaria
 		/>
 		<p>
 			The tokens weren't a complex alias system. They were, above all, an agreement on names, so
@@ -107,7 +109,7 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		<Artefacto
 			slot="artefactos"
 			label="Artefact 02: type before and after"
-			height={alto(ARTEFACTOS.tipografia)}
+			height={alto(HUECOS.tipografia)}
 			alt={artefacto2Alt}
 			pie="The same report block, before and after applying the system's styles."
 		/>
@@ -126,7 +128,7 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		<Artefacto
 			slot="artefactos"
 			label="Artefact 03: the blue, before and after"
-			height={alto(ARTEFACTOS.azul)}
+			height={alto(HUECOS.azul)}
 			alt={artefacto3Alt}
 			pie="The main blue, before and after the change."
 		/>
@@ -140,8 +142,8 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		</p>
 		<Artefacto
 			label="Artefact 04: the components"
-			height={alto(ARTEFACTOS.componentes)}
-			enProsa={ARTEFACTOS.componentes.enProsa}
+			height={alto(HUECOS.componentes)}
+			enProsa={HUECOS.componentes.enProsa}
 			alt={artefacto4Alt}
 			pie="Pronto's components, sorted by purpose."
 		/>

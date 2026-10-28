@@ -82,7 +82,7 @@ const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
-	pronto: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 0, pdf: 0, vídeos: 0, huecos: 4, traducidos: 0 },
+	pronto: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 0, huecos: 3, traducidos: 2 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -489,9 +489,11 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) 
 }
 
 /*
- * Pronto: seis secciones con cuatro pies, uno por artefacto, los cuatro
- * todavía en gris, dos de ellos entre párrafos. Sin raya larga en el
- * texto de ningún idioma.
+ * Pronto: seis secciones con cuatro pies, uno por artefacto, dos de ellos
+ * entre párrafos. El 01 son dos piezas apiladas en una figura, cada una
+ * en su lienzo, con su alt y su botón de ampliar: la primera es la
+ * imagen prioritaria de la página y la segunda se difiere. En inglés, las
+ * dos son el export traducido. Sin raya larga en el texto.
  */
 console.log('\nPronto');
 for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
@@ -506,6 +508,31 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 	linea(
 		bien && rayas === 0,
 		`${ruta} → ${secciones} secciones, ${pies} pies, ${enProsa} entre párrafos${bien ? '' : ' · se esperaban 6, 4 y 2'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
+	);
+
+	const ingles = ruta.startsWith('/en/');
+	const figura = cuerpo.match(/<figure[^>]*>(?:(?!<\/figure>)[\s\S])*?Artefacto_01\b[\s\S]*?<\/figure>/)?.[0] ?? '';
+	const lienzos = cuenta(figura, /class="artefacto-lienzo artefacto-lienzo-apilado"/g);
+	const imgs = [...figura.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+	const atributo = (img, nombre) => img.match(new RegExp(`\\b${nombre}="([^"]*)"`))?.[1];
+	const piezas = imgs.map((img) => ({
+		archivo: atributo(img, 'src')?.split('/').pop().replace(/\.[\w-]{8}(\.\w+)$/, '$1'),
+		alt: !!atributo(img, 'alt'),
+		medidas: `${atributo(img, 'width')}×${atributo(img, 'height')}`,
+		carga: `${atributo(img, 'loading')}/${atributo(img, 'decoding')}${atributo(img, 'fetchpriority') ? '/' + atributo(img, 'fetchpriority') : ''}`,
+	}));
+	const esperadas = [
+		{ archivo: `Artefacto_01${ingles ? '.en' : ''}.svg`, alt: true, medidas: '951×600', carga: 'eager/sync/high' },
+		{ archivo: `Artefacto_01b${ingles ? '.en' : ''}.svg`, alt: true, medidas: '951×325', carga: 'lazy/async' },
+	];
+	const piezasBien =
+		lienzos === 2 &&
+		/data-expandable/.test(figura) &&
+		/data-no-zoom/.test(figura) &&
+		JSON.stringify(piezas) === JSON.stringify(esperadas);
+	linea(
+		piezasBien,
+		`${ruta} → artefacto 01 en ${lienzos} lienzo(s) apilados · ${piezas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}${p.alt ? '' : ' SIN ALT'}`).join(' + ') || '(sin imágenes)'}${piezasBien ? '' : ` · se esperaba ${esperadas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}`).join(' + ')}, ampliable y sin lupa`}`,
 	);
 }
 

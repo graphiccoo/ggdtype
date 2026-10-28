@@ -1,8 +1,9 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
 import Artefacto from '../../components/Artefacto.astro';
+import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
 import Seccion from '../../components/Seccion.astro';
-import { ARTEFACTOS } from '../../casos/pronto';
+import { ARTEFACTOS, HUECOS } from '../../casos/pronto';
 
 const meta = [
 	{ label: 'Rol', value: 'Product Designer' },
@@ -17,10 +18,12 @@ const meta = [
 	},
 ];
 
-/* Los cuatro artefactos son todavía huecos: el alt describe lo que irá
-   en cada uno. Pies y alts provisionales. */
+/* El 01 son dos piezas, cada una con su alt. Los otros tres son todavía
+   huecos: el alt describe lo que irá en cada uno, provisional. */
 const artefacto1Alt =
-	'Las dos capas del color de Pronto. Arriba, la paleta tonal, con cada familia de color en once pasos. Debajo, los roles que usan esos tonos, como fondo, texto y contenedor, en tema claro y en tema oscuro.';
+	'Rampa tonal de la familia Primary, del blanco al 10. A la izquierda, los roles del tema claro y el tono al que apuntan, Primary 50, On Primary blanco, Container 90 y On Container 10. A la derecha, los mismos roles en tema oscuro, Primary 80, On Primary 20, Container 30 y On Container 90.';
+const artefacto1bAlt =
+	'Las otras diez familias de la paleta, Secondary, Neutral, Error, Green, Yellow, Purple, Orange, Aqua, Pink y Brown, cada una con sus once tonos del 10 al 99. Tres casillas están vacías, Error 10, Green 99 y Orange 99.';
 const artefacto2Alt =
 	'El mismo bloque del informe en dos versiones. Antes, con catorce combinaciones distintas de peso, tamaño, interlineado e interletraje. Después, con los ocho estilos con nombre del sistema y más interlineado en el cuerpo.';
 const artefacto3Alt = 'El azul principal de la plataforma antes del cambio y el azul nuevo de Pronto.';
@@ -88,12 +91,11 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			pasos. La segunda asigna esos tonos a roles concretos (fondo, texto, contenedor), con su versión
 			para tema claro y oscuro.
 		</p>
-		<Artefacto
-			label="Artefacto 01: las dos capas del color"
-			height={alto(ARTEFACTOS.color)}
-			enProsa={ARTEFACTOS.color.enProsa}
-			alt={artefacto1Alt}
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.color}
+			alt={[artefacto1Alt, artefacto1bAlt]}
 			pie="Las dos capas del color. Once tonos por familia y los roles que los usan, en tema claro y oscuro."
+			prioritaria
 		/>
 		<p>
 			Los tokens no eran un sistema de alias complejo. Eran, sobre todo, un acuerdo de nombres para
@@ -107,7 +109,7 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		<Artefacto
 			slot="artefactos"
 			label="Artefacto 02: antes y después tipográfico"
-			height={alto(ARTEFACTOS.tipografia)}
+			height={alto(HUECOS.tipografia)}
 			alt={artefacto2Alt}
 			pie="El mismo bloque del informe, antes y después de aplicar los estilos del sistema."
 		/>
@@ -127,7 +129,7 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		<Artefacto
 			slot="artefactos"
 			label="Artefacto 03: el azul, antes y después"
-			height={alto(ARTEFACTOS.azul)}
+			height={alto(HUECOS.azul)}
 			alt={artefacto3Alt}
 			pie="El azul principal, antes y después del cambio."
 		/>
@@ -141,8 +143,8 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		</p>
 		<Artefacto
 			label="Artefacto 04: los componentes"
-			height={alto(ARTEFACTOS.componentes)}
-			enProsa={ARTEFACTOS.componentes.enProsa}
+			height={alto(HUECOS.componentes)}
+			enProsa={HUECOS.componentes.enProsa}
 			alt={artefacto4Alt}
 			pie="Los componentes de Pronto, ordenados por propósito."
 		/>
