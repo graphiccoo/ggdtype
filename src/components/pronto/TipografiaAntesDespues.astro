@@ -1,0 +1,314 @@
+---
+/*
+ * El artefacto 02 de Pronto: el bloque del informe con y sin los estilos
+ * de texto del sistema, con un selector Antes | Después.
+ *
+ * Va a tamaño real, sin escalar: la tarjeta mide 820 y por eso pide la
+ * columna amplia. Donde no cabe, la figura se desplaza en horizontal por
+ * dentro en vez de encogerse.
+ *
+ * Sin JavaScript no hay selector: los dos estados salen uno debajo del
+ * otro, cada uno con su rótulo y su línea de datos. El script deja uno
+ * solo, destapa el selector y lleva la línea de datos a la cabecera, para
+ * que el bloque exista una sola vez en el DOM.
+ *
+ * Los textos que son voz del caso (título, líneas de datos, rótulos del
+ * selector, marca de altura y pie) llegan de la página; el bloque es de
+ * Panorama y va siempre en inglés.
+ */
+import '../../styles/pronto-tipografia.css';
+import BloqueInforme from './BloqueInforme.astro';
+
+interface Props {
+	ancho: 'normal' | 'amplio';
+	titulo: string;
+	rotuloAntes: string;
+	rotuloDespues: string;
+	lineaAntes: string;
+	lineaDespues: string;
+	marca: string;
+	pie: string;
+}
+
+const { ancho, titulo, rotuloAntes, rotuloDespues, lineaAntes, lineaDespues, marca, pie } = Astro.props;
+
+const estados = [
+	{ estado: 'antes', rotulo: rotuloAntes, linea: lineaAntes },
+	{ estado: 'despues', rotulo: rotuloDespues, linea: lineaDespues },
+] as const;
+
+const idTitulo = 'tipo-titulo';
+---
+
+<figure
+	class:list={['artefacto-figura', 'tipo', ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact']}
+	data-tipo
+>
+	<div class="artefacto-lienzo tipo-lienzo">
+		<div class="tipo-desplazable" tabindex="0" role="region" aria-labelledby={idTitulo}>
+			<div class="tipo-panel">
+				<div class="tipo-cabecera">
+					<div class="tipo-cabecera-textos">
+						<p class="tipo-titulo" id={idTitulo}>{titulo}</p>
+						<p
+							class="tipo-linea"
+							aria-live="polite"
+							data-tipo-linea
+							data-antes={lineaAntes}
+							data-despues={lineaDespues}
+							hidden
+						>
+							{lineaAntes}
+						</p>
+					</div>
+
+					{/*
+						Dos botones con aria-pressed. Como en el selector de idioma, el
+						fondo del activo es una pieza que se desplaza.
+					*/}
+					<div class="tipo-selector" role="group" aria-labelledby={idTitulo} data-activo="antes" data-tipo-selector hidden>
+						<span class="tipo-selector-fondo" aria-hidden="true"></span>
+						<button class="tipo-opcion is-activo" type="button" aria-pressed="true" data-valor="antes">
+							{rotuloAntes}
+						</button>
+						<button class="tipo-opcion" type="button" aria-pressed="false" data-valor="despues">
+							{rotuloDespues}
+						</button>
+					</div>
+				</div>
+
+				{
+					estados.map(({ estado, rotulo, linea }) => (
+						<div class="tipo-estado" data-tipo-estado={estado}>
+							<p class="tipo-rotulo" data-tipo-rotulo>
+								<span class="tipo-rotulo-nombre">{rotulo}</span>
+								<span class="tipo-rotulo-linea">{linea}</span>
+							</p>
+							<div class="tipo-bloque">
+								<BloqueInforme estado={estado} />
+								{estado === 'antes' && (
+									<div class="tipo-marca" aria-hidden="true" data-tipo-marca hidden>
+										<span class="tipo-marca-etiqueta">{marca}</span>
+									</div>
+								)}
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</div>
+	<figcaption class="caption">{pie}</figcaption>
+</figure>
+
+<style>
+	.tipo-lienzo {
+		display: block;
+	}
+
+	/* Donde la columna no llega a la tarjeta, se desplaza por dentro. */
+	.tipo-desplazable {
+		overflow-x: auto;
+		border-radius: 4px;
+	}
+
+	.tipo-desplazable:focus-visible {
+		outline: 2px solid var(--orange-700);
+		outline-offset: 2px;
+	}
+
+	.tipo-panel {
+		display: grid;
+		grid-template-columns: 820px;
+		justify-content: center;
+		gap: 32px;
+		min-width: max-content;
+		padding: 56px 16px 64px;
+		background: var(--color-white);
+	}
+
+	@media (max-width: 760px) {
+		.tipo-panel {
+			padding-block: 24px;
+		}
+	}
+
+	.tipo-cabecera {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	.tipo-cabecera-textos {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.tipo-titulo {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.8125rem; /* 13px */
+		line-height: normal;
+		color: var(--color-ink);
+	}
+
+	.tipo-linea {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-weight: 400;
+		font-size: 0.6875rem; /* 11px */
+		line-height: normal;
+		color: var(--neutral-600);
+	}
+
+	/* El carril y sus dos segmentos de 96 x 36, como el selector de
+	   idioma: el activo en blanco con su resplandor y la tinta naranja. */
+	.tipo-selector {
+		display: inline-flex;
+		position: relative;
+		flex: none;
+		border-radius: 8px;
+		background: var(--neutral-100);
+	}
+
+	.tipo-selector[hidden] {
+		display: none;
+	}
+
+	.tipo-selector-fondo {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 96px;
+		height: 36px;
+		border-radius: 8px;
+		background: var(--color-white);
+		box-shadow: var(--shadow-accent);
+		transform: translateX(0);
+		transition: transform 200ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.tipo-selector[data-activo='despues'] .tipo-selector-fondo {
+		transform: translateX(96px);
+	}
+
+	.tipo-opcion {
+		position: relative;
+		z-index: 1;
+		width: 96px;
+		height: 36px;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.9375rem; /* 15px */
+		line-height: 1.25rem; /* 20px */
+		color: var(--neutral-600);
+		cursor: pointer;
+		transition: color 150ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.tipo-opcion.is-activo {
+		color: var(--orange-700);
+		cursor: default;
+	}
+
+	.tipo-opcion:not(.is-activo):hover {
+		color: var(--neutral-800);
+	}
+
+	.tipo-opcion:focus-visible {
+		outline: 2px solid var(--orange-700);
+		outline-offset: 2px;
+	}
+
+	.tipo-estado {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	/* Sin JavaScript, cada estado lleva su rótulo encima. */
+	.tipo-rotulo {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		margin: 0;
+	}
+
+	.tipo-rotulo[hidden] {
+		display: none;
+	}
+
+	.tipo-rotulo-nombre {
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.8125rem; /* 13px */
+		color: var(--orange-700);
+	}
+
+	.tipo-rotulo-linea {
+		font-family: var(--font-sans);
+		font-size: 0.6875rem; /* 11px */
+		color: var(--neutral-600);
+	}
+
+	.tipo-bloque {
+		position: relative;
+	}
+
+	/*
+	 * Dónde acababa el bloque antes. La altura la mide el script, con la
+	 * fuente ya cargada; la línea va en el naranja de acento y la etiqueta
+	 * en el naranja oscuro, que es el que da contraste a ese tamaño.
+	 */
+	.tipo-marca {
+		position: absolute;
+		top: calc(var(--tipo-altura-antes, 0px) - 1px);
+		left: 0;
+		width: 100%;
+		border-top: 1px dashed var(--color-accent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 200ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.tipo-marca[hidden] {
+		display: none;
+	}
+
+	.tipo[data-estado='despues'] .tipo-marca {
+		opacity: 1;
+	}
+
+	.tipo-marca-etiqueta {
+		position: absolute;
+		right: 16px;
+		bottom: 3px;
+		font-family: var(--font-sans);
+		font-size: 0.6875rem; /* 11px */
+		line-height: normal;
+		color: var(--orange-700);
+		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tipo-selector-fondo,
+		.tipo-opcion,
+		.tipo-marca {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	import { montarTipografia } from '../../scripts/tipografia-antes-despues';
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdTipografiaAntesDespues', montarTipografia);
+</script>

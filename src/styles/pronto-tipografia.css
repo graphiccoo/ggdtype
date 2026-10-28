@@ -1,0 +1,489 @@
+/*
+ * El bloque del informe del artefacto 02 de Pronto, antes y después de
+ * aplicar los estilos de texto del sistema.
+ *
+ * Las medidas, la retícula y los colores son los del bloque en Figma, a
+ * tamaño real: escalarlo falsearía la comparación tipográfica, que es lo
+ * que enseña el artefacto.
+ *
+ * Los dos estados se escriben de forma distinta a propósito, porque es lo
+ * que se cuenta:
+ *  - después, cada texto toma uno de los ocho estilos con nombre del
+ *    sistema, declarados como custom properties;
+ *  - antes, cada texto lleva sus valores sueltos, tal como estaban. Salen
+ *    catorce combinaciones distintas de peso, tamaño, interlineado e
+ *    interletraje, y después diez (los ocho estilos y los dos internos del
+ *    deslizador, que no cambian).
+ *
+ * Los trazos de Figma van por dentro y no ocupan sitio; aquí el borde sí,
+ * así que donde hay borde el padding es uno menos.
+ */
+
+.bt {
+  --pronto-roboto: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+
+  /* Los estilos del sistema: el `font` y su interletraje. */
+  --pronto-heading-5: 600 18px / normal var(--pronto-roboto);
+  --pronto-heading-5-tracking: 0px;
+  --pronto-subtitle-1: 400 16px / normal var(--pronto-roboto);
+  --pronto-subtitle-1-tracking: 0.02px;
+  --pronto-subtitle-1-highlight: 600 16px / normal var(--pronto-roboto);
+  --pronto-subtitle-1-highlight-tracking: 0.02px;
+  --pronto-subtitle-2-highlight: 600 14px / normal var(--pronto-roboto);
+  --pronto-subtitle-2-highlight-tracking: 0.03px;
+  --pronto-subtitle-2-underline: 400 14px / normal var(--pronto-roboto);
+  --pronto-subtitle-2-underline-tracking: 0.01px;
+  --pronto-body-2: 400 14px / 20px var(--pronto-roboto);
+  --pronto-body-2-tracking: 0.03px;
+  --pronto-body-3: 400 12px / 16px var(--pronto-roboto);
+  --pronto-body-3-tracking: 0.02px;
+  --pronto-tagline-2: 400 20px / normal var(--pronto-roboto);
+  --pronto-tagline-2-tracking: 0px;
+
+  /* Los colores de Panorama. */
+  --pronto-tinta: #131C2C;
+  --pronto-texto: #565E71;
+  --pronto-cifra: #3F4759;
+  --pronto-borde: #BEC6DC;
+  --pronto-azul: #1075E1;
+
+  /* El cambio de estado: corto y con la curva del selector de idioma. */
+  --pronto-cambio: 200ms cubic-bezier(0.65, 0, 0.35, 1);
+
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 32px;
+  width: 820px;
+  overflow: hidden;
+  padding: 15px;
+  border: 1px solid var(--pronto-borde);
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--pronto-texto);
+  font-family: var(--pronto-roboto);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  transition: height var(--pronto-cambio);
+}
+
+.bt p {
+  margin: 0;
+}
+
+.bt img {
+  display: block;
+}
+
+/* Todo lo que cambia de estilo, cambia con la misma transición. */
+.bt p,
+.bt .bt-deslizador-valor {
+  transition:
+    font-weight var(--pronto-cambio),
+    font-size var(--pronto-cambio),
+    letter-spacing var(--pronto-cambio);
+}
+
+/* Para medir un estado sin que se vea: el script cambia, mide y vuelve. */
+.bt.bt-quieto,
+.bt.bt-quieto * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt,
+  .bt * {
+    transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Retícula, la misma en los dos estados salvo donde se dice          */
+/* ---------------------------------------------------------------- */
+
+.bt-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bt-grupo-8 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bt-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bt-cabecera-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.bt-chevron {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+/* Un rótulo en un marco de 16, más bajo que su línea: sobresale lo mismo
+   por arriba que por abajo, como en Figma. */
+.bt-caja-16,
+.bt[data-estado='antes'] .bt-definicion-caja {
+  display: flex;
+  align-items: center;
+  height: 16px;
+  white-space: nowrap;
+}
+
+.bt[data-estado='antes'] .bt-resultados-fila {
+  padding-block: 4px;
+}
+
+.bt-sin-ajuste {
+  white-space: nowrap;
+}
+
+.bt-puntuacion {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.bt-puntuacion-izquierda {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.bt-deslizador {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bt-pista {
+  position: relative;
+  height: 6px;
+}
+
+.bt-pista-linea {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--pronto-borde);
+}
+
+.bt-pista-relleno {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 477px;
+  height: 8px;
+  border-radius: 100px;
+  background: var(--pronto-azul);
+}
+
+.bt-punto {
+  position: absolute;
+  top: 0;
+}
+
+.bt-pastilla {
+  display: flex;
+  position: absolute;
+  top: -9px;
+  left: 444px;
+  align-items: center;
+  padding: 4px;
+  border: 2px solid var(--pronto-azul);
+  border-radius: 100px;
+  background: #FFFFFF;
+}
+
+.bt-extremos {
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.bt-nivel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.bt-tabla {
+  padding: 7px 23px;
+  border: 1px solid var(--pronto-borde);
+  border-radius: 8px;
+}
+
+.bt-tabla-dentro {
+  overflow: hidden;
+  padding: 8px 8px 8px 0;
+}
+
+.bt-tabla-fila {
+  display: flex;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+
+.bt[data-estado='antes'] .bt-tabla-fila {
+  align-items: center;
+}
+
+.bt-tabla-prueba {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 236px;
+  padding-right: 23px;
+}
+
+.bt-tabla-prueba-valor {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* El triángulo ocupa su marco de 14 x 13 como en Figma: sin el cuarto de
+   abajo y con un 6,7 % a cada lado. */
+.bt-alerta {
+  position: relative;
+  flex: none;
+  width: 14.168px;
+  height: 13.314px;
+}
+
+.bt-alerta img {
+  position: absolute;
+  inset: 0 6.7% 25%;
+  width: 86.6%;
+  height: 75%;
+}
+
+.bt-tabla-resto {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.bt-tabla-evaluacion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bt-persona {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bt-avatar {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.bt-tabla-dato {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 36px;
+  padding-inline: 16px;
+}
+
+.bt-feedback-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  white-space: nowrap;
+}
+
+.bt-enlace {
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-position: from-font;
+}
+
+/* ---------------------------------------------------------------- */
+/* Colores, iguales en los dos estados                                */
+/* ---------------------------------------------------------------- */
+
+.bt-titulo {
+  color: var(--pronto-tinta);
+}
+
+.bt-deslizador-valor,
+.bt-cifra {
+  color: var(--pronto-cifra);
+}
+
+/* ---------------------------------------------------------------- */
+/* Internos del deslizador: no cambian                               */
+/* ---------------------------------------------------------------- */
+
+.bt-deslizador-valor {
+  display: block;
+  font: 600 16px / normal var(--pronto-roboto);
+  letter-spacing: 0.26px;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.bt-extremo {
+  font: 400 14px / normal var(--pronto-roboto);
+  letter-spacing: 0.03px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Antes: valores sueltos, uno por texto                              */
+/* ---------------------------------------------------------------- */
+
+.bt[data-estado='antes'] .bt-titulo {
+  font: 500 18px / normal var(--pronto-roboto);
+  letter-spacing: 0.15px;
+}
+
+.bt[data-estado='antes'] .bt-subtitulo {
+  font: 400 16px / 16px var(--pronto-roboto);
+  letter-spacing: 0.15px;
+}
+
+.bt[data-estado='antes'] .bt-definicion-rotulo {
+  font: 600 16px / normal var(--pronto-roboto);
+  letter-spacing: 0.02px;
+}
+
+.bt[data-estado='antes'] .bt-apartado {
+  font: 500 16px / normal var(--pronto-roboto);
+  letter-spacing: 0px;
+}
+
+.bt[data-estado='antes'] .bt-parrafo,
+.bt[data-estado='antes'] .bt-score,
+.bt[data-estado='antes'] .bt-enlace {
+  font: 400 14px / 16px var(--pronto-roboto);
+  letter-spacing: 0px;
+}
+
+.bt[data-estado='antes'] .bt-aclaracion {
+  font: 400 14px / normal var(--pronto-roboto);
+  letter-spacing: 0.03px;
+  text-box: trim-both cap alphabetic;
+}
+
+.bt[data-estado='antes'] .bt-level {
+  font: 400 14px / normal var(--pronto-roboto);
+  letter-spacing: 0.03px;
+}
+
+.bt[data-estado='antes'] .bt-nivel-a {
+  font: 500 14px / normal var(--pronto-roboto);
+  letter-spacing: 0px;
+}
+
+.bt[data-estado='antes'] .bt-nivel-b {
+  font: 500 14px / 16px var(--pronto-roboto);
+  letter-spacing: 0px;
+}
+
+.bt[data-estado='antes'] .bt-nombre {
+  font: 600 14px / 16px var(--pronto-roboto);
+  letter-spacing: 0px;
+}
+
+.bt[data-estado='antes'] .bt-etiqueta {
+  font: 400 12px / 16px var(--pronto-roboto);
+  letter-spacing: 0.18px;
+}
+
+.bt[data-estado='antes'] .bt-evaluacion {
+  font: 400 14px / normal var(--pronto-roboto);
+  letter-spacing: 0px;
+}
+
+.bt[data-estado='antes'] .bt-valor {
+  font: 400 14px / 16px var(--pronto-roboto);
+  letter-spacing: 0.18px;
+}
+
+.bt[data-estado='antes'] .bt-cifra {
+  font: 600 20px / 24px var(--pronto-roboto);
+  letter-spacing: 0px;
+  text-box: trim-both cap alphabetic;
+}
+
+/* ---------------------------------------------------------------- */
+/* Después: los estilos del sistema                                   */
+/* ---------------------------------------------------------------- */
+
+.bt[data-estado='despues'] .bt-titulo {
+  font: var(--pronto-heading-5);
+  letter-spacing: var(--pronto-heading-5-tracking);
+}
+
+.bt[data-estado='despues'] .bt-subtitulo {
+  font: var(--pronto-subtitle-1);
+  letter-spacing: var(--pronto-subtitle-1-tracking);
+}
+
+.bt[data-estado='despues'] .bt-definicion-rotulo,
+.bt[data-estado='despues'] .bt-apartado {
+  font: var(--pronto-subtitle-1-highlight);
+  letter-spacing: var(--pronto-subtitle-1-highlight-tracking);
+}
+
+.bt[data-estado='despues'] .bt-parrafo,
+.bt[data-estado='despues'] .bt-aclaracion,
+.bt[data-estado='despues'] .bt-valor {
+  font: var(--pronto-body-2);
+  letter-spacing: var(--pronto-body-2-tracking);
+}
+
+.bt[data-estado='despues'] .bt-nivel-a,
+.bt[data-estado='despues'] .bt-nivel-b,
+.bt[data-estado='despues'] .bt-score,
+.bt[data-estado='despues'] .bt-level,
+.bt[data-estado='despues'] .bt-nombre {
+  font: var(--pronto-subtitle-2-highlight);
+  letter-spacing: var(--pronto-subtitle-2-highlight-tracking);
+}
+
+.bt[data-estado='despues'] .bt-etiqueta,
+.bt[data-estado='despues'] .bt-evaluacion {
+  font: var(--pronto-body-3);
+  letter-spacing: var(--pronto-body-3-tracking);
+}
+
+.bt[data-estado='despues'] .bt-cifra {
+  font: var(--pronto-tagline-2);
+  letter-spacing: var(--pronto-tagline-2-tracking);
+}
+
+.bt[data-estado='despues'] .bt-enlace {
+  font: var(--pronto-subtitle-2-underline);
+  letter-spacing: var(--pronto-subtitle-2-underline-tracking);
+}

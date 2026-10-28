@@ -14,6 +14,14 @@ export const ARTEFACTOS = {
 } satisfies Record<string, Artefacto>;
 
 /*
+ * El 02 no es una imagen: es el bloque del informe reconstruido en HTML,
+ * con un selector Antes | Después. Va a tamaño real, porque escalarlo
+ * falsearía la comparación tipográfica, y su tarjeta de 820 no cabe en
+ * la columna normal de 710: pide la amplia, de 940.
+ */
+export const TIPOGRAFIA = { ancho: 'amplio' } as const;
+
+/*
  * Los que aún no tienen export: huecos grises con las medidas tentativas
  * del marco, 694 de ancho y un alto a ojo. Cuando llegue cada archivo,
  * pasa a `ARTEFACTOS` y la página cambia `Artefacto` por
@@ -22,8 +30,6 @@ export const ARTEFACTOS = {
 type Hueco = Pick<Artefacto, 'ancho' | 'alto' | 'enProsa'>;
 
 export const HUECOS = {
-	/* Será interactiva, con un botón para alternar antes y después. */
-	tipografia: { ancho: 694, alto: 480 },
 	azul: { ancho: 694, alto: 320 },
 	componentes: { ancho: 694, alto: 480, enProsa: true },
 } satisfies Record<string, Hueco>;

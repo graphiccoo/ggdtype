@@ -1,0 +1,188 @@
+---
+/*
+ * El bloque «Detailed Results for Flexibility» del informe de Panorama,
+ * reconstruido para el artefacto 02 de Pronto. Es el mismo en los dos
+ * idiomas del sitio: la UI y los datos de Panorama no se traducen, así
+ * que va siempre en inglés y lo dice con `lang`.
+ *
+ * El marcado es uno solo; lo que cambia entre antes y después lo decide
+ * `data-estado` desde pronto-tipografia.css. Cada texto lleva la clase de
+ * su papel en el bloque, no la de su estilo: el estilo es justo lo que
+ * cambia.
+ *
+ * Las cajas `bt-caja-16` son de Figma: rótulos metidos en un marco de 16
+ * de alto, más bajo que su línea. Están en el original y pesan en la
+ * altura, así que se reproducen.
+ */
+import punto from '../../assets/pronto/punto.svg';
+import avatar from '../../assets/pronto/avatar.svg';
+import alerta from '../../assets/pronto/alerta.svg';
+import chevron from '../../assets/pronto/chevron.svg';
+
+interface Props {
+	estado: 'antes' | 'despues';
+}
+
+const { estado } = Astro.props;
+
+/* Los cinco puntos del deslizador, a 181px uno de otro. */
+const puntos = [0, 181, 362, 543, 724];
+
+const consejos = [
+	{
+		titulo: 'Develop Adaptability',
+		texto:
+			'Emphasize autonomous decision-making in less complex situations. Focus on analyzing problems and making decisions without relying on constant supervision. Consider taking on smaller projects to gain confidence in judgment.',
+	},
+	{
+		titulo: 'Enhance Priority Management in Changing Situations',
+		texto:
+			'Refine time management and organizational skills. Utilize tools and techniques to plan work, set priorities, and meet deadlines independently.',
+	},
+	{
+		titulo: 'Strengthen Communication in Cross-Functional Teams',
+		texto:
+			'Foster creativity and initiative by actively proposing new ideas and innovative solutions. Explore alternative approaches and contribute to continuous process improvement.',
+	},
+];
+---
+
+<div class="bt" data-estado={estado} lang="en" data-bt>
+	<div class="bt-cabecera">
+		<div class="bt-cabecera-textos">
+			<p class="bt-titulo">Detailed Results for Flexibility</p>
+			<p class="bt-subtitulo">Detailed results for to consult if necessary</p>
+		</div>
+		<span class="bt-chevron"><img src={chevron.src} width={chevron.width} height={chevron.height} alt="" /></span>
+	</div>
+
+	<div class="bt-grupo">
+		<div class="bt-definicion-caja">
+			<p class="bt-definicion-rotulo">Definition of the variable</p>
+		</div>
+		<p class="bt-parrafo">
+			The ability to adapt effectively to changing situations or changes in the environment involves
+			being able to find creative and alternative solutions to achieve the desired goals. In addition,
+			it is essential to be able to quickly adjust behaviour in a new direction and to maintain a
+			positive and receptive attitude to the changes that arise.
+		</p>
+	</div>
+
+	<div class="bt-grupo">
+		<div class="bt-grupo">
+			<div class="bt-resultados-fila">
+				<p class="bt-apartado">Participant results</p>
+			</div>
+			<div class="bt-grupo-8">
+				<p class="bt-nivel-a">Level 3</p>
+				<p class="bt-parrafo">
+					Understand the need to adjust your way of working and show a positive attitude is a valuable
+					skill. Accepting change as part of the job As long as it does not imply a drastic change in
+					their objectives and work style, they are capable of assuming tasks or functions different
+					from the usual ones.
+				</p>
+			</div>
+		</div>
+
+		<div class="bt-puntuacion">
+			<div class="bt-puntuacion-izquierda">
+				<div class="bt-caja-16"><p class="bt-score">Score</p></div>
+				<div class="bt-deslizador">
+					<div class="bt-pista">
+						<span class="bt-pista-linea"></span>
+						<span class="bt-pista-relleno"></span>
+						{
+							puntos.map((x) => (
+								<img
+									class="bt-punto"
+									src={punto.src}
+									width={punto.width}
+									height={punto.height}
+									alt=""
+									style={`left: ${x}px`}
+								/>
+							))
+						}
+						<span class="bt-pastilla"><span class="bt-deslizador-valor">3.44</span></span>
+					</div>
+					<div class="bt-extremos">
+						<p class="bt-extremo">1</p>
+						<p class="bt-extremo">5</p>
+					</div>
+				</div>
+			</div>
+			<div class="bt-nivel">
+				<p class="bt-level">Level</p>
+				<p class="bt-cifra">03</p>
+			</div>
+		</div>
+
+		<div class="bt-grupo-8">
+			<div class="bt-grupo">
+				<p class="bt-nivel-a">Tools used to measure</p>
+				<p class="bt-parrafo bt-sin-ajuste">For further details on the test in the "tools and tests" section</p>
+			</div>
+			<div class="bt-tabla">
+				<div class="bt-tabla-dentro">
+					<div class="bt-tabla-fila">
+						<div class="bt-tabla-prueba">
+							<p class="bt-etiqueta">Competencies test 1</p>
+							<div class="bt-tabla-prueba-valor">
+								<p class="bt-valor">SCOUT Competencies</p>
+								<span class="bt-alerta"><img src={alerta.src} alt="" /></span>
+							</div>
+						</div>
+						<div class="bt-tabla-resto">
+							<div class="bt-tabla-evaluacion">
+								<p class="bt-evaluacion">Automated assessment</p>
+								<div class="bt-persona">
+									<span class="bt-avatar"
+										><img src={avatar.src} width={avatar.width} height={avatar.height} alt="" /></span
+									>
+									<p class="bt-nombre">Cameron</p>
+								</div>
+							</div>
+							<div class="bt-tabla-dato">
+								<p class="bt-etiqueta">Weight</p>
+								<p class="bt-valor">80%</p>
+							</div>
+							<div class="bt-tabla-dato">
+								<p class="bt-etiqueta">Result</p>
+								<p class="bt-valor">3.44/5</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="bt-grupo">
+		<div class="bt-feedback-fila">
+			<p class="bt-apartado">Feedback</p>
+			<p class="bt-aclaracion">(What the participant will receive)</p>
+		</div>
+		<div class="bt-grupo-8">
+			<p class="bt-nivel-b">Level 3</p>
+			<p class="bt-parrafo">
+				She understands that sometimes it is necessary to change her way of working and usually offers
+				a positive attitude. He accepts change as part of the job, but sometimes it may take some time
+				to adapt his plans to the circumstances. You can take on new tasks or functions, other than the
+				usual ones, if they do not entail an excessive change in your objectives and style of work.
+			</p>
+		</div>
+		<div class="bt-grupo-8">
+			<div class="bt-caja-16"><p class="bt-nivel-b">Development advice</p></div>
+			<div class="bt-grupo">
+				{
+					consejos.map((consejo) => (
+						<div class="bt-grupo-8">
+							<p class="bt-enlace">{consejo.titulo}</p>
+							<p class="bt-parrafo">{consejo.texto}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</div>
+</div>

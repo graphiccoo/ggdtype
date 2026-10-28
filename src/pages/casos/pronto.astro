@@ -4,7 +4,8 @@ import '../../styles/roboto.css';
 import Artefacto from '../../components/Artefacto.astro';
 import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
 import Seccion from '../../components/Seccion.astro';
-import { ARTEFACTOS, HUECOS } from '../../casos/pronto';
+import TipografiaAntesDespues from '../../components/pronto/TipografiaAntesDespues.astro';
+import { ARTEFACTOS, HUECOS, TIPOGRAFIA } from '../../casos/pronto';
 
 const meta = [
 	{ label: 'Rol', value: 'Product Designer' },
@@ -19,17 +20,16 @@ const meta = [
 	},
 ];
 
-/* El 00 va en la sección 1. El 01 y el 01b son dos figuras seguidas. Los
-   otros tres son todavía huecos: el alt describe lo que irá en cada uno,
-   provisional. */
+/* El 00 va en la sección 1. El 01 y el 01b son dos figuras seguidas. El
+   02 es el bloque del informe en HTML, sin alt porque no es una imagen.
+   Los otros dos son todavía huecos: el alt describe lo que irá en cada
+   uno, provisional. */
 const artefacto0Alt =
 	'Diagrama de Venn con dos círculos. Velocidad, cada vez había que diseñar todos los elementos de la pantalla o reutilizar diseños. Consistencia, las decisiones de diseño se tomaban sin dejar constancia. En la intersección, todo se hacía de nuevo.';
 const artefacto1Alt =
 	'Rampa tonal de la familia Primary, del blanco al 10. A la izquierda, los roles del tema claro y el tono al que apuntan, Primary 50, On Primary blanco, Container 90 y On Container 10. A la derecha, los mismos roles en tema oscuro, Primary 80, On Primary 20, Container 30 y On Container 90.';
 const artefacto1bAlt =
 	'Las otras diez familias de la paleta, Secondary, Neutral, Error, Green, Yellow, Purple, Orange, Aqua, Pink y Brown, cada una con sus once tonos del 10 al 99. Tres casillas están vacías, Error 10, Green 99 y Orange 99.';
-const artefacto2Alt =
-	'El mismo bloque del informe en dos versiones. Antes, con catorce combinaciones distintas de peso, tamaño, interlineado e interletraje. Después, con los ocho estilos con nombre del sistema y más interlineado en el cuerpo.';
 const artefacto3Alt = 'El azul principal de la plataforma antes del cambio y el azul nuevo de Pronto.';
 const artefacto4Alt = 'Los componentes de Pronto, agrupados según su propósito.';
 
@@ -120,12 +120,16 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			bloque, las catorce combinaciones se quedaron en ocho estilos con nombre y el cuerpo ganó
 			interlineado. El bloque crece un 7&nbsp;%, pero se lee mejor.
 		</p>
-		<Artefacto
+		<TipografiaAntesDespues
 			slot="artefactos"
-			label="Artefacto 02: antes y después tipográfico"
-			height={alto(HUECOS.tipografia)}
-			alt={artefacto2Alt}
-			pie="El mismo bloque del informe, antes y después de aplicar los estilos del sistema."
+			ancho={TIPOGRAFIA.ancho}
+			titulo="Un bloque del informe, con y sin el sistema"
+			rotuloAntes="Antes"
+			rotuloDespues="Después"
+			lineaAntes="14 combinaciones distintas de peso, tamaño, interlineado e interletraje"
+			lineaDespues="8 estilos con nombre. El bloque crece un 7 % y se lee mejor"
+			marca="Altura de antes"
+			pie="El mismo bloque del informe, antes y después de aplicar los estilos de texto del sistema."
 		/>
 	</Seccion>
 

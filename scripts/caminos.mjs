@@ -82,7 +82,7 @@ const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
-	pronto: { arañas: 0, tarjetas: 0, figuras: 6, artefactos: 3, pdf: 0, vídeos: 0, huecos: 3, traducidos: 3 },
+	pronto: { arañas: 0, tarjetas: 0, figuras: 6, artefactos: 3, pdf: 0, vídeos: 0, huecos: 2, traducidos: 3 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -552,6 +552,25 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 		figurasBien,
 		`${ruta} → ${vistas.map((v) => `${v.archivo} ${v.medidas} ${v.carga}${v.alt ? '' : ' SIN ALT'}${v.pie ? '' : ' SIN PIE'}`).join(' · ') || '(sin imágenes)'}${enSuSitio ? ', el 00 en su sitio' : ' · EL 00 FUERA DE SITIO'}${seguidas ? ', 01 y 01b seguidas' : ' · 01 Y 01b NO SEGUIDAS'}${figurasBien ? ', cada una con su lienzo, su pie y ampliable sin lupa' : ` · se esperaba ${esperadas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}`).join(' · ')}, una figura cada una, ampliables y sin lupa`}`,
 	);
+
+	/* El 02, el bloque del informe en HTML. Sin JavaScript llegan los dos
+	   estados, cada uno en inglés, y el selector viene escondido con sus
+	   dos botones y el primero pulsado. */
+	const tipo = cuerpo.match(/<figure\b[^>]*data-tipo\b[^>]*>(?:(?!<\/figure>)[\s\S])*<\/figure>/)?.[0] ?? '';
+	const bloques = [...tipo.matchAll(/<div class="bt"[^>]*data-estado="(antes|despues)"[^>]*lang="en"/g)].map((m) => m[1]);
+	const enIngles = cuenta(tipo, /Detailed Results for Flexibility/g);
+	const selector = tipo.match(/<div class="tipo-selector"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
+	const pulsados = [...selector.matchAll(/<button\b[^>]*aria-pressed="(true|false)"[^>]*data-valor="(\w+)"/g)].map((m) => `${m[2]}=${m[1]}`);
+	const tipoBien =
+		bloques.join(',') === 'antes,despues' &&
+		enIngles === 2 &&
+		/role="group"/.test(selector) &&
+		/\bhidden\b/.test(selector) &&
+		pulsados.join(',') === 'antes=true,despues=false';
+	linea(
+		tipoBien,
+		`${ruta} → 02: ${bloques.length} estado(s) en el HTML (${bloques.join(', ') || 'ninguno'}), ${enIngles === 2 ? 'los dos en inglés' : `«Detailed Results for Flexibility» ${enIngles} vez/veces`} · selector ${selector ? `con ${pulsados.join(' ') || 'sin botones'}` : 'NO ESTÁ'}${tipoBien ? ', escondido hasta que hay JS' : ''}`,
+	);
 }
 
 /*
@@ -663,7 +682,9 @@ if (argumentos.includes('--sin-navegador')) {
 					};
 				};
 
-				return [...document.querySelectorAll('.artefacto-figura .artefacto-lienzo')]
+				/* El 02 de Pronto no es un archivo exportado sino HTML: sus
+				   iconos no tienen que llenar el marco. */
+				return [...document.querySelectorAll('.artefacto-figura:not([data-tipo]) .artefacto-lienzo')]
 					.map((marco) => {
 						const imgs = [...marco.querySelectorAll('img')];
 						if (imgs.length === 0) return null;
@@ -707,6 +728,60 @@ if (argumentos.includes('--sin-navegador')) {
 			linea(
 				(marcos.length > 0 || sinImagenes) && malos.length === 0,
 				`${ruta} → ${marcos.length} marco(s)${malos.length ? ' · ' + malos.join(' · ') : marcos.length ? ', todos llenos' : ', solo placeholders'}`,
+			);
+		}
+
+		/*
+		 * El selector del 02 de Pronto, ya con JavaScript: un solo bloque,
+		 * y al pulsar Después cambian el estado, los botones, la línea de
+		 * datos y la altura. Se cuentan las combinaciones distintas de peso,
+		 * tamaño, interlineado e interletraje del bloque en cada estado.
+		 */
+		console.log('\nPronto: el selector del artefacto 02');
+		for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
+			await pestaña.goto(base + ruta, { waitUntil: 'networkidle0' });
+			const estado = () =>
+				pestaña.evaluate(() => {
+					const figura = document.querySelector('[data-tipo]');
+					const bloque = figura?.querySelector('[data-bt]');
+					if (!bloque) return null;
+					const combinaciones = new Set();
+					for (const el of bloque.querySelectorAll('*')) {
+						if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+						const c = getComputedStyle(el);
+						combinaciones.add(`${c.fontWeight}/${c.fontSize}/${c.lineHeight}/${c.letterSpacing}`);
+					}
+					return {
+						bloques: figura.querySelectorAll('[data-bt]').length,
+						estado: bloque.dataset.estado,
+						pulsado: figura.querySelector('[aria-pressed="true"]')?.dataset.valor,
+						linea: figura.querySelector('[data-tipo-linea]')?.textContent.trim(),
+						visible: !figura.querySelector('[data-tipo-selector]').hidden,
+						combinaciones: combinaciones.size,
+						alto: bloque.getBoundingClientRect().height,
+					};
+				});
+			await pestaña.evaluate(() => document.fonts.ready);
+			const antes = await estado();
+			await pestaña.click('[data-tipo] [data-valor="despues"]');
+			await new Promise((r) => setTimeout(r, 500));
+			const despues = await estado();
+			const bien =
+				antes?.bloques === 1 &&
+				antes.visible &&
+				antes.estado === 'antes' &&
+				antes.pulsado === 'antes' &&
+				antes.combinaciones === 14 &&
+				despues?.estado === 'despues' &&
+				despues.pulsado === 'despues' &&
+				despues.combinaciones === 10 &&
+				despues.linea !== antes.linea &&
+				despues.alto > antes.alto;
+			linea(
+				bien,
+				antes && despues
+					? `${ruta} → antes ${antes.combinaciones} combinaciones y ${Math.round(antes.alto)}px, después ${despues.combinaciones} y ${Math.round(despues.alto)}px (×${(despues.alto / antes.alto).toFixed(3)})${bien ? ', cambian estado, botón pulsado y línea de datos' : ' · se esperaban 14 y 10, un solo bloque y el cambio de estado'}`
+					: `${ruta} → sin el artefacto 02`,
 			);
 		}
 		await navegador.close();
