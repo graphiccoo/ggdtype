@@ -785,17 +785,17 @@ if (argumentos.includes('--sin-navegador')) {
 				antes.combinaciones === 14 &&
 				despues?.estado === 'despues' &&
 				despues.pulsado === 'despues' &&
-				despues.combinaciones === 10 &&
+				despues.combinaciones === 9 &&
 				despues.linea !== antes.linea &&
-				Math.round(antes.alto) === 969 &&
-				Math.round(despues.alto) === 1036 &&
+				Math.round(antes.alto) === 729 &&
+				Math.round(despues.alto) === 772 &&
 				antes.otros.length === 1 &&
 				antes.otros[0] === antes.lienzo &&
 				!antes.desborda;
 			linea(
 				bien,
 				antes && despues
-					? `${ruta} → antes ${antes.combinaciones} combinaciones y ${Math.round(antes.alto)}px, después ${despues.combinaciones} y ${Math.round(despues.alto)}px sin escalar (×${(despues.alto / antes.alto).toFixed(3)}) · lienzo ${antes.lienzo}px, los otros ${antes.otros.join('/')}${antes.desborda ? ', DESBORDA' : ''}${bien ? ' · cambian estado, botón pulsado y línea de datos' : ' · se esperaban 14 y 10, 969 y 1036, el mismo lienzo que las demás y el cambio de estado'}`
+					? `${ruta} → antes ${antes.combinaciones} combinaciones y ${Math.round(antes.alto)}px, después ${despues.combinaciones} y ${Math.round(despues.alto)}px sin escalar (×${(despues.alto / antes.alto).toFixed(3)}) · lienzo ${antes.lienzo}px, los otros ${antes.otros.join('/')}${antes.desborda ? ', DESBORDA' : ''}${bien ? ' · cambian estado, botón pulsado y línea de datos' : ' · se esperaban 14 y 9, 729 y 772, el mismo lienzo que las demás y el cambio de estado'}`
 					: `${ruta} → sin el artefacto 02`,
 			);
 		}

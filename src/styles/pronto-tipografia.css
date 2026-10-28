@@ -8,11 +8,11 @@
  *
  * Los dos estados se escriben de forma distinta a propósito, porque es lo
  * que se cuenta:
- *  - después, cada texto toma uno de los ocho estilos con nombre del
+ *  - después, cada texto toma uno de los siete estilos con nombre del
  *    sistema, declarados como custom properties;
  *  - antes, cada texto lleva sus valores sueltos, tal como estaban. Salen
  *    catorce combinaciones distintas de peso, tamaño, interlineado e
- *    interletraje, y después diez (los ocho estilos y los dos internos del
+ *    interletraje, y después nueve (los siete estilos y los dos internos del
  *    deslizador, que no cambian).
  *
  * Los trazos de Figma van por dentro y no ocupan sitio; aquí el borde sí,
@@ -31,8 +31,6 @@
   --pronto-subtitle-1-highlight-tracking: 0.02px;
   --pronto-subtitle-2-highlight: 600 14px / normal var(--pronto-roboto);
   --pronto-subtitle-2-highlight-tracking: 0.03px;
-  --pronto-subtitle-2-underline: 400 14px / normal var(--pronto-roboto);
-  --pronto-subtitle-2-underline-tracking: 0.01px;
   --pronto-body-2: 400 14px / 20px var(--pronto-roboto);
   --pronto-body-2-tracking: 0.03px;
   --pronto-body-3: 400 12px / 16px var(--pronto-roboto);
@@ -322,12 +320,6 @@
   white-space: nowrap;
 }
 
-.bt-enlace {
-  text-decoration: underline;
-  text-decoration-skip-ink: none;
-  text-underline-position: from-font;
-}
-
 /* ---------------------------------------------------------------- */
 /* Colores, iguales en los dos estados                                */
 /* ---------------------------------------------------------------- */
@@ -383,8 +375,7 @@
 }
 
 .bt[data-estado='antes'] .bt-parrafo,
-.bt[data-estado='antes'] .bt-score,
-.bt[data-estado='antes'] .bt-enlace {
+.bt[data-estado='antes'] .bt-score {
   font: 400 14px / 16px var(--pronto-roboto);
   letter-spacing: 0px;
 }
@@ -481,9 +472,4 @@
 .bt[data-estado='despues'] .bt-cifra {
   font: var(--pronto-tagline-2);
   letter-spacing: var(--pronto-tagline-2-tracking);
-}
-
-.bt[data-estado='despues'] .bt-enlace {
-  font: var(--pronto-subtitle-2-underline);
-  letter-spacing: var(--pronto-subtitle-2-underline-tracking);
 }

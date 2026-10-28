@@ -27,24 +27,6 @@ const { estado } = Astro.props;
 
 /* Los cinco puntos del deslizador, a 181px uno de otro. */
 const puntos = [0, 181, 362, 543, 724];
-
-const consejos = [
-	{
-		titulo: 'Develop Adaptability',
-		texto:
-			'Emphasize autonomous decision-making in less complex situations. Focus on analyzing problems and making decisions without relying on constant supervision. Consider taking on smaller projects to gain confidence in judgment.',
-	},
-	{
-		titulo: 'Enhance Priority Management in Changing Situations',
-		texto:
-			'Refine time management and organizational skills. Utilize tools and techniques to plan work, set priorities, and meet deadlines independently.',
-	},
-	{
-		titulo: 'Strengthen Communication in Cross-Functional Teams',
-		texto:
-			'Foster creativity and initiative by actively proposing new ideas and innovative solutions. Explore alternative approaches and contribute to continuous process improvement.',
-	},
-];
 ---
 
 <div class="bt" data-estado={estado} lang="en" data-bt>
@@ -170,19 +152,6 @@ const consejos = [
 				to adapt his plans to the circumstances. You can take on new tasks or functions, other than the
 				usual ones, if they do not entail an excessive change in your objectives and style of work.
 			</p>
-		</div>
-		<div class="bt-grupo-8">
-			<div class="bt-caja-16"><p class="bt-nivel-b">Development advice</p></div>
-			<div class="bt-grupo">
-				{
-					consejos.map((consejo) => (
-						<div class="bt-grupo-8">
-							<p class="bt-enlace">{consejo.titulo}</p>
-							<p class="bt-parrafo">{consejo.texto}</p>
-						</div>
-					))
-				}
-			</div>
 		</div>
 	</div>
 </div>
