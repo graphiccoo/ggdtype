@@ -21,8 +21,13 @@
 #   U+2019       comilla tipográfica
 #
 # Lo que NO está y hay que saberlo: el ⊘ (U+2298) del configurador. No lo
-# trae ninguna de las dos familias, así que ya hoy lo pinta el sistema;
+# trae ninguna de las familias, así que ya hoy lo pinta el sistema;
 # incluirlo en el subset no lo haría aparecer.
+#
+# Roboto llega variable, con peso de 100 a 900 y ancho de 75 a 100. El
+# configurador de Perfiles y el artefacto 02 de Pronto solo usan 400, 500
+# y 600 a ancho normal, así que antes del recorte se fijan los ejes a eso:
+# el archivo se queda en menos de la mitad.
 set -e
 
 ORIGEN="private/originales/fuentes"
@@ -31,13 +36,21 @@ RANGOS="U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2019"
 
 for fuente in "$ORIGEN"/*.woff2; do
 	nombre=$(basename "$fuente")
-	python3 -m fontTools.subset "$fuente" \
+	entrada="$fuente"
+	case "$nombre" in
+	Roboto-*)
+		entrada="$(mktemp -d)/$nombre.ttf"
+		python3 -m fontTools.varLib.instancer "$fuente" wght=400:600 wdth=100 -q -o "$entrada"
+		;;
+	esac
+	python3 -m fontTools.subset "$entrada" \
 		--output-file="$DESTINO/$nombre" \
 		--flavor=woff2 \
 		--unicodes="$RANGOS" \
 		--layout-features='kern,liga,clig,calt,ccmp,locl,mark,mkmk' \
 		--name-IDs='*' \
 		--notdef-outline
+	[ "$entrada" = "$fuente" ] || rm -rf "$(dirname "$entrada")"
 	antes=$(wc -c < "$fuente")
 	despues=$(wc -c < "$DESTINO/$nombre")
 	printf '  %-34s %6s KB → %5s KB\n' "$nombre" "$((antes / 1024))" "$((despues / 1024))"

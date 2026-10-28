@@ -47,8 +47,9 @@
   --wz-radio: 8px;
   --wz-radio-tarjeta: 12px;
   --wz-pill: 52px;
-  /* Roboto es la tipografía del producto. No se importa de fuera: si el
-     equipo la tiene instalada se usa, y si no cae en la sans del sistema. */
+  /* Roboto es la tipografía del producto. La sirve el sitio (roboto.css,
+     que importa la página de Perfiles); la sans del sistema solo queda
+     para el rato en que aún no ha llegado. */
   --wz-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
 
   font-family: var(--wz-sans);

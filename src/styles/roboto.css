@@ -1,0 +1,21 @@
+/*
+ * Roboto, la tipografía de Panorama. No va en fonts.css porque solo la
+ * usan dos páginas: el caso Perfiles, con su configurador, y el caso
+ * Pronto, con el bloque del informe del artefacto 02. La importan esas
+ * páginas y el resto del sitio no la descarga.
+ *
+ * Un solo archivo variable con el peso de 400 a 600, recortado por
+ * scripts/subset-fuentes.sh como las demás.
+ *
+ * font-display: swap y no el fallback del resto. Aquí la fuente es lo
+ * que se enseña: si tarda, mejor que entre tarde a que se quede para
+ * siempre la del sistema.
+ */
+
+@font-face {
+  font-family: 'Roboto';
+  src: url('/fonts/Roboto-Variable.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
