@@ -751,6 +751,12 @@ if (argumentos.includes('--sin-navegador')) {
 						const c = getComputedStyle(el);
 						combinaciones.add(`${c.fontWeight}/${c.fontSize}/${c.lineHeight}/${c.letterSpacing}`);
 					}
+					/* Las alturas, sin escalar: con zoom 1 el bloque se maqueta a su
+					   tamaño real, que es lo que se compara con Figma. */
+					const escala = figura.querySelector('.tipo-escala');
+					escala.style.zoom = '1';
+					const alto = bloque.getBoundingClientRect().height;
+					escala.style.zoom = '';
 					return {
 						bloques: figura.querySelectorAll('[data-bt]').length,
 						estado: bloque.dataset.estado,
@@ -758,7 +764,12 @@ if (argumentos.includes('--sin-navegador')) {
 						linea: figura.querySelector('[data-tipo-linea]')?.textContent.trim(),
 						visible: !figura.querySelector('[data-tipo-selector]').hidden,
 						combinaciones: combinaciones.size,
-						alto: bloque.getBoundingClientRect().height,
+						alto,
+						/* La figura, como las demás: mismo ancho de lienzo y sin
+						   desbordarlo. */
+						lienzo: Math.round(figura.querySelector('.artefacto-lienzo').getBoundingClientRect().width),
+						otros: [...new Set([...document.querySelectorAll('.artefacto-figura:not([data-tipo]) .artefacto-lienzo')].map((l) => Math.round(l.getBoundingClientRect().width)))],
+						desborda: figura.querySelector('.artefacto-lienzo').scrollWidth > figura.querySelector('.artefacto-lienzo').clientWidth,
 					};
 				});
 			await pestaña.evaluate(() => document.fonts.ready);
@@ -776,11 +787,15 @@ if (argumentos.includes('--sin-navegador')) {
 				despues.pulsado === 'despues' &&
 				despues.combinaciones === 10 &&
 				despues.linea !== antes.linea &&
-				despues.alto > antes.alto;
+				Math.round(antes.alto) === 969 &&
+				Math.round(despues.alto) === 1036 &&
+				antes.otros.length === 1 &&
+				antes.otros[0] === antes.lienzo &&
+				!antes.desborda;
 			linea(
 				bien,
 				antes && despues
-					? `${ruta} → antes ${antes.combinaciones} combinaciones y ${Math.round(antes.alto)}px, después ${despues.combinaciones} y ${Math.round(despues.alto)}px (×${(despues.alto / antes.alto).toFixed(3)})${bien ? ', cambian estado, botón pulsado y línea de datos' : ' · se esperaban 14 y 10, un solo bloque y el cambio de estado'}`
+					? `${ruta} → antes ${antes.combinaciones} combinaciones y ${Math.round(antes.alto)}px, después ${despues.combinaciones} y ${Math.round(despues.alto)}px sin escalar (×${(despues.alto / antes.alto).toFixed(3)}) · lienzo ${antes.lienzo}px, los otros ${antes.otros.join('/')}${antes.desborda ? ', DESBORDA' : ''}${bien ? ' · cambian estado, botón pulsado y línea de datos' : ' · se esperaban 14 y 10, 969 y 1036, el mismo lienzo que las demás y el cambio de estado'}`
 					: `${ruta} → sin el artefacto 02`,
 			);
 		}

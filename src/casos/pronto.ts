@@ -15,11 +15,11 @@ export const ARTEFACTOS = {
 
 /*
  * El 02 no es una imagen: es el bloque del informe reconstruido en HTML,
- * con un selector Antes | Después. Va a tamaño real, porque escalarlo
- * falsearía la comparación tipográfica, y su tarjeta de 820 no cabe en
- * la columna normal de 710: pide la amplia, de 940.
+ * con un selector Antes | Después. Va en la columna normal: su tarjeta
+ * mide 820 y, con 16 de margen blanco alrededor, se reduce hasta caber en
+ * el lienzo como cualquier imagen. Se amplía a tamaño real, sin lupa.
  */
-export const TIPOGRAFIA = { ancho: 'amplio' } as const;
+export const TIPOGRAFIA = { ancho: 820, margen: 16, expandible: true, sinLupa: true } as const;
 
 /*
  * Los que aún no tienen export: huecos grises con las medidas tentativas

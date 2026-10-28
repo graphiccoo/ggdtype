@@ -3,14 +3,26 @@
  * El artefacto 02 de Pronto: el bloque del informe con y sin los estilos
  * de texto del sistema, con un selector Antes | Después.
  *
- * Va a tamaño real, sin escalar: la tarjeta mide 820 y por eso pide la
- * columna amplia. Donde no cabe, la figura se desplaza en horizontal por
- * dentro en vez de encogerse.
+ * Va en la columna de figuras, con su lienzo gris, como las demás. Por
+ * dentro el bloque sigue maquetado a 820 con los estilos de la tabla; lo
+ * que cambia es la presentación: se reduce con `zoom` hasta caber en el
+ * lienzo, igual que se reducen las imágenes. La cabecera (título, línea
+ * de datos y selector) no se escala.
+ *
+ * Por qué `zoom` y no `transform`: zoom reduce también la caja, así que
+ * el hueco que ocupa la figura es siempre la altura ya escalada, en los
+ * dos estados y durante la transición, sin medir nada y también sin
+ * JavaScript. Un `transform` dejaría reservada la altura sin escalar. El
+ * factor sale del CSS: el ancho del contenedor entre el ancho real.
  *
  * Sin JavaScript no hay selector: los dos estados salen uno debajo del
- * otro, cada uno con su rótulo y su línea de datos. El script deja uno
- * solo, destapa el selector y lleva la línea de datos a la cabecera, para
- * que el bloque exista una sola vez en el DOM.
+ * otro, escalados igual, cada uno con su rótulo y su línea de datos. El
+ * script deja uno solo, destapa el selector y lleva la línea de datos a la
+ * cabecera, para que el bloque exista una sola vez en el DOM.
+ *
+ * Se amplía como las demás figuras, sin lupa: el diálogo compartido clona
+ * el lienzo y el script de esta figura cablea el selector de la copia,
+ * que ahí va a tamaño real.
  *
  * Los textos que son voz del caso (título, líneas de datos, rótulos del
  * selector, marca de altura y pie) llegan de la página; el bloque es de
@@ -20,7 +32,9 @@ import '../../styles/pronto-tipografia.css';
 import BloqueInforme from './BloqueInforme.astro';
 
 interface Props {
-	ancho: 'normal' | 'amplio';
+	/* Del montaje del caso: el ancho real del bloque, el margen blanco que
+	   lo rodea dentro del lienzo y si se amplía. */
+	montaje: { ancho: number; margen: number; expandible: boolean; sinLupa: boolean };
 	titulo: string;
 	rotuloAntes: string;
 	rotuloDespues: string;
@@ -30,60 +44,68 @@ interface Props {
 	pie: string;
 }
 
-const { ancho, titulo, rotuloAntes, rotuloDespues, lineaAntes, lineaDespues, marca, pie } = Astro.props;
+const { montaje, titulo, rotuloAntes, rotuloDespues, lineaAntes, lineaDespues, marca, pie } = Astro.props;
 
 const estados = [
 	{ estado: 'antes', rotulo: rotuloAntes, linea: lineaAntes },
 	{ estado: 'despues', rotulo: rotuloDespues, linea: lineaDespues },
 ] as const;
 
-const idTitulo = 'tipo-titulo';
+/* Lo que mide la zona escalada a tamaño real: el bloque y su margen. */
+const anchoReal = montaje.ancho + montaje.margen * 2;
 ---
 
 <figure
-	class:list={['artefacto-figura', 'tipo', ancho === 'amplio' ? 'col-artifact-amplio' : 'col-artifact']}
+	class="artefacto-figura col-artifact tipo"
 	data-tipo
+	data-tipo-ancho={montaje.ancho}
+	data-expandable={montaje.expandible ? '' : undefined}
+	data-no-zoom={montaje.sinLupa ? '' : undefined}
 >
-	<div class="artefacto-lienzo tipo-lienzo">
-		<div class="tipo-desplazable" tabindex="0" role="region" aria-labelledby={idTitulo}>
-			<div class="tipo-panel">
-				<div class="tipo-cabecera">
-					<div class="tipo-cabecera-textos">
-						<p class="tipo-titulo" id={idTitulo}>{titulo}</p>
-						<p
-							class="tipo-linea"
-							aria-live="polite"
-							data-tipo-linea
-							data-antes={lineaAntes}
-							data-despues={lineaDespues}
-							hidden
-						>
-							{lineaAntes}
-						</p>
-					</div>
-
-					{/*
-						Dos botones con aria-pressed. Como en el selector de idioma, el
-						fondo del activo es una pieza que se desplaza.
-					*/}
-					<div class="tipo-selector" role="group" aria-labelledby={idTitulo} data-activo="antes" data-tipo-selector hidden>
-						<span class="tipo-selector-fondo" aria-hidden="true"></span>
-						<button class="tipo-opcion is-activo" type="button" aria-pressed="true" data-valor="antes">
-							{rotuloAntes}
-						</button>
-						<button class="tipo-opcion" type="button" aria-pressed="false" data-valor="despues">
-							{rotuloDespues}
-						</button>
-					</div>
+	<div
+		class="artefacto-lienzo tipo-lienzo"
+		data-estado="antes"
+		style={`--tipo-ancho-real: ${anchoReal}px; --tipo-margen: ${montaje.margen}px`}
+	>
+		<div class="tipo-panel">
+			<div class="tipo-cabecera">
+				<div class="tipo-cabecera-textos">
+					<p class="tipo-titulo" data-tipo-titulo>{titulo}</p>
+					<p
+						class="tipo-linea"
+						aria-live="polite"
+						data-tipo-linea
+						data-antes={lineaAntes}
+						data-despues={lineaDespues}
+						hidden
+					>
+						{lineaAntes}
+					</p>
 				</div>
 
-				{
-					estados.map(({ estado, rotulo, linea }) => (
-						<div class="tipo-estado" data-tipo-estado={estado}>
-							<p class="tipo-rotulo" data-tipo-rotulo>
-								<span class="tipo-rotulo-nombre">{rotulo}</span>
-								<span class="tipo-rotulo-linea">{linea}</span>
-							</p>
+				{/*
+					Dos botones con aria-pressed. Como en el selector de idioma, el
+					fondo del activo es una pieza que se desplaza.
+				*/}
+				<div class="tipo-selector" role="group" aria-label={titulo} data-activo="antes" data-tipo-selector hidden>
+					<span class="tipo-selector-fondo" aria-hidden="true"></span>
+					<button class="tipo-opcion is-activo" type="button" aria-pressed="true" data-valor="antes">
+						{rotuloAntes}
+					</button>
+					<button class="tipo-opcion" type="button" aria-pressed="false" data-valor="despues">
+						{rotuloDespues}
+					</button>
+				</div>
+			</div>
+
+			{
+				estados.map(({ estado, rotulo, linea }) => (
+					<div class="tipo-estado" data-tipo-estado={estado}>
+						<p class="tipo-rotulo" data-tipo-rotulo>
+							<span class="tipo-rotulo-nombre">{rotulo}</span>
+							<span class="tipo-rotulo-linea">{linea}</span>
+						</p>
+						<div class="tipo-escala">
 							<div class="tipo-bloque">
 								<BloqueInforme estado={estado} />
 								{estado === 'antes' && (
@@ -93,51 +115,46 @@ const idTitulo = 'tipo-titulo';
 								)}
 							</div>
 						</div>
-					))
-				}
-			</div>
+					</div>
+				))
+			}
 		</div>
 	</div>
 	<figcaption class="caption">{pie}</figcaption>
 </figure>
 
-<style>
+<style is:global>
+	/*
+	 * Global y no scoped: el diálogo de ampliar clona el lienzo fuera de la
+	 * figura, y la copia tiene que seguir llevando estos estilos.
+	 */
+
+	/* El factor de escala como número. Registrada para que se calcule en el
+	   contenedor, sin escalar, y llegue ya resuelta a la zona escalada. */
+	@property --tipo-escala {
+		syntax: '<number>';
+		inherits: true;
+		initial-value: 1;
+	}
+
 	.tipo-lienzo {
 		display: block;
 	}
 
-	/* Donde la columna no llega a la tarjeta, se desplaza por dentro. */
-	.tipo-desplazable {
-		overflow-x: auto;
-		border-radius: 4px;
-	}
-
-	.tipo-desplazable:focus-visible {
-		outline: 2px solid var(--orange-700);
-		outline-offset: 2px;
-	}
-
 	.tipo-panel {
-		display: grid;
-		grid-template-columns: 820px;
-		justify-content: center;
-		gap: 32px;
-		min-width: max-content;
-		padding: 56px 16px 64px;
+		display: flex;
+		flex-direction: column;
+		container-type: inline-size;
 		background: var(--color-white);
-	}
-
-	@media (max-width: 760px) {
-		.tipo-panel {
-			padding-block: 24px;
-		}
 	}
 
 	.tipo-cabecera {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 24px;
+		gap: 12px 24px;
+		padding: 16px 16px 0;
 	}
 
 	.tipo-cabecera-textos {
@@ -222,23 +239,34 @@ const idTitulo = 'tipo-titulo';
 		color: var(--neutral-800);
 	}
 
+	/* El anillo, solo con teclado. Con el ratón el foco existe pero no se
+	   pinta: el segmento activo ya se distingue por el fondo y la tinta. */
+	.tipo-opcion:focus {
+		outline: none;
+	}
+
 	.tipo-opcion:focus-visible {
 		outline: 2px solid var(--orange-700);
 		outline-offset: 2px;
 	}
 
 	.tipo-estado {
+		/* El ancho del lienzo útil entre el ancho real del bloque con su
+		   margen. atan2 de dos longitudes da un ángulo y su tangente es el
+		   cociente ya sin unidades, que es lo que pide `zoom`. */
+		--tipo-escala: min(1, tan(atan2(100cqw, var(--tipo-ancho-real))));
+
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
 	}
 
-	/* Sin JavaScript, cada estado lleva su rótulo encima. */
+	/* Sin JavaScript, cada estado lleva su rótulo encima, sin escalar. */
 	.tipo-rotulo {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		margin: 0;
+		padding: 16px 16px 0;
 	}
 
 	.tipo-rotulo[hidden] {
@@ -258,14 +286,22 @@ const idTitulo = 'tipo-titulo';
 		color: var(--neutral-600);
 	}
 
+	.tipo-escala {
+		width: var(--tipo-ancho-real);
+		padding: var(--tipo-margen);
+		box-sizing: border-box;
+		zoom: var(--tipo-escala);
+	}
+
 	.tipo-bloque {
 		position: relative;
 	}
 
 	/*
-	 * Dónde acababa el bloque antes. La altura la mide el script, con la
-	 * fuente ya cargada; la línea va en el naranja de acento y la etiqueta
-	 * en el naranja oscuro, que es el que da contraste a ese tamaño.
+	 * Dónde acababa el bloque antes. La altura la mide el script, sin
+	 * escalar y con la fuente ya cargada, y como va dentro de la zona
+	 * escalada, escala con ella. La línea va en el naranja de acento y la
+	 * etiqueta en el naranja oscuro, que es el que da contraste.
 	 */
 	.tipo-marca {
 		position: absolute;
@@ -282,7 +318,7 @@ const idTitulo = 'tipo-titulo';
 		display: none;
 	}
 
-	.tipo[data-estado='despues'] .tipo-marca {
+	.tipo-lienzo[data-estado='despues'] .tipo-marca {
 		opacity: 1;
 	}
 
@@ -295,6 +331,34 @@ const idTitulo = 'tipo-titulo';
 		line-height: normal;
 		color: var(--orange-700);
 		white-space: nowrap;
+	}
+
+	/*
+	 * Ampliado: la copia del lienzo, a tamaño real. El diálogo compartido
+	 * ajusta su contenido al alto de la ventana; este no cabe, así que
+	 * aquí el diálogo se desplaza y el botón de cerrar se queda a la vista.
+	 */
+	.expand:has(> .tipo-lienzo) {
+		align-items: safe center;
+		justify-content: safe center;
+		overflow: auto;
+	}
+
+	.expand-content.tipo-lienzo {
+		width: max-content;
+	}
+
+	.expand-content.tipo-lienzo .tipo-panel {
+		width: var(--tipo-ancho-real);
+	}
+
+	.expand-content.tipo-lienzo .tipo-escala {
+		zoom: 1;
+	}
+
+	.expand:has(> .tipo-lienzo) .expand-close {
+		position: sticky;
+		bottom: 0;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
