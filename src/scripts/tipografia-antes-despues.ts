@@ -92,7 +92,7 @@ function montar(figura: HTMLElement) {
 	figura.querySelector('[data-tipo-estado="despues"]')?.remove();
 	figura.querySelectorAll('[data-tipo-rotulo]').forEach((rotulo) => rotulo.remove());
 	figura
-		.querySelectorAll<HTMLElement>('[data-tipo-linea], [data-tipo-selector]')
+		.querySelectorAll<HTMLElement>('[data-tipo-linea-caja], [data-tipo-selector]')
 		.forEach((nodo) => (nodo.hidden = false));
 
 	controlar(lienzo, anchoReal);
