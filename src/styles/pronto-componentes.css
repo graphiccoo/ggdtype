@@ -383,6 +383,7 @@ button.pt-boton:disabled {
 }
 
 .pt-modal-cabeza {
+  min-height: 56px;
   box-shadow: inset 0 -1px 0 #dfe3eb;
 }
 
@@ -442,10 +443,11 @@ button.pt-modal-cerrar:focus-visible {
 }
 
 .pt-hueco {
-  padding-block: 4px;
+  height: 24px;
   border: 1px dashed #91d5ff;
   background: #e6f7ff;
   font-size: 14px;
+  line-height: 22px;
   text-align: center;
   color: #1890ff;
 }
@@ -479,7 +481,9 @@ button.pt-modal-cerrar:focus-visible {
   align-items: center;
   gap: 16px;
   min-height: 80px;
-  padding: 16px 4px 16px 16px;
+  /* Los trazos de Figma van por dentro: aquí el borde ocupa, y el
+     padding es uno menos. */
+  padding: 15px 3px 15px 15px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: var(--base-white);
@@ -646,6 +650,7 @@ button.pt-modal-cerrar:focus-visible {
   display: grid;
   flex: none;
   place-items: center;
+  height: 30px;
   color: var(--mensaje-color);
 }
 
@@ -658,10 +663,10 @@ button.pt-modal-cerrar:focus-visible {
 }
 
 .pt-mensaje-titulo {
-  min-height: 24px;
+  min-height: 30px;
   font-weight: 500;
   font-size: 16px;
-  line-height: 24px;
+  line-height: 30px;
   color: var(--secondary-10);
 }
 
@@ -674,17 +679,16 @@ button.pt-modal-cerrar:focus-visible {
 .pt-mensaje-formula {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 12px;
   font-size: 14px;
+  line-height: 36px;
   color: var(--secondary-10);
 }
 
 .pt-mensaje-acciones {
   display: flex;
   gap: 16px;
-  margin-top: 12px;
   font-weight: 500;
+  line-height: 32px;
   font-size: 14px;
   color: var(--primary-40);
 }
@@ -694,7 +698,7 @@ button.pt-modal-cerrar:focus-visible {
   flex: none;
   place-items: center;
   width: 24px;
-  height: 24px;
+  height: 30px;
   color: var(--secondary-10);
 }
 
@@ -773,6 +777,7 @@ button.pt-modal-cerrar:focus-visible {
   padding-block: 12px;
   border-bottom: 1px solid var(--neutral-90);
   font-size: 14px;
+  line-height: 20px;
   color: var(--primary-40);
 }
 
@@ -851,7 +856,21 @@ button.pt-modal-cerrar:focus-visible {
 }
 
 .pt-item.is-toggle {
-  width: min(321px, 100%);
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* La fila con interruptor: el interruptor y la flecha van juntos, a 4, y
+   el padding derecho baja a 8, como en la variante del archivo. */
+.pt-item.is-toggle:has(.pt-interruptor) {
+  padding-right: 8px;
+}
+
+.pt-item-final {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
 }
 
 /* El interruptor del archivo, en su único estado dibujado: el pomo
@@ -953,6 +972,11 @@ button.pt-modal-cerrar:focus-visible {
   width: 40px;
   height: 40px;
   border-radius: 50%;
+}
+
+.pt-radio {
+  width: 38px;
+  height: 38px;
 }
 
 .pt-casilla input,
