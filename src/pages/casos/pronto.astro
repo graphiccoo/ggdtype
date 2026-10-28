@@ -3,6 +3,8 @@ import CaseLayout from '../../layouts/CaseLayout.astro';
 import '../../styles/roboto.css';
 import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
 import Seccion from '../../components/Seccion.astro';
+import Puerta from '../../components/Puerta.astro';
+import { equivalente } from '../../i18n/rutas';
 import TipografiaAntesDespues from '../../components/pronto/TipografiaAntesDespues.astro';
 import { ARTEFACTOS, TIPOGRAFIA } from '../../casos/pronto';
 
@@ -155,6 +157,16 @@ const artefacto4Alt =
 			componentes. En desarrollo, un Storybook que montamos con las dos desarrolladoras de front,
 			donde el equipo iba a buscar el código ya hecho para reutilizarlo.
 		</p>
+		{/* La guía del sistema, en su propia página y en otra pestaña. */}
+		<div class="artefacto-en-prosa">
+			<Puerta
+				href={equivalente('/casos/pronto/sistema', 'es').href}
+				nuevaPestana="(se abre en una pestaña nueva)"
+				titulo="Pronto en Figma"
+				nota="Una parte del archivo, no el sistema completo. Fundamentos, componentes y patrones."
+				accion="Ver el archivo"
+			/>
+		</div>
 		<ArtefactoImagen
 			artefacto={ARTEFACTOS.roles}
 			alt={artefacto4Alt}

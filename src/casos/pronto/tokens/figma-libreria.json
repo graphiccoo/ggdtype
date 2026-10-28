@@ -1,0 +1,272 @@
+{
+  "libreriaTextStyles": [
+    {
+      "name": "Modals/header",
+      "font": {
+        "family": "Roboto",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "size": 18,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "textDecoration": "NONE",
+      "key": "8e22616455214c3a8e77ac21f9d370c8e5f1a434"
+    },
+    {
+      "name": "Button/Medium",
+      "font": {
+        "family": "Roboto",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "size": 14,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0.30000001192092896
+      },
+      "paragraphSpacing": 0,
+      "textDecoration": "NONE",
+      "key": "52a654a9a93a872848a6fd53f8b2bf41966376ef"
+    },
+    {
+      "name": "Body/Body 1",
+      "font": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "size": 16,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 22
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.20000000298023224
+      },
+      "paragraphSpacing": 11,
+      "textDecoration": "NONE",
+      "key": "2ea589d5730827c2581fc22a4ab979cd281eab7c"
+    },
+    {
+      "name": "Body/Body 2",
+      "font": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "size": 14,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.20000000298023224
+      },
+      "paragraphSpacing": 10,
+      "textDecoration": "NONE",
+      "key": "f32be19ca290e2687c1f598711a837bbe73a196b"
+    },
+    {
+      "name": "Body/Body 3",
+      "font": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "size": 12,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 16
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.20000000298023224
+      },
+      "paragraphSpacing": 8,
+      "textDecoration": "NONE",
+      "key": "45feeea54974079a02fa9e955c29bc7b5732d2cf"
+    },
+    {
+      "name": "Subtitle/Subtitle 2",
+      "font": {
+        "family": "Roboto",
+        "style": "Medium",
+        "variationSettings": {
+          "wght": 500,
+          "wdth": 100
+        }
+      },
+      "size": 14,
+      "lineHeight": {
+        "unit": "PIXELS",
+        "value": 20
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.10000000149011612
+      },
+      "paragraphSpacing": 16,
+      "textDecoration": "NONE",
+      "key": "741d6a48d6a00db7ea497a9fa2d19013b002fd4c"
+    },
+    {
+      "name": "Heading/Small Heading/Heading 5",
+      "font": {
+        "family": "Roboto",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "size": 18,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PIXELS",
+        "value": 0
+      },
+      "paragraphSpacing": 0,
+      "textDecoration": "NONE",
+      "key": "0c92fcfbf00b1f9c956d04aa67b485bc1d5b2e19"
+    },
+    {
+      "name": "Subtitle/Subtitle 1",
+      "font": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "size": 16,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.10000000149011612
+      },
+      "paragraphSpacing": 16,
+      "textDecoration": "NONE",
+      "key": "15d14fb807e5294e7fea424fe430573744bf6b99"
+    },
+    {
+      "name": "Subtitle/Subtitle 1 Highlight",
+      "font": {
+        "family": "Roboto",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "size": 16,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.10000000149011612
+      },
+      "paragraphSpacing": 16,
+      "textDecoration": "NONE",
+      "key": "fff50d64d1eb5e9b7240166f16ead8c0eaa5e891"
+    },
+    {
+      "name": "Subtitle/Subtitle 2 Highlight",
+      "font": {
+        "family": "Roboto",
+        "style": "SemiBold",
+        "variationSettings": {
+          "wght": 600,
+          "wdth": 100
+        }
+      },
+      "size": 14,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.20000000298023224
+      },
+      "paragraphSpacing": 16,
+      "textDecoration": "NONE",
+      "key": "0e52e343d60da78ff76f1749a124ba321fb9a041"
+    },
+    {
+      "name": "Tagline/Tagline 2",
+      "font": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "size": 20,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "paragraphSpacing": 16,
+      "textDecoration": "NONE",
+      "key": "bdc90ddd0019026f282353a66f4956cd9ce1d5ad"
+    },
+    {
+      "name": "Subtitle/Subtitle 2 Underline",
+      "font": {
+        "family": "Roboto",
+        "style": "Regular",
+        "variationSettings": {
+          "wght": 400,
+          "wdth": 100
+        }
+      },
+      "size": 14,
+      "lineHeight": {
+        "unit": "AUTO"
+      },
+      "letterSpacing": {
+        "unit": "PERCENT",
+        "value": 0.10000000149011612
+      },
+      "paragraphSpacing": 16,
+      "textDecoration": "UNDERLINE",
+      "key": "7e7e6f42647dadfa1aa7b12666a054e8f6039630"
+    }
+  ]
+}

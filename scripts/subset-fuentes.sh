@@ -25,9 +25,9 @@
 # incluirlo en el subset no lo haría aparecer.
 #
 # Roboto llega variable, con peso de 100 a 900 y ancho de 75 a 100. El
-# configurador de Perfiles y el artefacto 02 de Pronto solo usan 400, 500
-# y 600 a ancho normal, así que antes del recorte se fijan los ejes a eso:
-# el archivo se queda en menos de la mitad.
+# sitio la usa de 400 a 900 (la guía del sistema de Pronto llega al Black
+# de sus portadillas) y siempre a ancho normal, así que antes del recorte
+# se fijan los ejes a eso: el archivo se queda en la mitad.
 set -e
 
 ORIGEN="private/originales/fuentes"
@@ -40,7 +40,7 @@ for fuente in "$ORIGEN"/*.woff2; do
 	case "$nombre" in
 	Roboto-*)
 		entrada="$(mktemp -d)/$nombre.ttf"
-		python3 -m fontTools.varLib.instancer "$fuente" wght=400:600 wdth=100 -q -o "$entrada"
+		python3 -m fontTools.varLib.instancer "$fuente" wght=400:900 wdth=100 -q -o "$entrada"
 		;;
 	esac
 	python3 -m fontTools.subset "$entrada" \

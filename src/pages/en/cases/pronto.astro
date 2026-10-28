@@ -3,6 +3,8 @@ import CaseLayout from '../../../layouts/CaseLayout.astro';
 import '../../../styles/roboto.css';
 import ArtefactoImagen from '../../../components/ArtefactoImagen.astro';
 import Seccion from '../../../components/Seccion.astro';
+import Puerta from '../../../components/Puerta.astro';
+import { equivalente } from '../../../i18n/rutas';
 import TipografiaAntesDespues from '../../../components/pronto/TipografiaAntesDespues.astro';
 import { ARTEFACTOS, TIPOGRAFIA } from '../../../casos/pronto';
 
@@ -155,6 +157,16 @@ const artefacto4Alt =
 			development, a Storybook we set up with the two front-end developers, where the team went to
 			find code that was already built and reuse it.
 		</p>
+		{/* The system guide, on its own page and in another tab. */}
+		<div class="artefacto-en-prosa">
+			<Puerta
+				href={equivalente('/casos/pronto/sistema', 'en').href}
+				nuevaPestana="(opens in a new tab)"
+				titulo="Pronto in Figma"
+				nota="Part of the file, not the whole system. Foundations, components and patterns."
+				accion="See the file"
+			/>
+		</div>
 		<ArtefactoImagen
 			artefacto={ARTEFACTOS.roles}
 			alt={artefacto4Alt}

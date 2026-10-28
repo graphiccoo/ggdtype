@@ -1,0 +1,115 @@
+---
+/*
+ * El visor del sistema de Pronto: una guía de estilo viva, reconstruida en
+ * HTML y CSS con los tokens reales del archivo de Figma.
+ *
+ * Una sola página con todas las secciones, cada una con su ancla. Arriba,
+ * la barra: volver al caso, el título y el interruptor Claro | Oscuro, que
+ * cambia a la vez todos los roles de color. A la izquierda, el índice;
+ * en móvil se pliega en un <details> encima del contenido.
+ *
+ * La barra y el índice son del sitio (Geist, tokens del sitio). La guía
+ * va dentro de `.pronto`, con Roboto y los tokens de Pronto: así los dos
+ * juegos de tokens no se pisan aunque compartan nombres.
+ *
+ * Sin JavaScript: tema claro, el índice abierto y sin interruptor.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/roboto.css';
+import '../../../casos/pronto/tokens/pronto-tokens.css';
+import '../../../styles/pronto-visor.css';
+import Fundamentos from './Fundamentos.astro';
+import type { TextosVisor } from './textos';
+
+interface Props {
+	t: TextosVisor;
+}
+
+const { t } = Astro.props;
+
+const grupos = [
+	{
+		id: 'fundamentos',
+		nombre: t.indice.grupos.fundamentos,
+		secciones: [
+			{ id: 'color', nombre: t.color.titulo },
+			{ id: 'layout', nombre: t.layout.titulo },
+			{ id: 'sizing', nombre: t.sizing.titulo },
+			{ id: 'tipografia', nombre: t.tipografia.titulo },
+			{ id: 'elevacion', nombre: t.elevacion.titulo },
+			{ id: 'tokens', nombre: t.tokens.titulo },
+		],
+	},
+];
+---
+
+<BaseLayout title={t.meta.titulo} description={t.meta.descripcion}>
+	{/* Toda la guía va en Roboto: si llega tarde, con `swap` el texto se
+	    repinta y la página salta. Precargada, llega antes del primer
+	    pintado. */}
+	<link slot="cabeza" rel="preload" as="font" type="font/woff2" href="/fonts/Roboto-Variable.woff2" crossorigin />
+
+	<div class="vs">
+		<header class="vs-barra">
+			<a class="vs-volver body-ui" href={t.barra.volverHref}>
+				<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+				</svg>
+				{t.barra.volver}
+			</a>
+			<h1 class="vs-titulo">{t.barra.titulo}</h1>
+
+			{/* Como el selector Antes | Después del artefacto 02: dos botones
+			    con aria-pressed y una pieza blanca que viaja. */}
+			<div class="vs-tema" role="group" aria-label={t.barra.tema} data-activo="claro" data-vs-tema hidden>
+				<span class="vs-tema-fondo" aria-hidden="true"></span>
+				<button class="vs-tema-opcion is-activo" type="button" aria-pressed="true" data-valor="claro">
+					{t.barra.claro}
+				</button>
+				<button class="vs-tema-opcion" type="button" aria-pressed="false" data-valor="oscuro">
+					{t.barra.oscuro}
+				</button>
+			</div>
+		</header>
+
+		<div class="vs-cuerpo">
+			<nav class="vs-indice" aria-label={t.indice.etiqueta}>
+				<details class="vs-indice-plegable" open data-vs-indice>
+					<summary class="vs-indice-resumen body-ui">{t.indice.etiqueta}</summary>
+					{/* En móvil el índice empieza plegado. Se decide aquí, al
+					    leer el HTML y antes de pintar, para que no salte. */}
+					<script is:inline>
+						if (matchMedia('(max-width: 760px)').matches) document.currentScript.parentElement.open = false;
+					</script>
+					{
+						grupos.map((grupo) => (
+							<div class="vs-indice-grupo">
+								<p class="vs-indice-grupo-nombre caption">{grupo.nombre}</p>
+								<ul>
+									{grupo.secciones.map((s) => (
+										<li>
+											<a class="vs-indice-enlace body-ui" href={`#${s.id}`} data-vs-enlace={s.id}>
+												{s.nombre}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						))
+					}
+				</details>
+			</nav>
+
+			<main class="vs-guia pronto" data-vs-guia>
+				<Fundamentos t={t} />
+			</main>
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	import { montarVisorSistema } from '../../../scripts/visor-sistema';
+	import { alCargarPagina } from '../../../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdVisorSistema', montarVisorSistema);
+</script>

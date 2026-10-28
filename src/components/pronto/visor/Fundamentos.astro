@@ -1,0 +1,456 @@
+---
+/*
+ * Parte 01 de la guía: color, layout, sizing, tipografía, elevación y
+ * tokens. Cada sección sigue su frame de la página PRONTO REORDENADO; los
+ * valores salen de los exports de Figma (sistema.ts), no de aquí.
+ *
+ * Los colores de la propia guía (tinta, textos, bordes y fondos de las
+ * tarjetas) son primitivas, que no cambian con el tema: en Figma también
+ * van fijos. Los roles, los que sí cambian, son lo que se enseña.
+ */
+import {
+	FAMILIAS,
+	tonos,
+	SUPERFICIES,
+	rol,
+	ESPACIADO,
+	RADIOS,
+	ESTILOS,
+	TAMANOS,
+	ELEVACION,
+	TOKENS_COLOR,
+	TOKENS_DIRECTOS,
+} from '../../../casos/pronto/tokens/sistema';
+import type { TextosVisor } from './textos';
+
+interface Props {
+	t: TextosVisor;
+}
+
+const { t } = Astro.props;
+
+/* El rol Primary en los dos temas, como en el frame. */
+const ejemplo = (modo: 'Light' | 'Dark') => [
+	{ fondo: rol('primary/primary', modo), texto: rol('primary/on-primary', modo), nombre: 'Primary', on: 'On Primary', fondoCss: '--primary-primary', textoCss: '--primary-on-primary' },
+	{ fondo: rol('primary/container', modo), texto: rol('primary/on-container', modo), nombre: 'Primary Container', on: 'On Primary Container', fondoCss: '--primary-container', textoCss: '--primary-on-container' },
+];
+
+const PESOS = [
+	{ nombre: 'Regular', peso: 400 },
+	{ nombre: 'Medium', peso: 500 },
+	{ nombre: 'Semi Bold', peso: 600 },
+	{ nombre: 'Bold', peso: 700 },
+];
+
+/* La tarjeta de interlineados del frame: tamaño de cuerpo y su línea. */
+const INTERLINEADOS = [
+	[12, 16],
+	[14, 20],
+	[16, 22],
+	[18, 26],
+	[20, 28],
+];
+
+const familiasTabla = [
+	{ id: 'heading', filas: ESTILOS.heading },
+	{ id: 'tagline', filas: ESTILOS.tagline },
+	{ id: 'subtitle', filas: ESTILOS.subtitle },
+	{ id: 'body', filas: ESTILOS.body },
+	{ id: 'button', filas: ESTILOS.button },
+] as const;
+const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subtitle', body: 'Body', button: 'Button' };
+---
+
+<section class="vs-banda" aria-labelledby="fundamentos">
+	<p class="vs-banda-parte">{t.fundamentos.parte}</p>
+	<h2 class="vs-banda-titulo" id="fundamentos">{t.fundamentos.titulo}</h2>
+	<p class="vs-banda-texto">{t.fundamentos.texto}</p>
+</section>
+
+<!-- Color -->
+<section class="vs-seccion" id="color" aria-labelledby="color-titulo" data-vs-seccion>
+	<header class="vs-encabezado">
+		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
+		<h2 class="vs-seccion-titulo" id="color-titulo">{t.color.titulo}</h2>
+		<p class="vs-seccion-texto">{t.color.texto}</p>
+	</header>
+
+	<div class="vs-capas">
+		<div class="vs-capa">
+			<p class="vs-capa-numero">{t.color.capa1}</p>
+			<h3 class="vs-capa-titulo">{t.color.paletaTitulo}</h3>
+			<p class="vs-capa-texto">{t.color.paletaTexto}</p>
+		</div>
+		<div class="vs-capa">
+			<p class="vs-capa-numero">{t.color.capa2}</p>
+			<h3 class="vs-capa-titulo">{t.color.semanticasTitulo}</h3>
+			<p class="vs-capa-texto">{t.color.semanticasTexto}</p>
+		</div>
+	</div>
+
+	<div class="vs-bloque">
+		<div class="vs-bloque-cabeza">
+			<h3 class="vs-bloque-titulo">{t.color.paletaTitulo}</h3>
+			<p class="vs-bloque-texto">{t.color.paletaSubtitulo}</p>
+		</div>
+		<div class="vs-paletas">
+			{
+				FAMILIAS.map((familia) => (
+					<div class="vs-paleta">
+						<div class="vs-paleta-nombre">
+							<p class="vs-paleta-familia">{familia[0].toUpperCase() + familia.slice(1)}</p>
+							<p class="vs-paleta-uso">{t.color.familias[familia]}</p>
+						</div>
+						<ol class="vs-tonos" style={`--tonos: ${tonos(familia).length}`}>
+							{tonos(familia).map((tono) => (
+								<li class="vs-tono">
+									<span
+										class:list={['vs-tono-muestra', tono.claro && 'is-tinta', +tono.paso >= 90 && 'is-borde']}
+										style={`background: var(${tono.variable})`}
+									>
+										{tono.paso}
+									</span>
+									<span class="vs-tono-hex">{tono.hex}</span>
+								</li>
+							))}
+						</ol>
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="vs-bloque">
+		<div class="vs-bloque-cabeza">
+			<h3 class="vs-bloque-titulo">{t.color.superficieTitulo}</h3>
+			<p class="vs-bloque-texto">{t.color.superficieTexto}</p>
+		</div>
+		<ul class="vs-superficies">
+			{
+				SUPERFICIES.map((s) => (
+					<li class="vs-superficie">
+						<span class="vs-superficie-muestra" style={`background: var(${s.css})`}></span>
+						<span class="vs-superficie-pie">
+							<span class="vs-superficie-nombre">{s.nombre}</span>
+							<span class="vs-superficie-hex">{s.hex}</span>
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<div class="vs-bloque">
+		<div class="vs-bloque-cabeza">
+			<h3 class="vs-bloque-titulo">{t.color.semanticasTitulo}</h3>
+			<p class="vs-bloque-texto vs-bloque-texto-ancho">{t.color.rolesTexto}</p>
+		</div>
+		{/* Los dos temas a la vez, cada tarjeta con el suyo fijo: es la
+		    comparación del frame, no depende del interruptor. */}
+		<div class="vs-temas">
+			{
+				(['Light', 'Dark'] as const).map((modo) => (
+					<div class:list={['vs-tema-tarjeta', 'pronto', modo === 'Dark' && 'is-oscura']} data-tema={modo === 'Dark' ? 'oscuro' : undefined}>
+						<h4 class="vs-tema-titulo">{modo === 'Dark' ? t.color.temaOscuro : t.color.temaClaro}</h4>
+						{ejemplo(modo).map((par) => (
+							<div class="vs-rol">
+								<div class="vs-rol-muestra" style={`background: var(${par.fondoCss}); color: var(${par.textoCss})`}>
+									Aa
+								</div>
+								<div class="vs-rol-pie">
+									<span class="vs-rol-nombres">
+										<span class="vs-rol-nombre">{par.nombre}</span>
+										<span class="vs-rol-on">{par.on}</span>
+									</span>
+									<span class="vs-rol-hex">
+										<span>{par.fondo.hex}</span>
+										<span>{par.texto.hex}</span>
+									</span>
+								</div>
+							</div>
+						))}
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<!-- Layout -->
+<section class="vs-seccion" id="layout" aria-labelledby="layout-titulo" data-vs-seccion>
+	<header class="vs-encabezado">
+		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
+		<h2 class="vs-seccion-titulo" id="layout-titulo">{t.layout.titulo}</h2>
+		<p class="vs-seccion-texto">{t.layout.texto}</p>
+	</header>
+
+	<div class="vs-bloque vs-bloque-16">
+		{/* El esqueleto de la app, dibujado como en el frame. Es una
+		    ilustración: no tiene contenido que leer. */}
+		<div class="vs-shell" aria-hidden="true">
+			<div class="vs-shell-lateral">
+				<div class="vs-shell-marca">
+					<span class="vs-shell-logo"></span>
+					<span class="vs-shell-nombre">PRONTO</span>
+				</div>
+				<div class="vs-shell-menu">
+					<span></span><span class="is-activo"></span><span></span><span></span><span></span><span></span>
+				</div>
+			</div>
+			<div class="vs-shell-principal">
+				<div class="vs-shell-cabecera">
+					<span class="vs-shell-migas"></span>
+					<span class="vs-shell-avatar"></span>
+				</div>
+				<div class="vs-shell-contenido">
+					<div class="vs-shell-fila"><span></span><span></span><span></span></div>
+					<span class="vs-shell-grande"></span>
+				</div>
+			</div>
+		</div>
+		<ul class="vs-leyenda">
+			<li><span class="vs-leyenda-muestra" style="background: var(--secondary-10)"></span>{t.layout.navegacion}</li>
+			<li><span class="vs-leyenda-muestra" style="background: var(--primary-50)"></span>{t.layout.cabecera}</li>
+			<li><span class="vs-leyenda-muestra" style="background: var(--surface-3)"></span>{t.layout.contenido}</li>
+		</ul>
+	</div>
+</section>
+
+<!-- Sizing -->
+<section class="vs-seccion" id="sizing" aria-labelledby="sizing-titulo" data-vs-seccion>
+	<header class="vs-encabezado">
+		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
+		<h2 class="vs-seccion-titulo" id="sizing-titulo">{t.sizing.titulo}</h2>
+		<p class="vs-seccion-texto">{t.sizing.texto}</p>
+	</header>
+
+	<div class="vs-bloque vs-bloque-16">
+		<h3 class="vs-bloque-titulo">{t.sizing.escala}</h3>
+		<ul class="vs-espacios">
+			{
+				ESPACIADO.map((e) => (
+					<li class="vs-espacio">
+						<span class="vs-espacio-nombre">{e.nombre}</span>
+						<span class="vs-espacio-valor">{e.valor} px</span>
+						<span class="vs-espacio-barra" style={`width: var(${e.css})`}></span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<div class="vs-bloque vs-bloque-16">
+		<h3 class="vs-bloque-titulo">Corner Radius</h3>
+		<ul class="vs-radios">
+			{
+				RADIOS.map((r) => (
+					<li class="vs-radio">
+						<span class="vs-radio-muestra" style={`border-radius: var(${r.css})`}></span>
+						<span class="vs-radio-nombre">{r.nombre}</span>
+						<span class="vs-radio-valor">{r.valor > 999 ? 'full' : `${r.valor} px`}</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+
+<!-- Tipografía -->
+<section class="vs-seccion" id="tipografia" aria-labelledby="tipografia-titulo" data-vs-seccion>
+	<header class="vs-encabezado">
+		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
+		<h2 class="vs-seccion-titulo" id="tipografia-titulo">{t.tipografia.titulo}</h2>
+		<p class="vs-seccion-texto">{t.tipografia.texto}</p>
+	</header>
+
+	<div class="vs-familia">
+		<p class="vs-familia-nombre">Roboto</p>
+		<p class="vs-familia-muestra" aria-hidden="true">Aa Bb Cc 0123</p>
+		<p class="vs-familia-alfabeto">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
+		<div class="vs-familia-pesos">
+			<h3 class="vs-familia-pesos-titulo">{t.tipografia.pesosTitulo}</h3>
+			<p class="vs-familia-pesos-texto">{t.tipografia.pesosTexto}</p>
+			<ul class="vs-pesos">
+				{
+					PESOS.map((p) => (
+						<li class="vs-peso">
+							<span class="vs-peso-muestra" style={`font-weight: ${p.peso}`} lang="es">Alpino</span>
+							<span class="vs-peso-nombre">{p.nombre} · {p.peso}</span>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+
+	<div class="vs-bloque">
+		<div class="vs-bloque-cabeza">
+			<h3 class="vs-bloque-titulo">{t.tipografia.escalaTitulo}</h3>
+			<p class="vs-bloque-texto">{t.tipografia.escalaTexto}</p>
+		</div>
+		<ul class="vs-tamanos">
+			{
+				TAMANOS.map((px) => (
+					<li class="vs-tamano">
+						<span class="vs-tamano-valor">{px} px</span>
+						<span class="vs-tamano-muestra" style={`font-size: ${px}px`}>{t.tipografia.muestra}</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+
+	<div class="vs-bloque">
+		<div class="vs-bloque-cabeza">
+			<h3 class="vs-bloque-titulo">{t.tipografia.estilosTitulo}</h3>
+			<p class="vs-bloque-texto">{t.tipografia.estilosTexto}</p>
+		</div>
+		{
+			familiasTabla.map((familia) => (
+				<div class="vs-estilos">
+					<div class="vs-estilos-cabeza">
+						<h4 class="vs-estilos-titulo">{nombreFamilia[familia.id]}</h4>
+						<p class="vs-estilos-texto">{t.tipografia.familias[familia.id]}</p>
+					</div>
+					{/* Ancha en móvil: se desplaza por dentro, y por eso es
+					    enfocable y lleva nombre. */}
+					<div class="vs-tabla-marco" tabindex="0" role="region" aria-label={nombreFamilia[familia.id]}>
+						<table class="vs-tabla">
+							<thead>
+								<tr>
+									{t.tipografia.columnas.map((c) => (
+										<th scope="col">{c}</th>
+									))}
+								</tr>
+							</thead>
+							<tbody>
+								{familia.filas.map((f) => (
+									<tr>
+										<th scope="row">
+											<span class={f.clase}>{f.nombre}</span>
+										</th>
+										<td>{f.tamano}</td>
+										<td>{f.peso}</td>
+										<td>{f.interlineado}</td>
+										<td>{f.parrafo}</td>
+										<td>{f.interletraje}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			))
+		}
+	</div>
+
+	<div class="vs-bloque vs-bloque-16">
+		<h3 class="vs-bloque-titulo">{t.tipografia.guiasTitulo}</h3>
+		<div class="vs-guias">
+			<div class="vs-guia-tarjeta">
+				<h4 class="vs-guia-titulo">{t.tipografia.alineacion}</h4>
+				<p class="vs-guia-texto">{t.tipografia.alineacionTexto}</p>
+				<div class="vs-guia-ejemplo">
+					<p class="vs-guia-ejemplo-titulo">{t.tipografia.alineacionEjemploTitulo}</p>
+					<p class="vs-guia-ejemplo-texto">{t.tipografia.alineacionEjemplo}</p>
+				</div>
+			</div>
+			<div class="vs-guia-tarjeta">
+				<h4 class="vs-guia-titulo">{t.tipografia.largo}</h4>
+				<p class="vs-guia-texto">{t.tipografia.largoTexto}</p>
+				<div class="vs-guia-ejemplo">
+					<p class="vs-guia-ejemplo-etiqueta">{t.tipografia.largoEtiqueta}</p>
+					<p class="vs-guia-ejemplo-texto">{t.tipografia.largoEjemplo}</p>
+				</div>
+			</div>
+			<div class="vs-guia-tarjeta">
+				<h4 class="vs-guia-titulo">{t.tipografia.interlineado}</h4>
+				<p class="vs-guia-texto">{t.tipografia.interlineadoTexto}</p>
+				<ul class="vs-interlineados">
+					{
+						INTERLINEADOS.map(([tam, linea]) => (
+							<li>
+								<span>{tam} px</span>
+								<span>{linea} px</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Elevación -->
+<section class="vs-seccion" id="elevacion" aria-labelledby="elevacion-titulo" data-vs-seccion>
+	<header class="vs-encabezado">
+		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
+		<h2 class="vs-seccion-titulo" id="elevacion-titulo">{t.elevacion.titulo}</h2>
+		<p class="vs-seccion-texto">{t.elevacion.texto}</p>
+	</header>
+	<ul class="vs-elevaciones">
+		{
+			ELEVACION.map((e, i) => (
+				<li class="vs-elevacion">
+					<span class="vs-elevacion-muestra" style={`box-shadow: ${e.css}`}></span>
+					<span class="vs-elevacion-nombre">{t.elevacion.niveles[i]}</span>
+					<span class="vs-elevacion-uso">{t.elevacion.usos[i]}</span>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<!-- Tokens -->
+<section class="vs-seccion" id="tokens" aria-labelledby="tokens-titulo" data-vs-seccion>
+	<header class="vs-encabezado">
+		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
+		<h2 class="vs-seccion-titulo" id="tokens-titulo">{t.tokens.titulo}</h2>
+		<p class="vs-seccion-texto">{t.tokens.texto}</p>
+	</header>
+	<div class="vs-bloque vs-bloque-16">
+		<div class="vs-tabla-marco" tabindex="0" role="region" aria-label={t.tokens.titulo}>
+			<table class="vs-tabla vs-tabla-tokens">
+				<thead>
+					<tr>
+						{t.tokens.columnas.map((c) => (
+							<th scope="col">{c}</th>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					{
+						TOKENS_COLOR.map((r) => (
+							<tr>
+								<th scope="row">{r.nombre}</th>
+								{/* Lo que cambia con el tema va dos veces y el CSS
+								    enseña el del tema activo. */}
+								<td>
+									<span class="vs-solo-claro">{r.apunta}</span>
+									<span class="vs-solo-oscuro">{r.apuntaOscuro}</span>
+								</td>
+								<td>
+									<span class="vs-token-valor">
+										<span class="vs-token-muestra" style={`background: var(${r.css})`}></span>
+										<span class="vs-solo-claro">{r.hex}</span>
+										<span class="vs-solo-oscuro">{r.hexOscuro}</span>
+									</span>
+								</td>
+							</tr>
+						))
+					}
+					{
+						TOKENS_DIRECTOS.map((r) => (
+							<tr>
+								<th scope="row">{r.nombre}</th>
+								<td>{t.tokens.directo}</td>
+								<td>{r.valor}</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+		<p class="vs-nota">{t.tokens.nota}</p>
+	</div>
+</section>

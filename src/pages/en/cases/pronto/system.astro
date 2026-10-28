@@ -1,0 +1,129 @@
+---
+/*
+ * The Pronto system viewer, in English. The guide's voice is translated;
+ * Panorama's UI and data inside the components are not. Style names and
+ * their values (Bold, Semi Bold, Auto) stay in English in both languages.
+ *
+ * Out of the index: the route carries `sinIndexar` in rutas.ts.
+ */
+import VisorSistema from '../../../../components/pronto/visor/VisorSistema.astro';
+import type { TextosVisor } from '../../../../components/pronto/visor/textos';
+import { equivalente } from '../../../../i18n/rutas';
+
+const t: TextosVisor = {
+	meta: {
+		titulo: 'Pronto in Figma',
+		descripcion: 'Part of the file, not the whole system. Foundations, components and patterns.',
+	},
+	barra: {
+		volver: 'Back to the case',
+		volverHref: equivalente('/casos/pronto', 'en').href,
+		titulo: 'Pronto in Figma',
+		tema: 'Theme',
+		claro: 'Light',
+		oscuro: 'Dark',
+	},
+	indice: { etiqueta: 'Sections', grupos: { fundamentos: 'Foundations' } },
+	fundamentos: {
+		parte: 'PART 01',
+		titulo: 'Foundations',
+		texto:
+			'The groundwork of the system: colour, grid, spacing scale, typography and the token layer that names all of it. Before any component.',
+		antetitulo: '01 · FOUNDATIONS',
+	},
+	color: {
+		titulo: 'Colour',
+		texto:
+			'The colour base was rebuilt from scratch to meet accessibility contrast requirements (WCAG), which were becoming mandatory. The result is a two-layer system: a tonal palette that sets each colour in eleven steps, and a layer of semantic variables that assigns those tones to specific roles (background, text, container), with an equivalent in light and dark themes.',
+		capa1: 'LAYER 1',
+		capa2: 'LAYER 2',
+		paletaTitulo: 'Tonal palette',
+		paletaTexto: 'Primitives. Each colour family in steps from 10 (darkest) to 99 (lightest). Raw values, with no meaning assigned.',
+		semanticasTitulo: 'Semantic variables',
+		semanticasTexto:
+			'Roles. Each tone maps to a use (Primary, On Primary, Container), with its version for light and dark backgrounds.',
+		paletaSubtitulo: 'Eleven families. The number is the tonal step; below it, the hex value.',
+		familias: {
+			primary: 'Brand blue',
+			secondary: 'Greyish blue',
+			neutral: 'Greys',
+			error: 'Red / error',
+			green: 'Green / success',
+			yellow: 'Yellow / warning',
+			purple: 'Accent',
+			orange: 'Accent',
+			aqua: 'Accent',
+			pink: 'Accent',
+			brown: 'Accent',
+		},
+		superficieTitulo: 'Surface',
+		superficieTexto: "Product backgrounds. They aren't tonal: they're surface roles by elevation.",
+		rolesTexto:
+			'Each role points to a palette tone and changes value with the theme. The Primary role is shown as an example; Secondary, Neutral and the status roles follow the same pattern.',
+		temaClaro: 'Light theme',
+		temaOscuro: 'Dark theme',
+	},
+	layout: {
+		titulo: 'Layout and grids',
+		texto:
+			'Panorama is a web application. Every screen rests on the same skeleton (navigation sidebar, header and content area) and on an 8 px base grid that keeps the vertical and horizontal rhythm between views.',
+		navegacion: 'Sidebar · navigation',
+		cabecera: 'Header · context and actions',
+		contenido: 'Content · card grid',
+	},
+	sizing: {
+		titulo: 'Sizing',
+		texto:
+			'Spacing is built on an 8 px base, with 4 px half steps for fine adjustments. The same values govern paddings, gaps and heights across the system, so the rhythm repeats from one component to the next.',
+		escala: 'Spacing scale',
+	},
+	tipografia: {
+		titulo: 'Typography',
+		texto:
+			"The system's typeface is Roboto. The scale is organised into five style families by function: Heading, Tagline, Subtitle, Body and Button. Each style sets size, weight, line height, paragraph spacing and letter spacing.",
+		pesosTitulo: 'Weights in use',
+		pesosTexto: 'Roboto has many weights, but the system uses only four to stay consistent. Regular covers almost every case.',
+		escalaTitulo: 'Size scale',
+		escalaTexto: 'Nine sizes, from 40 to 12 px.',
+		muestra: "Pronto, Panorama's design system",
+		estilosTitulo: 'Styles',
+		estilosTexto: "Each row shows the style applied to its own name. Line height in px; 'Auto' when the font sets it.",
+		columnas: ['STYLE', 'SIZE', 'WEIGHT', 'LINE HEIGHT', 'PARA. SPACING', 'LETTER SPACING'],
+		familias: {
+			heading: 'Five levels, from 40 to 18 px.',
+			tagline: 'Two levels, at 24 and 20 px.',
+			subtitle: 'Two sizes, with emphasis and underline variants.',
+			body: 'Four sizes, each with its Highlight version.',
+			button: 'Three sizes, always in Medium.',
+		},
+		guiasTitulo: 'Usage guidelines',
+		alineacion: 'Alignment',
+		alineacionTexto: 'To reinforce the vertical reading axis, text is left-aligned whenever possible.',
+		alineacionEjemploTitulo: 'Title',
+		alineacionEjemplo: 'The text starts on the same edge as the title, and the eye always finds where each line begins.',
+		largo: 'Line length',
+		largoTexto: 'Between 40 and 65 characters per line. Up to 100 is allowed when the text calls for it, but not as a rule.',
+		largoEtiqueta: '≈ 60 characters',
+		largoEjemplo: 'A paragraph this wide reads without losing the line on the way back to the margin.',
+		interlineado: 'Line height',
+		interlineadoTexto: 'Each body size has its own fixed line height.',
+	},
+	elevacion: {
+		titulo: 'Elevation',
+		texto:
+			'Elevation separates the planes of the interface (content, cards, floating menus, modals) through a short ramp of shadows. The higher the elevation, the more diffuse and present the shadow.',
+		niveles: ['Level 0', 'Level 1', 'Level 2', 'Level 3'],
+		usos: ['Base, no shadow', 'Cards', 'Menus, popovers', 'Modals, dialogs'],
+	},
+	tokens: {
+		titulo: 'Tokens',
+		texto:
+			"Tokens weren't a complex system of nested aliases: above all, they were a naming agreement between design and development. Each raw value from the palette or the scale (a primitive) is referenced by a semantic name that describes its use, and that name is the one that travels to the code.",
+		columnas: ['SEMANTIC TOKEN', 'POINTS TO', 'VALUE'],
+		directo: 'Spacing · direct value',
+		nota: "These are the real variable names in this file. The point wasn't the depth of the system, but that design and development named the same things the same way.",
+	},
+};
+---
+
+<VisorSistema t={t} />

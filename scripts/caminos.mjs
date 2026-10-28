@@ -32,6 +32,7 @@ const PAGINAS = {
 		'/casos/pronto',
 		'/casos/informes-automaticos',
 		'/casos/type-specimen-generator',
+		'/casos/pronto/sistema',
 	],
 	en: [
 		'/en/',
@@ -41,9 +42,13 @@ const PAGINAS = {
 		'/en/cases/pronto',
 		'/en/cases/automated-reports',
 		'/en/cases/type-specimen-generator',
+		'/en/cases/pronto/system',
 	],
 };
-const CASOS = [...PAGINAS.es.slice(3), ...PAGINAS.en.slice(3)];
+/* El visor del sistema de Pronto va con las páginas, pero no es un caso:
+   no tiene figuras ni índice, y su SEO es el de una página de apoyo. */
+const VISOR = { es: '/casos/pronto/sistema', en: '/en/cases/pronto/system' };
+const CASOS = [...PAGINAS.es.slice(3), ...PAGINAS.en.slice(3)].filter((r) => !Object.values(VISOR).includes(r));
 
 /*
  * El mapa de equivalencias, repetido aquí a propósito: si la prueba
@@ -252,6 +257,13 @@ for (const ruta of CASOS) {
 	const robots = cuerpo.match(/<meta name="robots" content="([^"]+)"/)?.[1];
 	linea(robots === 'noindex', `/otros-trabajos → robots ${robots ?? '(ninguno)'} — sigue fuera del índice`);
 }
+/* El visor: fuera del índice, pero sus enlaces se siguen, como en otros
+   trabajos. El flag es otro (sinIndexar) y el resultado, el mismo. */
+for (const ruta of Object.values(VISOR)) {
+	const { cuerpo } = await html(ruta);
+	const robots = cuerpo.match(/<meta name="robots" content="([^"]+)"/)?.[1];
+	linea(robots === 'noindex', `${ruta} → robots ${robots ?? '(ninguno)'} — fuera del índice, enlaces seguidos`);
+}
 
 console.log('\nSitemap');
 {
@@ -281,6 +293,8 @@ console.log('\nSitemap');
 		}
 		const fuera = locs.filter((loc) => /otros-trabajos|other-work/.test(loc ?? ''));
 		linea(fuera.length === 0, `/otros-trabajos y /en/other-work → ${fuera.length ? 'LISTADOS: ' + fuera.join(', ') : 'fuera'}`);
+		const visor = locs.filter((loc) => /\/casos\/pronto\/sistema|\/cases\/pronto\/system/.test(loc ?? ''));
+		linea(visor.length === 0, `${Object.values(VISOR).join(' y ')} → ${visor.length ? 'LISTADOS: ' + visor.join(', ') : 'fuera'}`);
 		const sinWww = locs.filter((loc) => !loc?.startsWith(`${SITIO}/`));
 		linea(sinWww.length === 0, `${locs.length} URL, todas en ${SITIO}${sinWww.length ? ' · FUERA: ' + sinWww.join(', ') : ''}`);
 	}
@@ -554,6 +568,21 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 	linea(
 		figurasBien,
 		`${ruta} → ${vistas.map((v) => `${v.archivo} ${v.medidas} ${v.carga}${v.alt ? '' : ' SIN ALT'}${v.pie ? '' : ' SIN PIE'}`).join(' · ') || '(sin imágenes)'}${enSuSitio ? ', el 00 en su sitio' : ' · EL 00 FUERA DE SITIO'}${seguidas ? ', 01 y 01b seguidas' : ' · 01 Y 01b NO SEGUIDAS'}${figurasBien ? ', cada una con su lienzo, su pie y ampliable sin lupa' : ` · se esperaba ${esperadas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}`).join(' · ')}, una figura cada una, ampliables y sin lupa`}`,
+	);
+
+	/* La tarjeta «Pronto en Figma»: un enlace al visor de su idioma, en
+	   otra pestaña, y con el aviso en el nombre accesible. */
+	const puerta = cuerpo.match(/<a class="puerta"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+	const destino = puerta.match(/href="([^"]+)"/)?.[1];
+	const aviso = ingles ? '(opens in a new tab)' : '(se abre en una pestaña nueva)';
+	const tarjetaBien =
+		destino === VISOR[ingles ? 'en' : 'es'] &&
+		/target="_blank"/.test(puerta) &&
+		/rel="noopener"/.test(puerta) &&
+		puerta.includes(aviso);
+	linea(
+		tarjetaBien,
+		`${ruta} → tarjeta ${puerta ? `a ${destino}` : 'NO ESTÁ'}${/target="_blank"/.test(puerta) ? ', pestaña nueva' : ' · SIN target'}${puerta.includes(aviso) ? ', con el aviso' : ' · SIN AVISO'}`,
 	);
 
 	/* El 02, el bloque del informe en HTML. Sin JavaScript llegan los dos

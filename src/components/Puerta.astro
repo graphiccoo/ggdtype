@@ -26,7 +26,7 @@ const { titulo, nota, accion, href, nuevaPestana, ...resto } = Astro.props;
 const Etiqueta = href ? 'a' : 'button';
 const propios = href
 	? { href, ...(nuevaPestana ? { target: '_blank', rel: 'noopener' } : {}) }
-	: { type: 'button' };
+	: { type: 'button' as const };
 ---
 
 <Etiqueta class="puerta" {...propios} {...resto}>

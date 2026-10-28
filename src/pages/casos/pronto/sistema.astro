@@ -1,0 +1,135 @@
+---
+/*
+ * El visor del sistema de Pronto, en español. Los textos son los del
+ * archivo de Figma (página PRONTO REORDENADO), tal cual; la maquetación y
+ * los valores, del componente y de los exports de Figma.
+ *
+ * Fuera del índice: la ruta lleva `sinIndexar` en rutas.ts.
+ */
+import VisorSistema from '../../../components/pronto/visor/VisorSistema.astro';
+import type { TextosVisor } from '../../../components/pronto/visor/textos';
+import { equivalente } from '../../../i18n/rutas';
+
+const t: TextosVisor = {
+	meta: {
+		titulo: 'Pronto en Figma',
+		descripcion: 'Una parte del archivo, no el sistema completo. Fundamentos, componentes y patrones.',
+	},
+	barra: {
+		volver: 'Volver al caso',
+		volverHref: equivalente('/casos/pronto', 'es').href,
+		titulo: 'Pronto en Figma',
+		tema: 'Tema',
+		claro: 'Claro',
+		oscuro: 'Oscuro',
+	},
+	indice: { etiqueta: 'Secciones', grupos: { fundamentos: 'Fundamentos' } },
+	fundamentos: {
+		parte: 'PARTE 01',
+		titulo: 'Fundamentos',
+		texto:
+			'Los cimientos del sistema: color, retícula, escala de espaciado, tipografía y la capa de tokens que da nombre a todo lo anterior. Antes de cualquier componente.',
+		antetitulo: '01 · FUNDAMENTOS',
+	},
+	color: {
+		titulo: 'Color',
+		texto:
+			'La base cromática se rehízo por completo para cumplir los requisitos de contraste de accesibilidad (WCAG), que empezaban a ser obligatorios. El resultado es un sistema de dos capas: una paleta tonal que fija cada color en once pasos, y una capa de variables semánticas que asigna esos tonos a roles concretos (fondo, texto, contenedor) con equivalencia en tema claro y oscuro.',
+		capa1: 'CAPA 1',
+		capa2: 'CAPA 2',
+		paletaTitulo: 'Paleta tonal',
+		paletaTexto:
+			'Primitivos. Cada familia de color en pasos del 10 (más oscuro) al 99 (más claro). Valores puros, sin significado asignado.',
+		semanticasTitulo: 'Variables semánticas',
+		semanticasTexto:
+			'Roles. Cada tono se mapea a un uso (Primary, On Primary, Container) con su versión para fondo claro y fondo oscuro.',
+		paletaSubtitulo: 'Once familias. El número indica el paso tonal; debajo, el valor hexadecimal.',
+		familias: {
+			primary: 'Azul de marca',
+			secondary: 'Azul grisáceo',
+			neutral: 'Grises',
+			error: 'Rojo / error',
+			green: 'Verde / éxito',
+			yellow: 'Amarillo / aviso',
+			purple: 'Acento',
+			orange: 'Acento',
+			aqua: 'Acento',
+			pink: 'Acento',
+			brown: 'Acento',
+		},
+		superficieTitulo: 'Surface',
+		superficieTexto: 'Fondos del producto. No son tonales: son roles de superficie por elevación.',
+		rolesTexto:
+			'Cada rol apunta a un tono de la paleta y cambia de valor según el tema. Se muestra el rol Primary como ejemplo; Secondary, Neutral y los de estado siguen el mismo patrón.',
+		temaClaro: 'Tema claro',
+		temaOscuro: 'Tema oscuro',
+	},
+	layout: {
+		titulo: 'Layout y retículas',
+		texto:
+			'Panorama es una aplicación web. Toda pantalla se apoya en el mismo esqueleto (barra lateral de navegación, cabecera y área de contenido) y en una retícula de base de 8 px que mantiene el ritmo vertical y horizontal entre vistas.',
+		navegacion: 'Barra lateral · navegación',
+		cabecera: 'Cabecera · contexto y acciones',
+		contenido: 'Contenido · retícula de tarjetas',
+	},
+	sizing: {
+		titulo: 'Sizing',
+		texto:
+			'El espaciado se construye sobre una base de 8 px, con medios pasos de 4 px para los ajustes finos. Los mismos valores gobiernan paddings, gaps y alturas en todo el sistema, de modo que el ritmo se repite de un componente a otro.',
+		escala: 'Escala de espaciado',
+	},
+	tipografia: {
+		titulo: 'Tipografía',
+		texto:
+			'La familia del sistema es Roboto. La escala se organiza en cinco familias de estilos según su función: Heading, Tagline, Subtitle, Body y Button. Cada estilo fija tamaño, peso, interlineado, espacio de párrafo e interletraje.',
+		pesosTitulo: 'Pesos en uso',
+		pesosTexto:
+			'Roboto tiene muchos pesos, pero el sistema usa solo cuatro para mantener la consistencia. Regular cubre casi todos los casos.',
+		escalaTitulo: 'Escala de tamaños',
+		escalaTexto: 'Nueve tamaños, de 40 a 12 px.',
+		muestra: 'Pronto, el sistema de diseño de Panorama',
+		estilosTitulo: 'Estilos',
+		estilosTexto:
+			'Cada fila muestra el estilo aplicado a su propio nombre. Interlineado en px; «Auto» cuando lo resuelve la fuente.',
+		columnas: ['ESTILO', 'TAMAÑO', 'PESO', 'INTERLINEADO', 'ESP. PÁRRAFO', 'INTERLETRAJE'],
+		familias: {
+			heading: 'Cinco niveles, de 40 a 18 px.',
+			tagline: 'Dos niveles, a 24 y 20 px.',
+			subtitle: 'Dos tamaños, con variantes de énfasis y subrayado.',
+			body: 'Cuatro tamaños, cada uno con su versión Highlight.',
+			button: 'Tres tamaños, siempre en Medium.',
+		},
+		guiasTitulo: 'Guías de uso',
+		alineacion: 'Alineación',
+		alineacionTexto:
+			'Para reforzar el eje vertical de lectura, los textos van alineados a la izquierda siempre que sea posible.',
+		alineacionEjemploTitulo: 'Título',
+		alineacionEjemplo:
+			'El texto arranca en el mismo borde que el título y el ojo encuentra siempre dónde empieza cada línea.',
+		largo: 'Largo de línea',
+		largoTexto:
+			'Entre 40 y 65 caracteres por línea. Se admiten hasta 100 cuando el texto lo pide, pero no como uso habitual.',
+		largoEtiqueta: '≈ 60 caracteres',
+		largoEjemplo: 'Un párrafo de este ancho se lee sin perder la línea al volver al margen.',
+		interlineado: 'Interlineado',
+		interlineadoTexto: 'Cada tamaño de cuerpo tiene su interlineado fijo.',
+	},
+	elevacion: {
+		titulo: 'Elevación',
+		texto:
+			'La elevación separa los planos de la interfaz (contenido, tarjetas, menús flotantes, modales) mediante una rampa corta de sombras. A más elevación, más difusa y más presente la sombra.',
+		niveles: ['Nivel 0', 'Nivel 1', 'Nivel 2', 'Nivel 3'],
+		usos: ['Base, sin sombra', 'Tarjetas', 'Menús, popovers', 'Modales, diálogos'],
+	},
+	tokens: {
+		titulo: 'Tokens',
+		texto:
+			'Los tokens no eran un sistema complejo de alias anidados: eran, sobre todo, un acuerdo de nombres entre diseño y desarrollo. Cada valor crudo de la paleta o la escala (un primitivo) se referencia desde un nombre semántico que describe su uso, y ese nombre es el que viaja al código.',
+		columnas: ['TOKEN SEMÁNTICO', 'APUNTA A', 'VALOR'],
+		directo: 'Spacing · valor directo',
+		nota: 'Son los nombres reales de las variables de este archivo. El punto no era la profundidad del sistema, sino que diseño y desarrollo nombraran lo mismo de la misma manera.',
+	},
+};
+---
+
+<VisorSistema t={t} />

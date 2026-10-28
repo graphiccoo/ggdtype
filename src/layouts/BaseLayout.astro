@@ -153,6 +153,10 @@ const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 		*/}
 		<ClientRouter />
 
+		{/* Lo que una página concreta necesita en el <head>, como la
+		    precarga de una fuente que solo usa ella. */}
+		<slot name="cabeza" />
+
 		<title>{title}</title>
 	</head>
 	<body>

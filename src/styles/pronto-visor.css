@@ -1,0 +1,1192 @@
+/*
+ * El visor del sistema de Pronto.
+ *
+ * Dos capas con dos juegos de tokens:
+ *  - la barra y el índice (`.vs-barra`, `.vs-indice`) son del sitio: Geist
+ *    y los tokens de tokens.css;
+ *  - la guía (`.vs-guia`, que lleva `.pronto`) es de Pronto: Roboto y los
+ *    tokens de pronto-tokens.css. Las medidas son las de los frames de la
+ *    página PRONTO REORDENADO.
+ *
+ * Los colores de la propia guía (tinta, textos, bordes y fondos de las
+ * tarjetas) van con primitivas, que no cambian con el tema, porque en los
+ * frames también son fijos. Lo que cambia con el interruptor son los
+ * roles, que es lo que la guía enseña.
+ */
+
+.vs {
+  --vs-barra-alto: 56px;
+  --vs-indice-ancho: 232px;
+  --vs-cambio: 200ms cubic-bezier(0.65, 0, 0.35, 1);
+
+  min-height: 100dvh;
+  background: var(--color-white);
+}
+
+/* ---------------------------------------------------------------- */
+/* Barra                                                             */
+/* ---------------------------------------------------------------- */
+
+.vs-barra {
+  display: grid;
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  height: var(--vs-barra-alto);
+  padding-inline: 24px;
+  border-bottom: 1px solid var(--neutral-300);
+  background: var(--color-white);
+}
+
+.vs-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  color: var(--neutral-700);
+  text-decoration: none;
+}
+
+.vs-volver:hover {
+  color: var(--color-ink);
+}
+
+.vs-volver:focus-visible,
+.vs-indice-enlace:focus-visible,
+.vs-indice-resumen:focus-visible,
+.vs-tabla-marco:focus-visible {
+  outline: 2px solid var(--orange-700);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.vs-titulo {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9375rem; /* 15px */
+  color: var(--color-ink);
+}
+
+/* El interruptor de tema: el mismo que el selector Antes | Después del
+   artefacto 02, con sus 80 x 32 y la zona táctil de 44. */
+.vs-tema {
+  --vs-segmento-ancho: 80px;
+  --vs-segmento-alto: 32px;
+  --vs-segmento-tacto: 44px;
+
+  display: inline-flex;
+  position: relative;
+  justify-self: end;
+  border-radius: 8px;
+  background: var(--neutral-100);
+}
+
+.vs-tema[hidden] {
+  display: none;
+}
+
+.vs-tema-fondo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--vs-segmento-ancho);
+  height: var(--vs-segmento-alto);
+  border-radius: 8px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-accent);
+  transition: transform var(--vs-cambio);
+}
+
+.vs-tema[data-activo='oscuro'] .vs-tema-fondo {
+  transform: translateX(var(--vs-segmento-ancho));
+}
+
+.vs-tema-opcion {
+  position: relative;
+  z-index: 1;
+  width: var(--vs-segmento-ancho);
+  height: var(--vs-segmento-alto);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1rem;
+  color: var(--neutral-600);
+  cursor: pointer;
+  transition: color 150ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.vs-tema-opcion::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--vs-segmento-alto) - var(--vs-segmento-tacto)) / 2) 0;
+}
+
+.vs-tema-opcion.is-activo {
+  color: var(--orange-700);
+  cursor: default;
+}
+
+.vs-tema-opcion:not(.is-activo):hover {
+  color: var(--neutral-800);
+}
+
+.vs-tema-opcion:focus {
+  outline: none;
+}
+
+.vs-tema-opcion:focus-visible {
+  outline: 2px solid var(--orange-700);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Índice                                                            */
+/* ---------------------------------------------------------------- */
+
+.vs-cuerpo {
+  display: grid;
+  grid-template-columns: var(--vs-indice-ancho) minmax(0, 1fr);
+}
+
+.vs-indice {
+  position: sticky;
+  top: var(--vs-barra-alto);
+  align-self: start;
+  max-height: calc(100dvh - var(--vs-barra-alto));
+  overflow-y: auto;
+  padding: 32px 16px 32px 24px;
+}
+
+/* En escritorio el índice va siempre abierto: el resumen del <details>
+   solo existe en móvil. */
+.vs-indice-resumen {
+  display: none;
+}
+
+.vs-indice-grupo + .vs-indice-grupo {
+  margin-top: 24px;
+}
+
+.vs-indice-grupo-nombre {
+  margin: 0 0 8px;
+  color: var(--neutral-500);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.vs-indice ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vs-indice-enlace {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--neutral-700);
+  text-decoration: none;
+}
+
+.vs-indice-enlace:hover {
+  color: var(--color-ink);
+  background: var(--neutral-100);
+}
+
+.vs-indice-enlace[aria-current='true'] {
+  color: var(--orange-700);
+  background: var(--neutral-100);
+}
+
+@media (max-width: 760px) {
+  .vs-barra {
+    grid-template-columns: 1fr auto;
+    height: auto;
+    min-height: var(--vs-barra-alto);
+    padding: 8px 16px;
+  }
+
+  .vs-titulo {
+    display: none;
+  }
+
+  .vs-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vs-indice {
+    z-index: 5;
+    max-height: none;
+    padding: 0;
+    border-bottom: 1px solid var(--neutral-300);
+    background: var(--color-white);
+  }
+
+  .vs-indice-resumen {
+    display: list-item;
+    padding: 14px 16px;
+    cursor: pointer;
+  }
+
+  .vs-indice-grupo {
+    padding: 0 16px 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* La guía                                                           */
+/* ---------------------------------------------------------------- */
+
+.vs-guia {
+  --vs-pad: clamp(24px, 6vw, 96px);
+
+  min-width: 0;
+  font-family: var(--font-family);
+  color: var(--secondary-10);
+  -webkit-font-smoothing: antialiased;
+}
+
+.vs-guia p,
+.vs-guia h2,
+.vs-guia h3,
+.vs-guia h4 {
+  margin: 0;
+}
+
+.vs-guia ul,
+.vs-guia ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Al saltar a un ancla, que la barra no tape el título. */
+.vs-seccion,
+.vs-banda {
+  scroll-margin-top: var(--vs-barra-alto);
+}
+
+.vs-banda {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: var(--vs-pad);
+  background: var(--primary-95);
+}
+
+.vs-banda-parte {
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 4px;
+  color: var(--primary-40);
+}
+
+.vs-banda-titulo {
+  margin-top: -8px;
+  font-weight: 900;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--secondary-10);
+}
+
+.vs-banda-texto {
+  max-width: 820px;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--ui-text-subdued);
+}
+
+.vs-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: var(--vs-pad);
+  background: var(--base-white);
+}
+
+.vs-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-antetitulo {
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--primary-50);
+}
+
+.vs-seccion-titulo {
+  font-weight: 700;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -1px;
+  color: var(--secondary-10);
+}
+
+.vs-seccion-texto {
+  max-width: 880px;
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--ui-text-subdued);
+}
+
+.vs-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.vs-bloque-16 {
+  gap: 16px;
+}
+
+.vs-bloque-cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-bloque-titulo {
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--secondary-10);
+}
+
+.vs-bloque-texto {
+  font-size: 14px;
+  color: var(--neutral-50);
+}
+
+.vs-bloque-texto-ancho {
+  max-width: 820px;
+  line-height: 20px;
+}
+
+.vs-nota {
+  font-size: 12px;
+  color: var(--neutral-50);
+}
+
+/* Color · capas */
+
+.vs-capas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.vs-capa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-background-subdued);
+}
+
+.vs-capa-numero {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--primary-50);
+}
+
+.vs-capa-titulo {
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--secondary-10);
+}
+
+.vs-capa-texto {
+  margin-top: -4px;
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--ui-text-subdued);
+}
+
+/* Color · paleta tonal */
+
+.vs-paletas {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-top: 16px;
+}
+
+.vs-paleta {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.vs-paleta-nombre {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.vs-paleta-familia {
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.vs-paleta-uso,
+.vs-tono-hex,
+.vs-superficie-hex,
+.vs-rol-on,
+.vs-rol-hex {
+  color: var(--neutral-50);
+}
+
+.vs-paleta-uso {
+  font-size: 12px;
+}
+
+/* Cada rampa reparte el ancho entre sus pasos, como en el frame: las de
+   diez (Green, Orange, y Neutral y Error, que el frame enseña sin uno)
+   llevan las muestras un poco más anchas. */
+.vs-tonos {
+  display: grid;
+  grid-template-columns: repeat(var(--tonos), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vs-tono {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vs-tono-muestra {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--base-white);
+}
+
+.vs-tono-muestra.is-tinta {
+  color: var(--secondary-10);
+}
+
+.vs-tono-muestra.is-borde {
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+
+.vs-tono-hex {
+  overflow: hidden;
+  font-size: 10px;
+  text-align: center;
+  text-overflow: clip;
+}
+
+@media (max-width: 760px) {
+  .vs-paleta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .vs-paleta-nombre {
+    padding-top: 0;
+  }
+
+  /* Once columnas no caben en 340: dos filas de seis. */
+  .vs-tonos {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+
+  .vs-tono-muestra {
+    height: 44px;
+  }
+}
+
+/* Color · superficies */
+
+.vs-superficies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.vs-superficie {
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--base-white);
+}
+
+.vs-superficie-muestra {
+  display: block;
+  height: 72px;
+}
+
+.vs-superficie-pie {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px 16px;
+}
+
+.vs-superficie-nombre {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.vs-superficie-hex {
+  font-size: 12px;
+}
+
+/* Color · variables semánticas */
+
+.vs-temas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.vs-tema-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 24px 32px;
+  border: 1px solid var(--ui-border);
+  border-radius: 20px;
+  background: var(--base-white);
+  font-family: var(--font-family);
+}
+
+/* El fondo oscuro del frame no es una variable: #1A1C22 va escrito tal
+   cual, como en Figma. */
+.vs-tema-tarjeta.is-oscura {
+  border-color: #1a1c22;
+  background: #1a1c22;
+}
+
+.vs-tema-titulo {
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--secondary-10);
+}
+
+.is-oscura .vs-tema-titulo,
+.is-oscura .vs-rol-nombre {
+  color: var(--neutral-90);
+}
+
+.is-oscura .vs-rol-on,
+.is-oscura .vs-rol-hex {
+  color: var(--neutral-70);
+}
+
+.vs-rol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vs-rol-muestra {
+  display: flex;
+  align-items: center;
+  height: 66px;
+  padding-left: 16px;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 22px;
+}
+
+.vs-tema-tarjeta:not(.is-oscura) .vs-rol + .vs-rol .vs-rol-muestra {
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+
+.vs-rol-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vs-rol-nombres,
+.vs-rol-hex {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-rol-hex {
+  align-items: flex-end;
+  font-size: 12px;
+}
+
+.vs-rol-nombre {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--secondary-10);
+}
+
+.vs-rol-on {
+  font-size: 12px;
+}
+
+/* Layout */
+
+.vs-shell {
+  display: flex;
+  height: 440px;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--base-white);
+}
+
+.vs-shell-lateral {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 32px;
+  width: 210px;
+  padding: 24px;
+  background: var(--secondary-10);
+}
+
+.vs-shell-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-shell-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--primary-50);
+}
+
+.vs-shell-nombre {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--base-white);
+}
+
+.vs-shell-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* #1E2536 y #2E3950 no son variables del archivo: van tal cual. */
+.vs-shell-menu span {
+  height: 34px;
+  border-radius: 8px;
+  background: #1e2536;
+}
+
+.vs-shell-menu span.is-activo {
+  background: #2e3950;
+}
+
+.vs-shell-principal {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vs-shell-cabecera {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding-inline: 32px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.vs-shell-migas {
+  width: min(220px, 50%);
+  height: 16px;
+  border-radius: 6px;
+  background: var(--primary-90);
+}
+
+.vs-shell-avatar {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ui-border);
+  border-radius: 100px;
+  background: var(--primary-95);
+}
+
+.vs-shell-contenido {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 32px;
+  background: var(--ui-background-subdued);
+}
+
+.vs-shell-fila {
+  display: flex;
+  gap: 24px;
+}
+
+.vs-shell-fila span,
+.vs-shell-grande {
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  background: var(--base-white);
+}
+
+.vs-shell-fila span {
+  flex: 1 1 0;
+  height: 120px;
+}
+
+.vs-shell-grande {
+  flex: 1 1 0;
+}
+
+@media (max-width: 760px) {
+  .vs-shell {
+    height: 320px;
+  }
+
+  .vs-shell-lateral {
+    width: 72px;
+    padding: 16px 12px;
+  }
+
+  .vs-shell-nombre {
+    display: none;
+  }
+
+  .vs-shell-cabecera,
+  .vs-shell-contenido {
+    padding-inline: 16px;
+  }
+
+  .vs-shell-fila {
+    gap: 12px;
+  }
+
+  .vs-shell-fila span {
+    height: 72px;
+  }
+}
+
+.vs-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  font-size: 13px;
+  color: var(--neutral-50);
+}
+
+.vs-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-leyenda-muestra {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Sizing */
+
+.vs-espacios {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vs-espacio {
+  display: grid;
+  grid-template-columns: 120px 80px 1fr;
+  align-items: center;
+  min-height: 34px;
+}
+
+.vs-espacio-nombre {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.vs-espacio-valor,
+.vs-radio-valor {
+  font-size: 12px;
+  color: var(--neutral-50);
+}
+
+.vs-espacio-barra {
+  height: 24px;
+  border-radius: 4px;
+  background: var(--primary-50);
+}
+
+.vs-radios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 24px;
+}
+
+.vs-radio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vs-radio-muestra {
+  align-self: stretch;
+  height: 88px;
+  margin-bottom: 8px;
+  border: 1px solid var(--primary-90);
+  background: var(--primary-95);
+}
+
+.vs-radio-nombre {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* Tipografía */
+
+.vs-familia {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-background-subdued);
+}
+
+.vs-familia-nombre {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--primary-50);
+}
+
+.vs-familia-muestra {
+  font-weight: 700;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.1;
+}
+
+.vs-familia-alfabeto {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--ui-text-subdued);
+  overflow-wrap: anywhere;
+}
+
+.vs-familia-pesos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.vs-familia-pesos-titulo {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.vs-familia-pesos-texto {
+  font-size: 12px;
+  color: var(--neutral-50);
+}
+
+.vs-pesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  margin-top: 20px;
+}
+
+.vs-peso {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-peso-muestra {
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.vs-peso-nombre {
+  font-size: 11px;
+  color: var(--neutral-50);
+}
+
+.vs-tamanos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vs-tamano {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.vs-tamano-valor {
+  font-size: 11px;
+  color: var(--neutral-50);
+}
+
+.vs-tamano-muestra {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.vs-estilos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-estilos + .vs-estilos {
+  margin-top: 24px;
+}
+
+.vs-estilos-cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vs-estilos-titulo {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.vs-estilos-texto {
+  font-size: 14px;
+  color: var(--neutral-50);
+}
+
+/* Las tablas: en móvil no caben y se desplazan por dentro de su marco. */
+.vs-tabla-marco {
+  overflow-x: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--base-white);
+}
+
+.vs-tabla {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.vs-tabla th,
+.vs-tabla td {
+  padding: 16px 24px;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ui-text-subdued);
+  vertical-align: middle;
+}
+
+.vs-tabla thead th {
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--neutral-50);
+  background: var(--ui-background-subdued);
+}
+
+.vs-tabla tbody tr {
+  border-top: 1px solid var(--ui-border);
+}
+
+.vs-tabla tbody th {
+  color: var(--secondary-10);
+}
+
+.vs-tabla td {
+  width: 140px;
+}
+
+.vs-tabla-tokens tbody th {
+  font-weight: 500;
+}
+
+.vs-tabla-tokens td {
+  width: 33%;
+}
+
+.vs-token-valor {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vs-token-muestra {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+
+/* Lo que depende del tema va dos veces; se enseña el del activo. */
+.vs-solo-oscuro {
+  display: none;
+}
+
+.pronto[data-tema='oscuro'] .vs-solo-oscuro {
+  display: inline;
+}
+
+.pronto[data-tema='oscuro'] .vs-solo-claro {
+  display: none;
+}
+
+.vs-guias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.vs-guia-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--ui-background-subdued);
+}
+
+.vs-guia-titulo {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.vs-guia-texto {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ui-text-subdued);
+}
+
+.vs-guia-ejemplo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--base-white);
+}
+
+.vs-guia-ejemplo-titulo {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.vs-guia-ejemplo-etiqueta {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--primary-50);
+}
+
+.vs-guia-ejemplo-texto {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ui-text-subdued);
+}
+
+.vs-interlineados {
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--base-white);
+}
+
+.vs-interlineados li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  font-size: 12px;
+}
+
+.vs-interlineados li + li {
+  border-top: 1px solid var(--ui-border);
+}
+
+.vs-interlineados li span:first-child {
+  font-weight: 500;
+}
+
+.vs-interlineados li span:last-child {
+  color: var(--neutral-50);
+}
+
+/* Elevación */
+
+.vs-elevaciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 24px;
+}
+
+.vs-elevacion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-block: 12px;
+}
+
+.vs-elevacion-muestra {
+  align-self: stretch;
+  height: 104px;
+  margin-bottom: 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  background: var(--base-white);
+}
+
+.vs-elevacion-nombre {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.vs-elevacion-uso {
+  font-size: 12px;
+  color: var(--neutral-50);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-tema-fondo,
+  .vs-tema-opcion {
+    transition: none;
+  }
+}
