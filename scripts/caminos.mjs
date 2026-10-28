@@ -82,7 +82,7 @@ const MONTAJE = {
 	perfiles: { arañas: 6, tarjetas: 11, figuras: 11, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 4 },
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
-	pronto: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 0, huecos: 3, traducidos: 2 },
+	pronto: { arañas: 0, tarjetas: 0, figuras: 5, artefactos: 2, pdf: 0, vídeos: 0, huecos: 3, traducidos: 2 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -489,11 +489,12 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/type-specimen-generator'))) 
 }
 
 /*
- * Pronto: seis secciones con cuatro pies, uno por artefacto, dos de ellos
- * entre párrafos. El 01 son dos piezas apiladas en una figura, cada una
- * en su lienzo, con su alt y su botón de ampliar: la primera es la
- * imagen prioritaria de la página y la segunda se difiere. En inglés, las
- * dos son el export traducido. Sin raya larga en el texto.
+ * Pronto: seis secciones con cinco pies, uno por figura, tres de ellas
+ * entre párrafos. El 01 y el 01b son dos figuras seguidas, sin prosa en
+ * medio, cada una con su lienzo, su pie, su alt y su botón de ampliar sin
+ * lupa: la primera es la imagen prioritaria de la página y la segunda se
+ * difiere. En inglés, las dos son el export traducido. Sin raya larga en
+ * el texto.
  */
 console.log('\nPronto');
 for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
@@ -504,35 +505,42 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 	const cuerpoHtml = cuerpo.match(/<body[\s\S]*<\/body>/)?.[0] ?? cuerpo;
 	const texto = cuerpoHtml.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 	const rayas = cuenta(texto, /—/g);
-	const bien = secciones === 6 && pies === 4 && enProsa === 2;
+	const bien = secciones === 6 && pies === 5 && enProsa === 3;
 	linea(
 		bien && rayas === 0,
-		`${ruta} → ${secciones} secciones, ${pies} pies, ${enProsa} entre párrafos${bien ? '' : ' · se esperaban 6, 4 y 2'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
+		`${ruta} → ${secciones} secciones, ${pies} pies, ${enProsa} entre párrafos${bien ? '' : ' · se esperaban 6, 5 y 3'} · ${rayas ? `${rayas} raya(s) larga(s) en el texto` : 'sin raya larga en el texto'}`,
 	);
 
+	/* Las dos figuras con imagen, en orden, y que la segunda siga a la
+	   primera sin nada en medio. */
 	const ingles = ruta.startsWith('/en/');
-	const figura = cuerpo.match(/<figure[^>]*>(?:(?!<\/figure>)[\s\S])*?Artefacto_01\b[\s\S]*?<\/figure>/)?.[0] ?? '';
-	const lienzos = cuenta(figura, /class="artefacto-lienzo artefacto-lienzo-apilado"/g);
-	const imgs = [...figura.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+	const figuras = [...cuerpo.matchAll(/<figure\b[^>]*>(?:(?!<\/figure>)[\s\S])*?<\/figure>/g)].filter((m) =>
+		/<img\b[^>]*src="[^"]*\/Artefacto_/.test(m[0]),
+	);
+	const seguidas =
+		figuras.length === 2 && /^\s*$/.test(cuerpo.slice(figuras[0].index + figuras[0][0].length, figuras[1].index));
 	const atributo = (img, nombre) => img.match(new RegExp(`\\b${nombre}="([^"]*)"`))?.[1];
-	const piezas = imgs.map((img) => ({
-		archivo: atributo(img, 'src')?.split('/').pop().replace(/\.[\w-]{8}(\.\w+)$/, '$1'),
-		alt: !!atributo(img, 'alt'),
-		medidas: `${atributo(img, 'width')}×${atributo(img, 'height')}`,
-		carga: `${atributo(img, 'loading')}/${atributo(img, 'decoding')}${atributo(img, 'fetchpriority') ? '/' + atributo(img, 'fetchpriority') : ''}`,
-	}));
+	const vistas = figuras.map(({ 0: figura }) => {
+		const img = figura.match(/<img\b[^>]*>/)[0];
+		return {
+			archivo: atributo(img, 'src')?.split('/').pop().replace(/\.[\w-]{8}(\.\w+)$/, '$1'),
+			medidas: `${atributo(img, 'width')}×${atributo(img, 'height')}`,
+			carga: `${atributo(img, 'loading')}/${atributo(img, 'decoding')}${atributo(img, 'fetchpriority') ? '/' + atributo(img, 'fetchpriority') : ''}`,
+			alt: !!atributo(img, 'alt'),
+			pie: /<figcaption class="caption"/.test(figura),
+			lienzos: cuenta(figura, /class="artefacto-lienzo"/g),
+			ampliable: /data-expandable/.test(figura) && /data-no-zoom/.test(figura),
+		};
+	});
+	const comun = { alt: true, pie: true, lienzos: 1, ampliable: true };
 	const esperadas = [
-		{ archivo: `Artefacto_01${ingles ? '.en' : ''}.svg`, alt: true, medidas: '951×600', carga: 'eager/sync/high' },
-		{ archivo: `Artefacto_01b${ingles ? '.en' : ''}.svg`, alt: true, medidas: '951×325', carga: 'lazy/async' },
+		{ archivo: `Artefacto_01${ingles ? '.en' : ''}.svg`, medidas: '951×600', carga: 'eager/sync/high', ...comun },
+		{ archivo: `Artefacto_01b${ingles ? '.en' : ''}.svg`, medidas: '951×325', carga: 'lazy/async', ...comun },
 	];
-	const piezasBien =
-		lienzos === 2 &&
-		/data-expandable/.test(figura) &&
-		/data-no-zoom/.test(figura) &&
-		JSON.stringify(piezas) === JSON.stringify(esperadas);
+	const figurasBien = seguidas && JSON.stringify(vistas) === JSON.stringify(esperadas);
 	linea(
-		piezasBien,
-		`${ruta} → artefacto 01 en ${lienzos} lienzo(s) apilados · ${piezas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}${p.alt ? '' : ' SIN ALT'}`).join(' + ') || '(sin imágenes)'}${piezasBien ? '' : ` · se esperaba ${esperadas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}`).join(' + ')}, ampliable y sin lupa`}`,
+		figurasBien,
+		`${ruta} → ${vistas.map((v) => `${v.archivo} ${v.medidas} ${v.carga}${v.alt ? '' : ' SIN ALT'}${v.pie ? '' : ' SIN PIE'}`).join(' · ') || '(sin imágenes)'}${seguidas ? ', seguidas' : ' · NO SEGUIDAS'}${figurasBien ? ', cada una con su lienzo, su pie y ampliable sin lupa' : ` · se esperaba ${esperadas.map((p) => `${p.archivo} ${p.medidas} ${p.carga}`).join(' · ')}, una figura cada una, ampliables y sin lupa`}`,
 	);
 }
 

@@ -110,3 +110,15 @@
     margin-inline: 0;
   }
 }
+
+/* Dos artefactos seguidos en la prosa: entre ellos van los 16px de
+   siempre entre artefactos —el `gap` de `.seccion-artefactos`—, no los
+   24 + 24 de sus márgenes, que en la columna flex de la prosa no se
+   colapsan. Los 24 de fuera del par se quedan. */
+.artefacto-en-prosa:has(+ .artefacto-en-prosa) {
+  margin-block-end: 0;
+}
+
+.artefacto-en-prosa + .artefacto-en-prosa {
+  margin-block-start: 16px;
+}

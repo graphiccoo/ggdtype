@@ -1,20 +1,16 @@
-import type { Artefacto, ArtefactoApilado } from './artefacto';
+import type { Artefacto } from './artefacto';
 
 /*
- * Los artefactos del caso de Pronto. El 01 son dos piezas apiladas: la
- * familia Primary con sus roles y, debajo, las otras diez familias.
+ * Los artefactos del caso de Pronto. El 01 y el 01b son dos figuras
+ * seguidas: la familia Primary con sus roles y, debajo, las otras diez
+ * familias.
  */
+const plano = { expandible: true, sinLupa: true, enProsa: true } as const;
+
 export const ARTEFACTOS = {
-	color: {
-		piezas: [
-			{ archivo: 'pronto/Artefacto_01.svg', ancho: 951, alto: 600 },
-			{ archivo: 'pronto/Artefacto_01b.svg', ancho: 951, alto: 325 },
-		],
-		expandible: true,
-		sinLupa: true,
-		enProsa: true,
-	},
-} satisfies Record<string, ArtefactoApilado>;
+	color: { archivo: 'pronto/Artefacto_01.svg', ancho: 951, alto: 600, ...plano },
+	familias: { archivo: 'pronto/Artefacto_01b.svg', ancho: 951, alto: 325, ...plano },
+} satisfies Record<string, Artefacto>;
 
 /*
  * Los que aún no tienen export: huecos grises con las medidas tentativas

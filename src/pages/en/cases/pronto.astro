@@ -18,7 +18,7 @@ const meta = [
 	},
 ];
 
-/* Artefact 01 is two pieces, each with its own alt. The other three are
+/* Artefacts 01 and 01b are two figures in a row. The other three are
    still placeholders: the alt describes what will go in each, provisional. */
 const artefacto1Alt =
 	'Tonal ramp of the Primary family, from white to 10. On the left, the light theme roles and the tone each points to, Primary 50, On Primary white, Container 90 and On Container 10. On the right, the same roles in the dark theme, Primary 80, On Primary 20, Container 30 and On Container 90.';
@@ -93,9 +93,14 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		</p>
 		<ArtefactoImagen
 			artefacto={ARTEFACTOS.color}
-			alt={[artefacto1Alt, artefacto1bAlt]}
+			alt={artefacto1Alt}
 			pie="The two layers of colour. Eleven tones per family and the roles that use them, in light and dark themes."
 			prioritaria
+		/>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.familias}
+			alt={artefacto1bAlt}
+			pie="The other families, on the same eleven-tone scale."
 		/>
 		<p>
 			The tokens weren't a complex alias system. They were, above all, an agreement on names, so

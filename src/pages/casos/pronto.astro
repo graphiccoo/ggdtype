@@ -18,7 +18,7 @@ const meta = [
 	},
 ];
 
-/* El 01 son dos piezas, cada una con su alt. Los otros tres son todavía
+/* El 01 y el 01b son dos figuras seguidas. Los otros tres son todavía
    huecos: el alt describe lo que irá en cada uno, provisional. */
 const artefacto1Alt =
 	'Rampa tonal de la familia Primary, del blanco al 10. A la izquierda, los roles del tema claro y el tono al que apuntan, Primary 50, On Primary blanco, Container 90 y On Container 10. A la derecha, los mismos roles en tema oscuro, Primary 80, On Primary 20, Container 30 y On Container 90.';
@@ -93,9 +93,14 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 		</p>
 		<ArtefactoImagen
 			artefacto={ARTEFACTOS.color}
-			alt={[artefacto1Alt, artefacto1bAlt]}
+			alt={artefacto1Alt}
 			pie="Las dos capas del color. Once tonos por familia y los roles que los usan, en tema claro y oscuro."
 			prioritaria
+		/>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.familias}
+			alt={artefacto1bAlt}
+			pie="El resto de familias, con la misma escala de once tonos."
 		/>
 		<p>
 			Los tokens no eran un sistema de alias complejo. Eran, sobre todo, un acuerdo de nombres para
