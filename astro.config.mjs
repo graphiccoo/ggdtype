@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 import { idiomaDe } from './src/i18n/idiomas.ts';
-import { alternativas } from './src/i18n/rutas.ts';
+import { alternativas, sinIndexar } from './src/i18n/rutas.ts';
 
 const SITIO = 'https://www.ggdtype.design';
 
@@ -31,12 +31,12 @@ export default defineConfig({
 			/*
 			 * El sitemap solo lista lo que está en el mapa de rutas —lo que
 			 * no está no tiene canónica ni alternativas que declarar—, y de
-			 * ahí fuera lo que su entrada marca en construcción, que lleva
-			 * noindex mientras lo esté.
+			 * ahí fuera lo que su entrada saca del índice (sin indexar o en
+			 * construcción), que lleva noindex.
 			 */
 			filter: (pagina) => {
 				const entrada = alternativas(new URL(pagina).pathname);
-				return !!entrada && !entrada.enConstruccion;
+				return !!entrada && !sinIndexar(entrada);
 			},
 			/*
 			 * Cada URL, con la misma dirección y las mismas alternativas que

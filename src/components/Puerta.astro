@@ -7,24 +7,52 @@
  * Toda su superficie es pulsable, con el mismo tratamiento que el lienzo
  * de los artefactos. Los atributos sueltos —`data-pdf`, `data-wz-abrir`—
  * se reenvían al botón: cada visor se engancha por el suyo.
+ *
+ * Con `href` es un enlace a otra página en vez de un botón, con el mismo
+ * aspecto: el visor del sistema de Pronto. Si además trae
+ * `nuevaPestana`, se abre en una pestaña nueva, lleva su icono junto a la
+ * acción y ese texto completa el nombre accesible.
  */
 interface Props {
 	titulo: string;
 	nota: string;
 	accion: string;
+	href?: string;
+	nuevaPestana?: string;
 	[atributo: string]: unknown;
 }
 
-const { titulo, nota, accion, ...resto } = Astro.props;
+const { titulo, nota, accion, href, nuevaPestana, ...resto } = Astro.props;
+const Etiqueta = href ? 'a' : 'button';
+const propios = href
+	? { href, ...(nuevaPestana ? { target: '_blank', rel: 'noopener' } : {}) }
+	: { type: 'button' };
 ---
 
-<button class="puerta" type="button" {...resto}>
+<Etiqueta class="puerta" {...propios} {...resto}>
 	<span class="puerta-texto">
 		<span class="h5">{titulo}</span>
 		<span class="caption puerta-nota">{nota}</span>
 	</span>
-	<span class="puerta-accion body-ui">{accion}</span>
-</button>
+	<span class="puerta-accion body-ui">
+		{accion}
+		{
+			nuevaPestana && (
+				<>
+					<svg class="puerta-icono" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+						<path
+							d="M7 1.5h3.5V5M10.5 1.5 5.5 6.5M9 7.5v2a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h2"
+							stroke="currentColor"
+							stroke-width="1.25"
+							stroke-linecap="round"
+							stroke-linejoin="round"></path>
+					</svg>
+					<span class="puerta-oculto"> {nuevaPestana}</span>
+				</>
+			)
+		}
+	</span>
+</Etiqueta>
 
 <style>
 	.puerta {
@@ -58,11 +86,35 @@ const { titulo, nota, accion, ...resto } = Astro.props;
 		color: var(--neutral-600);
 	}
 
-	/* Píldora blanca y limpia: sin icono y sin resplandor. */
+	/* Como enlace, sin el subrayado ni el color de los enlaces. */
+	a.puerta {
+		text-decoration: none;
+	}
+
+	/* Píldora blanca y limpia, sin resplandor. El único icono es el de
+	   pestaña nueva, cuando la puerta lleva a otra. */
 	.puerta-accion {
+		display: inline-flex;
 		flex: none;
+		align-items: center;
+		gap: 6px;
 		padding: 8px 16px;
 		border-radius: 999px;
 		background: var(--color-white);
+	}
+
+	.puerta-icono {
+		display: block;
+		flex: none;
+	}
+
+	/* Fuera de la vista pero en el nombre accesible del enlace. */
+	.puerta-oculto {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 </style>

@@ -14,8 +14,12 @@ export interface Equivalencia {
 	es: string;
 	/* Sin `en` todavía: esa página solo existe en español. */
 	en?: string;
-	/* En construcción: pública, pero fuera del sitemap en los dos
-	   idiomas. El noindex lo declara la propia página. */
+	/* Pública y enlazada, pero fuera del índice: fuera del sitemap en los
+	   dos idiomas y con noindex (sus enlaces se siguen). Es para páginas
+	   de apoyo, como el visor del sistema de Pronto. */
+	sinIndexar?: boolean;
+	/* En construcción: lo mismo que sinIndexar mientras lo esté; el
+	   nombre dice por qué. La página lo declara además a su layout. */
 	enConstruccion?: boolean;
 }
 
@@ -26,6 +30,7 @@ export const RUTAS: Equivalencia[] = [
 	{ es: '/casos/informes-automaticos', en: '/en/cases/automated-reports' },
 	{ es: '/casos/perfiles', en: '/en/cases/profiles' },
 	{ es: '/casos/pronto', en: '/en/cases/pronto' },
+	{ es: '/casos/pronto/sistema', en: '/en/cases/pronto/system', sinIndexar: true },
 	{ es: '/casos/type-specimen-generator', en: '/en/cases/type-specimen-generator' },
 ];
 
@@ -64,6 +69,12 @@ export function equivalente(pathname: string, destino: Idioma) {
  */
 export function alternativas(pathname: string): Equivalencia | undefined {
 	return entradaDe(pathname);
+}
+
+/* Si la página va fuera del índice: sin sitemap y con noindex. Una página
+   en construcción lo está por eso mismo, así que cuenta igual. */
+export function sinIndexar(entrada: Equivalencia | undefined): boolean {
+	return !!entrada && (!!entrada.sinIndexar || !!entrada.enConstruccion);
 }
 
 export { idiomaDe };
