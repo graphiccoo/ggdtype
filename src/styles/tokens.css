@@ -28,6 +28,10 @@
      --orange-800 y --blue-800: la tinta del título sobre su aura. */
   --green-800: #0B4A32;
 
+  /* Violeta de la abstracción de Pronto. Mismo papel que --green-800:
+     la tinta del título sobre su aura. */
+  --violet-800: #2B1A6E;
+
   /* Tarjeta de las figuras escritas a mano: fondo hueso y borde gris
      claro. Leídos del frame 1019:17 de Figma, donde no son variables. */
   --color-tarjeta-fondo: #F9F8F6;
@@ -73,6 +77,16 @@
   --aura-verde:
     var(--grano),
     radial-gradient(circle at 18% 24%, rgba(46, 199, 128, 0.40) 0%, rgba(46, 199, 128, 0) 70%),
+    radial-gradient(circle at 82% 18%, rgba(0, 193, 167, 0.32) 0%, rgba(0, 193, 167, 0) 62%),
+    radial-gradient(circle at 46% 88%, rgba(163, 163, 163, 0.26) 0%, rgba(163, 163, 163, 0) 90%),
+    radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
+
+  /* Aura de Pronto: la misma construcción que la verde. La primera mancha
+     pasa a violeta, también a 0,40; turquesa, gris y el naranja de marca
+     se quedan como en la fría. */
+  --aura-pronto:
+    var(--grano),
+    radial-gradient(circle at 18% 24%, rgba(124, 92, 246, 0.40) 0%, rgba(124, 92, 246, 0) 70%),
     radial-gradient(circle at 82% 18%, rgba(0, 193, 167, 0.32) 0%, rgba(0, 193, 167, 0) 62%),
     radial-gradient(circle at 46% 88%, rgba(163, 163, 163, 0.26) 0%, rgba(163, 163, 163, 0) 90%),
     radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
