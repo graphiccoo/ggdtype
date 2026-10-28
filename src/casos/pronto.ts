@@ -3,14 +3,18 @@ import type { Artefacto } from './artefacto';
 /*
  * Los artefactos del caso de Pronto. El 00 es el diagrama de Venn de la
  * sección 1. El 01 y el 01b son dos figuras seguidas: la familia Primary
- * con sus roles y, debajo, las otras diez familias.
+ * con sus roles y, debajo, las otras diez familias. El 03, el azul antes y
+ * después, cierra la sección 4 en su columna de figuras. Todos se amplían
+ * sin lupa.
  */
-const plano = { expandible: true, sinLupa: true, enProsa: true } as const;
+const ampliable = { expandible: true, sinLupa: true } as const;
+const plano = { ...ampliable, enProsa: true } as const;
 
 export const ARTEFACTOS = {
 	venn: { archivo: 'pronto/Artefacto_00.svg', ancho: 951, alto: 593, ...plano },
 	color: { archivo: 'pronto/Artefacto_01.svg', ancho: 951, alto: 600, ...plano },
 	familias: { archivo: 'pronto/Artefacto_01b.svg', ancho: 951, alto: 325, ...plano },
+	azul: { archivo: 'pronto/Artefacto_03.svg', ancho: 951, alto: 391, ...ampliable },
 } satisfies Record<string, Artefacto>;
 
 /*
@@ -30,6 +34,5 @@ export const TIPOGRAFIA = { ancho: 820, margen: 16 } as const;
 type Hueco = Pick<Artefacto, 'ancho' | 'alto' | 'enProsa'>;
 
 export const HUECOS = {
-	azul: { ancho: 694, alto: 320 },
 	componentes: { ancho: 694, alto: 480, enProsa: true },
 } satisfies Record<string, Hueco>;

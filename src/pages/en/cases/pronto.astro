@@ -22,15 +22,16 @@ const meta = [
 
 /* Artefact 00 goes in section 1. Artefacts 01 and 01b are two figures in a
    row. Artefact 02 is the report block in HTML, with no alt because it
-   isn't an image. The other two are still placeholders: the alt describes
-   what will go in each, provisional. */
+   isn't an image. Artefact 04 is still a placeholder: the alt describes
+   what will go there, provisional. */
 const artefacto0Alt =
 	'Venn diagram with two circles. Speed, every time each element on the screen had to be designed or taken from earlier designs. Consistency, design decisions were made without being recorded. In the overlap, everything was done from scratch.';
 const artefacto1Alt =
 	'Tonal ramp of the Primary family, from white to 10. On the left, the light theme roles and the tone each points to, Primary 50, On Primary white, Container 90 and On Container 10. On the right, the same roles in the dark theme, Primary 80, On Primary 20, Container 30 and On Container 90.';
 const artefacto1bAlt =
 	'The other ten families in the palette, Secondary, Neutral, Error, Green, Yellow, Purple, Orange, Aqua, Pink and Brown, each with its eleven tones from 10 to 99. Three cells are empty, Error 10, Green 99 and Orange 99.';
-const artefacto3Alt = "The platform's main blue before the change and Pronto's new blue.";
+const artefacto3Alt =
+	'Comparison of the primary blue on a button and on a link. The old blue, #1681F9, gives a contrast of 3.79:1 with white text and as text on white. The new one, #1075E1, gives 4.51:1 in both cases. AA requires 4.5:1.';
 const artefacto4Alt = "Pronto's components, grouped by purpose.";
 
 const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
@@ -142,12 +143,11 @@ const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
 			company's owners, and then to users, what was going to change, why, and why it was good for
 			everyone. It wasn't a sale as such, but it was close to one.
 		</p>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefact 03: the blue, before and after"
-			height={alto(HUECOS.azul)}
+			artefacto={ARTEFACTOS.azul}
 			alt={artefacto3Alt}
-			pie="The main blue, before and after the change."
+			pie="The primary blue, before and after. With white text and as a link, the old one fell short of AA."
 		/>
 	</Seccion>
 
