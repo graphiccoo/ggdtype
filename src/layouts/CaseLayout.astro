@@ -59,7 +59,9 @@ const portada = equivalente('/', idioma).href;
 
 					<div class="case-headings">
 						<div class="case-titles">
-							<h1 class="h4">{title}</h1>
+							{/* Enfocable solo por script: es donde deja el foco el botón de
+							    volver arriba. */}
+							<h1 class="h4 case-titulo" tabindex="-1">{title}</h1>
 							<p class="lead case-year">{year}</p>
 						</div>
 						<ul class="case-meta">
@@ -181,6 +183,11 @@ const portada = equivalente('/', idioma).href;
 		gap: 4px;
 	}
 
+	/* Recibe el foco por script, no es un control: sin anillo. */
+	.case-titulo:focus {
+		outline: none;
+	}
+
 	.case-year {
 		color: var(--neutral-500);
 	}
@@ -250,11 +257,23 @@ const portada = equivalente('/', idioma).href;
 
 <script>
 	import { animateScrollToTop, prefersReducedMotion } from '../scripts/scroll';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
 
-	document.querySelector('.back-to-top')?.addEventListener('click', (event) => {
-		/* Con reduced motion se deja el salto instantáneo del ancla. */
-		if (prefersReducedMotion()) return;
-		event.preventDefault();
-		animateScrollToTop();
+	/*
+	 * En cada página y no una sola vez: con el router, este módulo corre
+	 * en el primer caso que se abre y no en los siguientes, y el botón
+	 * nuevo se quedaba sin manejador. El clic caía entonces en el ancla,
+	 * que el router resuelve con un salto seco.
+	 */
+	alCargarPagina('volverArribaMontado', () => {
+		document.querySelector('.back-to-top')?.addEventListener('click', (event) => {
+			/* El router respeta `defaultPrevented`: el ancla ya no salta. */
+			event.preventDefault();
+			/* El foco va al título del caso, que es donde se llega. Sin
+			   `preventScroll` el navegador saltaría arriba antes de animar. */
+			document.querySelector<HTMLElement>('.case-titulo')?.focus({ preventScroll: true });
+			if (prefersReducedMotion()) window.scrollTo(0, 0);
+			else animateScrollToTop();
+		});
 	});
 </script>
