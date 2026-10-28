@@ -24,6 +24,12 @@ export const projects: Project[] = [
 		href: '/casos/perfiles',
 	},
 	{
+		title: { es: 'Pronto', en: 'Pronto' },
+		label: { es: 'Panorama', en: 'Panorama' },
+		year: '2023 - 2025',
+		href: '/casos/pronto',
+	},
+	{
 		title: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
 		label: { es: 'Proyecto personal', en: 'Personal project' },
 		year: '2026',

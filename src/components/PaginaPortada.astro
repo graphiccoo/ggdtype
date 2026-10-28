@@ -8,6 +8,7 @@ import CabeceraSitio from './CabeceraSitio.astro';
 import PortadaCaso from './PortadaCaso.astro';
 import portadaInformes from '../assets/portadas/Portada_informes.svg';
 import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
+import portadaPronto from '../assets/portadas/Portada_Pronto.svg';
 import portadaTsg from '../assets/portadas/Portada_TSG.svg';
 
 const idioma = idiomaDe(Astro.url);
@@ -18,7 +19,7 @@ const portadas: {
 	href: string;
 	titulo: Record<'es' | 'en', string>;
 	imagen?: ImageMetadata;
-	aura?: 'calida' | 'fria' | 'verde';
+	aura?: 'calida' | 'fria' | 'verde' | 'pronto';
 	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
 	fondoCompleto?: boolean;
 }[] = [
@@ -38,6 +39,15 @@ const portadas: {
 		},
 		imagen: portadaPerfiles,
 		aura: 'fria',
+	},
+	{
+		href: '/casos/pronto',
+		titulo: {
+			es: 'Pronto, el sistema de diseño de Panorama',
+			en: "Pronto, Panorama's design system",
+		},
+		imagen: portadaPronto,
+		aura: 'pronto',
 	},
 	{
 		href: '/casos/type-specimen-generator',
