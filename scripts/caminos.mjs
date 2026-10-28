@@ -217,6 +217,16 @@ for (const ruta of CASOS) {
 }
 
 /* Lo que no se publica nunca. */
+/*
+ * Los tokens del visor de Pronto: pronto-tokens.css tiene que estar al día
+ * con los exports de Figma. Lo comprueba el propio generador.
+ */
+{
+	const { spawnSync } = await import('node:child_process');
+	const r = spawnSync(process.execPath, ['scripts/tokens-pronto.mjs', '--comprobar'], { encoding: 'utf8' });
+	linea(r.status === 0, `pronto-tokens.css → ${(r.stdout || r.stderr).trim().split('\n').pop()}`);
+}
+
 {
 	const ruta = '/private/originales/informe/Artefacto_08.svg';
 	const res = await fetch(base + ruta, { method: 'HEAD' });
