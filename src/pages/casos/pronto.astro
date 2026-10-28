@@ -1,0 +1,180 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Artefacto from '../../components/Artefacto.astro';
+import Seccion from '../../components/Seccion.astro';
+import { ARTEFACTOS } from '../../casos/pronto';
+
+const meta = [
+	{ label: 'Rol', value: 'Product Designer' },
+	{
+		label: 'Origen',
+		value: 'Iniciativa propia que pasó a ser encargo, con la design manager en la venta y la supervisión',
+	},
+	{ label: 'Duración', value: 'Unos 2 años en despliegues paulatinos' },
+	{
+		label: 'Equipo',
+		value: 'Dos desarrolladoras de front encargadas de hacer el repo y el Storybook',
+	},
+];
+
+/* Los cuatro artefactos son todavía huecos: el alt describe lo que irá
+   en cada uno. Pies y alts provisionales. */
+const artefacto1Alt =
+	'Las dos capas del color de Pronto. Arriba, la paleta tonal, con cada familia de color en once pasos. Debajo, los roles que usan esos tonos, como fondo, texto y contenedor, en tema claro y en tema oscuro.';
+const artefacto2Alt =
+	'El mismo bloque del informe en dos versiones. Antes, con catorce combinaciones distintas de peso, tamaño, interlineado e interletraje. Después, con los ocho estilos con nombre del sistema y más interlineado en el cuerpo.';
+const artefacto3Alt = 'El azul principal de la plataforma antes del cambio y el azul nuevo de Pronto.';
+const artefacto4Alt = 'Los componentes de Pronto, agrupados según su propósito.';
+
+const alto = (hueco: { alto: number }) => `${hueco.alto}px`;
+---
+
+<CaseLayout
+	title="Pronto, el sistema de diseño de una plataforma de evaluación de talento"
+	year="2023 - 2025"
+	meta={meta}
+	description="Empezó siendo un ejercicio personal de recopilación de datos. Acabó siendo el sistema de diseño de la plataforma."
+>
+	<Seccion number={1} title="Lo que había">
+		<p>
+			Panorama llevaba muchos años funcionando y su sistema de diseño era mínimo, una tipografía y
+			unos colores. No podía ni llamarse sistema de diseño. No había una escala de uso para la
+			tipografía, los colores no tenían significado asignado y no se cumplían reglas de
+			accesibilidad. A nivel de componentes no había nada.
+		</p>
+		<p>Eso generaba dos problemas.</p>
+		<p>
+			<strong>Velocidad.</strong> Cada vez que definíamos una necesidad y empezábamos a diseñar, había
+			que dibujar todos los elementos de la pantalla desde cero.
+		</p>
+		<p>
+			<strong>Consistencia.</strong> Como todo se hacía de nuevo, las decisiones de diseño se tomaban
+			sin dejar constancia. Si entraba alguien nuevo al equipo, o pasaba tiempo entre un proyecto y
+			otro, cosas que debían ser iguales dejaban de serlo.
+		</p>
+		<p>
+			En un solo bloque del informe, por ejemplo, convivían catorce combinaciones distintas de peso,
+			tamaño, interlineado e interletraje. Los títulos de apartado del mismo bloque iban unos en
+			Medium y otros en SemiBold, y el cuerpo iba a 14&nbsp;px con 16 de interlineado, demasiado
+			apretado para párrafos largos.
+		</p>
+	</Seccion>
+
+	<Seccion number={2} title="¿Cómo pasa de iniciativa a encargo?">
+		<p>
+			Nadie lo pidió al principio. Empecé a ordenar en un repositorio pequeño lo que iba usando, para
+			no tener que redibujarlo cada vez y para que las decisiones quedaran escritas en algún sitio.
+		</p>
+		<p>
+			Inma, la design manager, vio el sentido y fue quien permitió que aquello pasara a ser un
+			encargo. Lo que empezó como una carpeta de componentes acabó siendo la reorganización y el
+			rediseño del sistema mínimo que existía.
+		</p>
+	</Seccion>
+
+	<Seccion number={3} title="La auditoría y los básicos">
+		<p>
+			Antes de rediseñar nada había que saber qué había. Hice una auditoría exhaustiva de toda la
+			plataforma para encontrar dónde había problemas, dónde no se cumplía la accesibilidad y dónde
+			elementos que debían ser iguales no lo eran.
+		</p>
+		<p>
+			La accesibilidad nos preocupaba especialmente. Empezaba a ser obligatoria, y la base de color no
+			la cumplía.
+		</p>
+		<p>
+			A partir de ahí empezamos por los básicos, como en cualquier sistema, con una galería de tokens.
+			El color se ordena en dos capas. La primera es una paleta tonal que fija cada color en once
+			pasos. La segunda asigna esos tonos a roles concretos (fondo, texto, contenedor), con su versión
+			para tema claro y oscuro.
+		</p>
+		<Artefacto
+			label="Artefacto 01: las dos capas del color"
+			height={alto(ARTEFACTOS.color)}
+			enProsa={ARTEFACTOS.color.enProsa}
+			alt={artefacto1Alt}
+			pie="Las dos capas del color. Once tonos por familia y los roles que los usan, en tema claro y oscuro."
+		/>
+		<p>
+			Los tokens no eran un sistema de alias complejo. Eran, sobre todo, un acuerdo de nombres para
+			que diseño y desarrollo llamaran a lo mismo de la misma manera.
+		</p>
+		<p>
+			Con la tipografía pasó lo mismo que con el color. Al aplicar los estilos del sistema a ese
+			bloque, las catorce combinaciones se quedaron en ocho estilos con nombre y el cuerpo ganó
+			interlineado. El bloque crece un 7&nbsp;%, pero se lee mejor.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 02: antes y después tipográfico"
+			height={alto(ARTEFACTOS.tipografia)}
+			alt={artefacto2Alt}
+			pie="El mismo bloque del informe, antes y después de aplicar los estilos del sistema."
+		/>
+	</Seccion>
+
+	<Seccion number={4} title="Cambiar el azul">
+		<p>
+			Los primeros cambios fueron los más gordos. El azul principal de la plataforma vibraba al
+			combinarse con otros colores y fallaba en contraste en varias partes del producto. Había que
+			cambiarlo.
+		</p>
+		<p>
+			Cambiar el color principal de un producto no es una decisión solo de diseño. Inma y yo tuvimos
+			que explicar a los socios de la empresa, y después a los usuarios, qué iba a cambiar, por qué y
+			por qué era bueno para todos. No era una venta como tal, pero se le parecía.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 03: el azul, antes y después"
+			height={alto(ARTEFACTOS.azul)}
+			alt={artefacto3Alt}
+			pie="El azul principal, antes y después del cambio."
+		/>
+	</Seccion>
+
+	<Seccion number={5} title="Con desarrollo">
+		<p>
+			El sistema tenía dos caras. En diseño, un archivo de Figma con los fundamentos y los
+			componentes. En desarrollo, un Storybook que montamos con las dos desarrolladoras de front,
+			donde el equipo iba a buscar el código ya hecho para reutilizarlo.
+		</p>
+		<Artefacto
+			label="Artefacto 04: los componentes"
+			height={alto(ARTEFACTOS.componentes)}
+			enProsa={ARTEFACTOS.componentes.enProsa}
+			alt={artefacto4Alt}
+			pie="Los componentes de Pronto, ordenados por propósito."
+		/>
+		<p>
+			No se lanzó de una vez. Era una plataforma con muchos años de vida y mucho que cambiar, así que
+			se fue auditando y cambiando por partes, en despliegues paulatinos. Fueron unos dos años y el
+			proceso no llegó a cerrarse, porque me fui antes.
+		</p>
+		<p>
+			El resultado no es un sistema gigante. Son unos básicos bien definidos y algunos patrones. Llegó
+			a código y se usaba mucho, y el equipo de desarrollo lo agradeció. No tengo cifras, pero
+			empezaron a trabajar bastante más rápido y con muchos menos errores.
+		</p>
+	</Seccion>
+
+	<Seccion number={6} title="Qué me llevo">
+		<p>
+			Un sistema de diseño en un producto que ya existe no se construye de cero. Se va metiendo por
+			partes y nunca está terminado del todo. Lo que importa es que cada parte que entra quede bien
+			resuelta.
+		</p>
+		<p>
+			La consistencia no se pierde por descuido. Se pierde porque en una plataforma grande, donde los
+			procesos pasan por muchas manos y por muchos agentes modificadores y constructores, hay mucho
+			espacio para la pérdida de información.
+		</p>
+		<p>
+			Y hay cambios que no se ganan en Figma. El del azul hubo que explicarlo antes de poder hacerlo.
+			Hubo un poco de reticencia en un momento inicial. Hicimos los despliegues manejando diferentes
+			ramas de la plataforma; teníamos una de «staging» que vivía por separado, donde hacíamos todo el
+			QA y las presentaciones a socios. Nunca hubo una resistencia frontal a hacer ninguno de los
+			cambios que propusimos. Algo estábamos haciendo bien.
+		</p>
+	</Seccion>
+</CaseLayout>
