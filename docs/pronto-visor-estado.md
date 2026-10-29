@@ -20,10 +20,11 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | `e1aaaf8` | `space/11` y `space/14` salen de Spacing (a la colección «Visor» de Figma); export reimportado. |
 | `4ff3f9e` | Color vuelve a 120 a los lados (en Figma y en la web), como la portadilla de Fundamentos: el 120 era cambio tuyo en el frame, no un error. 968 de contenido por encima de 1440. Detalle en «Color, otra vez a 120». |
 | `db31b21` | La barra del visor dice solo «Pronto» (antes «Pronto en Figma» / «Pronto in Figma»), en la web y en el frame de Figma (`4149:12141`, sigue centrado). El `<title>` de la pestaña y la tarjeta del caso siguen con «Pronto en Figma» / «Pronto in Figma». |
+| `e7a4012` | El botón «Abrir modal» va a la izquierda, alineado con los textos de la tarjeta (web y Figma). Check y guion del checkbox con la geometría del componente original y centrados en la caja (web y Figma). Detalle en «Modal y checkbox». |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
-Comprobado en `db31b21`: `npm run check` sin errores, `scripts/caminos.mjs` en verde, sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas.
+Comprobado en `e7a4012`: `npm run check` sin errores, `scripts/caminos.mjs` en verde, sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas.
 
 Comprobado en `e1aaaf8`: `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas, título de la barra centrado (desvío 0 px), sin interruptor ni notas en el DOM, y la tabla de medidas de «Medidas contra el frame raíz». En `8c02549`, sin scroll a 1440 y 390. Antes, en la fase 3: también a 1024 y 768, sin errores de JS, con teclado, sin JS y con movimiento reducido; las arañas de Perfiles, idénticas byte a byte tras el cambio en `arana.ts`.
 
@@ -176,6 +177,22 @@ Medido a 1440 (Figma con `absoluteBoundingBox` y paddings; web con `getBoundingC
 
 Cuadran en x y en ancho. Los 10 px del bloque de la paleta (y los 8 de Color) son la diferencia que ya estaba anotada: las paletas miden 1200 en Figma y 1189 en la web, 1 px por fila de muestras. El alto de Color en la web es el mismo antes y después del cambio (2610,1). A 1920, portadilla y Color llevan 360 a cada lado y 968 de contenido; Layout, 336 y 1016.
 
+### Modal y checkbox (`e7a4012`)
+
+- **«Abrir modal»**, a la izquierda: empieza en x 409 a 1440, igual que los subtítulos y los rótulos de la tarjeta (65 a 390). En Figma, «Muestra accion» (`4171:12331`) pasa a `primaryAxisAlignItems` MIN.
+- **Check y guion**, con la geometría del componente original («Check box def», `43:17307`, en la página PRONTO): el check es su trazado (relleno y trazo de 1, 8,89 x 7,06) y el guion, 10 x 1,5; los dos con el centro en el de la caja de 16. En la web van como máscara sobre la caja entera (`inset: -1px`), así que se ajustan a píxeles junto con el borde y no por separado. En Figma, el Vector de «Estado=Marcada» (`4176:12896`) toma el trazado original con relleno ligado a la misma variable que el trazo, y el Guion (`4176:12905`) pasa a 10 x 1,5 en 3 / 7,25. Las instancias del frame lo heredan.
+
+Hueco entre el interior del borde y la marca, medido en píxeles pintados en Chrome (izquierda / derecha / arriba / abajo):
+
+| | Antes | Después |
+|---|---|---|
+| Check a 1× | 3 / 3 / 3 / 4 | 2 / 2 / 3 / 3 |
+| Check a 2× | 3 / 3 / 3,5 / 4,5 | 1,5 / 2 / 2,5 / 2,5 |
+| Check a 4× | 3 / 3 / 3,75 / 4,5 | 1,75 / 1,75 / 2,75 / 2,75 |
+| Guion a 1440 (1×–4×) | 3 / 3 / 7 / 6 | 2 / 2 / 6 / 6 (6,25 / 6,25 a 4×) |
+
+El medio píxel de la izquierda del check a 2× es el suavizado de la punta.
+
 ### Saltos de línea y diferencias de alto
 
 Tipografía (−67), Sizing (+59), Color (−33) y Layout (−25) venían de tres cosas:
@@ -188,7 +205,7 @@ Tipografía (−67), Sizing (+59), Color (−33) y Layout (−25) venían de tre
 
 Todo lo que va dentro de un escenario o de un panel de muestra va centrado en horizontal, en Figma (`counterAxisAlignItems` CENTER en los 16 escenarios y paneles verticales; Tags y el panel de Menús, `primaryAxisAlignItems` CENTER) y en la web. Los títulos, chips y textos de la cabeza de cada tarjeta siguen a la izquierda, y también los rótulos y subtítulos de dentro del escenario («Small · …», «Standard», los títulos de Modal): son texto de cabecera, no muestra.
 
-- Cambian: Modal (los modales de 500, 750 y 790 y el botón «Abrir modal»), Tags, Mensajes en sección, Stepper, Menús y listas y Component picker.
+- Cambian: Modal (los modales de 500, 750 y 790; el botón «Abrir modal» también, hasta que en `e7a4012` pasó a la izquierda), Tags, Mensajes en sección, Stepper, Menús y listas y Component picker.
 - Ya estaban centrados o llenan el ancho, sin cambio: Botones, Cards, Checkbox, Radio, Toggle, Campos de texto, Spider, Media Drop, Dividers y Cabeceras.
 - Component picker: el bloque se centra, pero sus filas siguen alineadas entre sí a la izquierda para que los iconos queden en columna.
 
