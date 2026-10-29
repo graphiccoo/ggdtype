@@ -595,6 +595,25 @@ for (const ruta of CASOS.filter((r) => r.endsWith('/pronto'))) {
 		`${ruta} → tarjeta ${puerta ? `a ${destino}` : 'NO ESTÁ'}${/target="_blank"/.test(puerta) ? ', pestaña nueva' : ' · SIN target'}${puerta.includes(aviso) ? ', con el aviso' : ' · SIN AVISO'}`,
 	);
 
+	/* Dónde va: al final de la sección 6, justo después de su último
+	   párrafo y como lo último de la prosa. La sección 5 no la lleva: su
+	   primer párrafo sigue directo con el 04. */
+	const tramos = cuerpo.split(/<section class="seccion"/);
+	const s5 = tramos[5] ?? '';
+	const s6 = (tramos[6] ?? '').split('</section>')[0];
+	const cierre = ingles ? 'We were doing something right.' : 'Algo estábamos haciendo bien.';
+	const alFinal = new RegExp(
+		`${cierre.replace(/\./g, '\\.')}</p><div class="artefacto-en-prosa"><a class="puerta"[\\s\\S]*?</a></div></div></div>$`,
+	).test(s6);
+	const s5Sin = !s5.includes('class="puerta"');
+	const s5Seguido = /^[\s\S]*?<\/p><figure class="artefacto-figura artefacto-en-prosa"[^>]*><div class="artefacto-lienzo"><img src="[^"]*Artefacto_04/.test(
+		s5,
+	);
+	linea(
+		alFinal && s5Sin && s5Seguido,
+		`${ruta} → tarjeta ${alFinal ? 'al final de la sección 6, tras su último párrafo' : 'NO ESTÁ AL FINAL DE LA SECCIÓN 6'}${s5Sin ? '' : ' · SIGUE EN LA SECCIÓN 5'}${s5Seguido ? ', y en la 5 el primer párrafo va directo al 04' : ' · EN LA 5 EL PRIMER PÁRRAFO NO VA DIRECTO AL 04'}`,
+	);
+
 	/* El 02, el bloque del informe en HTML. Sin JavaScript llegan los dos
 	   estados, cada uno en inglés, y el selector viene escondido con sus
 	   dos botones y el primero pulsado. */

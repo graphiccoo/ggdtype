@@ -103,3 +103,9 @@
 .artefacto-en-prosa + .artefacto-en-prosa {
   margin-block-start: 16px;
 }
+
+/* Un artefacto que cierra la prosa no suma sus 24 de abajo: la sección
+   acaba donde acaban las demás, al final de su último bloque. */
+.artefacto-en-prosa:last-child {
+  margin-block-end: 0;
+}
