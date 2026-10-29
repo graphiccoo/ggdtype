@@ -41,6 +41,11 @@
      0 0 16px del acento al 32%. */
   --shadow-accent: 0 0 16px color-mix(in srgb, var(--color-accent) 32%, transparent);
 
+  /* Anillo de foco del sitio: el del avatar, compartido con las filas de
+     la home. Solo con :focus-visible, nunca al hacer clic. */
+  --anillo-foco: 2px solid var(--color-accent);
+  --anillo-foco-separacion: 2px;
+
   /* Grano. Va suelto porque lo usan las auras y también la portada
      que trae su propio fondo en la imagen, donde se superpone solo esto.
      Una copia de la data-URI, no tres. */

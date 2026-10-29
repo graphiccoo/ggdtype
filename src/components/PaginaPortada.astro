@@ -223,6 +223,14 @@ const portadas: {
 		white-space: nowrap;
 	}
 
+	/* El radio es el del resaltado, para que el anillo siga su forma en
+	   vez de dibujar un rectángulo alrededor de una tarjeta redondeada. */
+	.home-row:focus-visible {
+		border-radius: 16px;
+		outline: var(--anillo-foco);
+		outline-offset: var(--anillo-foco-separacion);
+	}
+
 	/* La tipografía de las dos líneas la pone `h5`. Aquí solo el color,
 	   que es lo que las distingue entre sí. */
 	.home-row-title {
