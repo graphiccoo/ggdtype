@@ -14,7 +14,7 @@ export const projects: Project[] = [
 	{
 		title: { es: 'Informes de plataforma de talento', en: 'Talent platform reports' },
 		label: { es: 'Panorama', en: 'Panorama' },
-		year: '2023 - 2025',
+		year: '2023–2025',
 		href: '/casos/informes-automaticos',
 	},
 	{
@@ -26,7 +26,7 @@ export const projects: Project[] = [
 	{
 		title: { es: 'Pronto, sistema de diseño', en: 'Pronto, design system' },
 		label: { es: 'Panorama', en: 'Panorama' },
-		year: '2023 - 2025',
+		year: '2023–2025',
 		href: '/casos/pronto',
 	},
 	{
