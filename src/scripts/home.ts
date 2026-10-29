@@ -202,13 +202,25 @@ export function montarHome() {
 	panel.addEventListener('focusin', () => gracia.hold(), { signal });
 	panel.addEventListener('focusout', scheduleClose, { signal });
 
-	close?.addEventListener(
-		'click',
-		() => {
-			gracia.hold();
-			activeIndex = -1;
-			hideHighlight();
-			closePanel();
+	/* Cierre pedido por el usuario, con el botón o con Escape: sin gracia,
+	   y el resaltado se va con el panel. */
+	const dismiss = () => {
+		gracia.hold();
+		activeIndex = -1;
+		hideHighlight();
+		closePanel();
+	};
+
+	close?.addEventListener('click', dismiss, { signal });
+
+	/* El panel sale al señalar o enfocar una fila, así que tiene que poder
+	   descartarse sin mover ni el puntero ni el foco (WCAG 1.4.13). Con el
+	   panel cerrado, Escape queda libre para lo que sea. */
+	document.addEventListener(
+		'keydown',
+		(evento) => {
+			if (evento.key !== 'Escape' || !panelOpen) return;
+			dismiss();
 		},
 		{ signal },
 	);
