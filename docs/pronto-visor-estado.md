@@ -11,6 +11,7 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | `ce57844` | Fase 3. Los quince componentes y el patrón de cabecera. Parámetros opcionales `resultado` y `nota` en `src/lib/arana.ts`. Reescrituras sin dos puntos, «Radio button…», «Carga de archivos» / «File upload» y los grises y el azul de la guía subidos a AA. |
 | `0c336d7` | Autorrevisión de la fase 3: medidas de los componentes ajustadas a sus frames. |
 | `450681a` | Limpieza: el procedimiento de export de Figma (SVG y tokens con `use_figma`) en `private/media/README.md`, y `tokens-pronto.mjs --comprobar` dentro de `caminos.mjs`. |
+| `7f70b5d` | Revisión: la muestra de la cabecera de página, fijada en claro en tema oscuro con su nota, y «Section messages» y «Page headers» en EN. |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
@@ -27,7 +28,7 @@ Servidor de desarrollo en `http://localhost:4321`.
 
 ## Textos de los componentes, ES / EN
 
-Marcadas con ⚑ las que me hicieron dudar. El contenido de dentro de los componentes es UI de Panorama y no se traduce; no está en la tabla.
+Marcadas con ⚑ las que me hicieron dudar. Ya revisadas: dos cambiaron (marcadas «revisado») y el resto se queda como está. El contenido de dentro de los componentes es UI de Panorama y no se traduce; no está en la tabla.
 
 | ES | EN |
 |---|---|
@@ -61,7 +62,7 @@ Marcadas con ⚑ las que me hicieron dudar. El contenido de dentro de los compon
 | Tarjeta de contenido con cabecera, cuerpo y acciones, en cuatro estilos de contorno y relleno. Cada estilo se muestra en sus cinco estados. | Content card with header, body and actions, in four outline and fill styles. Each style is shown in its five states. |
 | contorno · contorno + relleno · relleno · con sombra | outline · outline + fill · fill · with shadow |
 | Chips de persona, con avatar opcional y botón para quitar, en tres tamaños y sus variantes de estilo. Se usan para mostrar y gestionar las personas seleccionadas. | Person chips, with an optional avatar and a remove button, in three sizes and their style variants. They're used to show and manage the people selected. |
-| Mensajes en sección | In-section messages ⚑ (¿«Inline messages»?) |
+| Mensajes en sección | Section messages (revisado) |
 | Mensajes contextuales que aparecen dentro de una sección para informar, confirmar o advertir. Hay cinco variantes de color (azul, verde, amarillo, morado y rojo), en estados plegado y desplegado. | Contextual messages that appear inside a section to inform, confirm or warn. There are five colour variants (blue, green, yellow, purple and red), in collapsed and expanded states. |
 | Indicador de progreso por pasos para procesos guiados, como el setup de un perfil o una evaluación. | Step-by-step progress indicator for guided processes, such as setting up a profile or an assessment. |
 | Menús y listas | Menus and lists |
@@ -86,7 +87,7 @@ Marcadas con ⚑ las que me hicieron dudar. El contenido de dentro de los compon
 | Separa contenido relacionado dentro de una sección; sangrado por la izquierda. | Separates related content within a section; indented from the left. |
 | Inset con ancla | Inset with anchor ⚑ (¿«Anchored inset»?) |
 | Para listas con icono o avatar. Alineado con el título, deja hueco al elemento de anclaje. | For lists with an icon or avatar. Aligned with the title, it leaves room for the anchor element. |
-| Cabeceras | Headers ⚑ (¿«Page headers»?) |
+| Cabeceras | Page headers (revisado) |
 | Cabecera de página con título, estado o guía rápida, y las acciones principales alineadas a la derecha. Da contexto y punto de entrada a las acciones de cada pantalla. | Page header with a title, status or quick guide, and the main actions aligned to the right. It gives context and an entry point to each screen's actions. |
 
 ## Decidido por mí
@@ -102,9 +103,23 @@ Marcadas con ⚑ las que me hicieron dudar. El contenido de dentro de los compon
 9. **Iconos redibujados.** Los iconos de Material, Clarity y Akar de los componentes van como SVG en línea con la misma forma, tamaño y color, en vez de exportarlos uno a uno.
 10. **Foto de los tags.** Es tu foto; uso `/images/avatar.webp`, la del sitio, en vez de exportar la del archivo.
 11. **Valores de muestra del Spider.** Rango y resultado aproximados al dibujo del frame (escala 1 a 5).
-12. **Lo que sigue a los roles.** Donde el archivo enlaza un rol (borde de Media Drop, texto de la cabecera, azul y fondo de los mensajes) se usa el rol y cambia con el tema; el resto son primitivas o valores sueltos y no cambian. En oscuro, el texto de la cabecera queda casi ilegible sobre `surface/2`, que no tiene modo oscuro: es el archivo tal cual.
+12. **Lo que sigue a los roles.** Donde el archivo enlaza un rol (borde de Media Drop, texto de la cabecera, azul y fondo de los mensajes) se usa el rol y cambia con el tema; el resto son primitivas o valores sueltos y no cambian. En oscuro, el texto de la cabecera quedaba casi ilegible sobre `surface/2`, que no tiene modo oscuro; desde `7f70b5d` esa muestra se fija en claro (ver «Muestras fijadas en claro»).
 13. **Bordes morados discontinuos.** Los que salen en las capturas de Figma alrededor de los conjuntos de variantes son de la interfaz de Figma, no del diseño; no se reproducen.
 14. **Lighthouse con movimiento reducido.** Con la animación de entrada, Chrome sin interfaz no detecta el LCP; todas las pasadas se hacen con `--force-prefers-reduced-motion`, antes y después, para que sean comparables.
+
+## Muestras fijadas en claro
+
+Una muestra que usa un rol sin modo oscuro se queda en claro aunque el interruptor esté en Oscuro (`class="pronto" data-tema="claro"` en su contenedor, que vuelve a los roles claros), y en oscuro lleva debajo la nota «<rol> no tiene versión oscura definida.» / «<role> has no dark version defined.». Solo donde el texto bajaría de 3:1 en oscuro.
+
+Medido con un script que recorre cada texto visible de la guía (modal abierto incluido) y calcula su contraste con el fondo efectivo en los dos temas, en ES y EN:
+
+| Muestra | Rol sin oscuro | Contraste en oscuro sin fijar | Fijada |
+|---|---|---|---|
+| Patrones · Cabeceras (la cabecera de página entera) | `surface/2` (fondo), con el texto en `secondary/on-container`, que sí cambia | 1,1:1 (14,8:1 en claro) | Sí |
+
+Ninguna otra muestra baja de 3:1 al pasar a oscuro, así que el resto se queda como estaba. Revisados también Green, Yellow, Surface, `primary/text`, `primary/general-background`, `secondary/text`, `secondary/dark-divider` y `ui/*`: donde aparecen, el texto no baja de 3:1 en oscuro. Lo que sigue por debajo de 3:1 (el botón deshabilitado, 1,5 y 1,9:1, y el hueco de contenido del modal, 2,95:1) lo está igual en los dos temas: no lo causa el tema y no se toca.
+
+La nota solo se ve con el tema oscuro activo; sin JS el visor está en claro y no aparece.
 
 ## Bloqueado
 
@@ -184,7 +199,7 @@ El SEO del visor es bajo por el `noindex`, que es lo buscado. Lo de Perfiles es 
 
 ## Qué falta para publicar el visor
 
-1. Que revises la tabla ES / EN (sobre todo las ⚑) y la lista de «Decidido por mí».
+1. Que revises la lista de «Decidido por mí» (la tabla ES / EN ya está revisada).
 2. El anillo de foco en Safari (bloqueado arriba).
-3. Repasar el visor en tu navegador contra Figma, sobre todo en tema oscuro, donde se ve el archivo tal cual (roles sin modo oscuro).
+3. Repasar el visor en tu navegador contra Figma, sobre todo en tema oscuro, donde se ve el archivo tal cual salvo la cabecera fijada en claro.
 4. Merge de `pronto-visor` en `main` y push, cuando lo ordenes. Al publicarse, la tarjeta «Pronto en Figma» aparece en la sección 5 del caso; después, pasar `caminos.mjs` contra https://www.ggdtype.design (noindex del visor, fuera del sitemap, tarjeta con su `target`).
