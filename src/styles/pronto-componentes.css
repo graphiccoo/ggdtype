@@ -1202,7 +1202,7 @@ button.pt-modal-cerrar:focus-visible {
 
 /* El dibujo es el de Perfiles (src/lib/arana.ts), con los colores del
    archivo de Pronto: anillos #B5BED1 (Gray 6, de la librería antigua),
-   banda primary/90 con borde #005BBD al 70 % y puntos primary/90 con
+   círculo central sin relleno, banda primary/90 con borde #005BBD al 70 % y puntos primary/90 con
    borde primary/40. */
 .pt-arana .arana {
   display: block;
@@ -1217,8 +1217,11 @@ button.pt-modal-cerrar:focus-visible {
   stroke-width: 1;
 }
 
+/* El círculo del centro, sin relleno: deja ver el fondo del escenario.
+   Dentro no hay nada que tapar, porque el mínimo de la escala cae en su
+   borde. */
 .pt-arana .arana-hueco {
-  fill: var(--base-white);
+  fill: none;
   stroke: #b5bed1;
 }
 
