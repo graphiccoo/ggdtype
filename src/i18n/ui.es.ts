@@ -43,7 +43,6 @@ export const ui = {
 		cvDescarga: 'Descargar mi CV (PDF)',
 	},
 	home: {
-		abrir: 'Abrir',
 		cerrarVistaPrevia: 'Cerrar vista previa',
 		rol: 'Digital product designer',
 	},

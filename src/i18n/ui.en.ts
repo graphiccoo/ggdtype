@@ -38,7 +38,6 @@ export const ui: Deep<Ui> = {
 		cvDescarga: 'Download my CV (PDF)',
 	},
 	home: {
-		abrir: 'Open',
 		cerrarVistaPrevia: 'Close preview',
 		rol: 'Digital product designer',
 	},
