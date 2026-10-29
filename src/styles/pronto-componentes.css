@@ -149,7 +149,7 @@
 
 .vs-muestra-accion {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .vs-muestra-accion[hidden] {
@@ -1039,29 +1039,31 @@ button.pt-modal-cerrar:focus-visible {
   border-color: var(--casilla-marca);
 }
 
+/* La marca es el trazado del componente original («Check box def»,
+   Vector 20: relleno y trazo de 1), en su sitio dentro de la caja de 16,
+   con el centro en el de la caja. Va como máscara para que tome el color
+   de cada estado. El `::after` cubre la caja entera, borde incluido. */
 .pt-casilla:has(input:checked) .pt-casilla-caja::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 4.5px;
-  width: 4px;
-  height: 7px;
-  border: solid var(--casilla-marca);
-  border-width: 0 1.6px 1.6px 0;
-  transform: rotate(45deg);
+  inset: -1px;
+  background: var(--casilla-marca);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath transform='translate(3.555 4.471)' d='M.444 3.765 0 4.235l2.667 2.824L8.889.471 8.444 0 2.667 6.118z' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+    0 0 / 16px 16px no-repeat;
 }
 
 /* Indeterminada: con JS es `indeterminate`; sin JS, la clase pinta lo
-   mismo para que la casilla se vea igual. */
+   mismo para que la casilla se vea igual. 10 x 1,5, como en el original,
+   centrado en la caja; también como máscara, para que no se ajuste a
+   píxeles enteros cuando la caja cae en medio de uno. */
 .pt-casilla:has(input:indeterminate) .pt-casilla-caja::after,
 .pt-casilla.is-mixta:has(input:not(:checked)) .pt-casilla-caja::after {
   content: '';
   position: absolute;
-  top: 6.5px;
-  left: 3px;
-  width: 8px;
-  height: 1.6px;
+  inset: -1px;
   background: var(--casilla-marca);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='7.25' width='10' height='1.5'/%3E%3C/svg%3E")
+    0 0 / 16px 16px no-repeat;
 }
 
 .pt-casilla:has(input:disabled) .pt-casilla-caja {
