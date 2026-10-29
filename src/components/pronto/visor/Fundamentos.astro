@@ -5,8 +5,8 @@
  * valores salen de los exports de Figma (sistema.ts), no de aquí.
  *
  * Los colores de la propia guía (tinta, textos, bordes y fondos de las
- * tarjetas) son primitivas, que no cambian con el tema: en Figma también
- * van fijos. Los roles, los que sí cambian, son lo que se enseña.
+ * tarjetas) son primitivas: en Figma también van fijos. Los roles son lo
+ * que se enseña, siempre en claro.
  */
 import {
 	FAMILIAS,
@@ -31,8 +31,8 @@ const { t } = Astro.props;
 
 /* El rol Primary en los dos temas, como en el frame. */
 const ejemplo = (modo: 'Light' | 'Dark') => [
-	{ fondo: rol('primary/primary', modo), texto: rol('primary/on-primary', modo), nombre: 'Primary', on: 'On Primary', fondoCss: '--primary-primary', textoCss: '--primary-on-primary' },
-	{ fondo: rol('primary/container', modo), texto: rol('primary/on-container', modo), nombre: 'Primary Container', on: 'On Primary Container', fondoCss: '--primary-container', textoCss: '--primary-on-container' },
+	{ fondo: rol('primary/primary', modo), texto: rol('primary/on-primary', modo), nombre: 'Primary', on: 'On Primary' },
+	{ fondo: rol('primary/container', modo), texto: rol('primary/on-container', modo), nombre: 'Primary Container', on: 'On Primary Container' },
 ];
 
 const PESOS = [
@@ -143,16 +143,16 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 			<h3 class="vs-bloque-titulo">{t.color.semanticasTitulo}</h3>
 			<p class="vs-bloque-texto vs-bloque-texto-ancho">{t.color.rolesTexto}</p>
 		</div>
-		{/* Los dos temas a la vez, cada tarjeta con el suyo fijo: es la
-		    comparación del frame, no depende del interruptor. */}
+		{/* Los dos temas a la vez, como en el frame. La guía va siempre en
+		    claro, así que cada muestra lleva sus hex escritos. */}
 		<div class="vs-temas">
 			{
 				(['Light', 'Dark'] as const).map((modo) => (
-					<div class:list={['vs-tema-tarjeta', 'pronto', modo === 'Dark' && 'is-oscura']} data-tema={modo === 'Dark' ? 'oscuro' : undefined}>
+					<div class:list={['vs-tema-tarjeta', modo === 'Dark' && 'is-oscura']}>
 						<h4 class="vs-tema-titulo">{modo === 'Dark' ? t.color.temaOscuro : t.color.temaClaro}</h4>
 						{ejemplo(modo).map((par) => (
 							<div class="vs-rol">
-								<div class="vs-rol-muestra" style={`background: var(${par.fondoCss}); color: var(${par.textoCss})`}>
+								<div class="vs-rol-muestra" style={`background: ${par.fondo.hex}; color: ${par.texto.hex}`}>
 									Aa
 								</div>
 								<div class="vs-rol-pie">
@@ -432,17 +432,11 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 						TOKENS_COLOR.map((r) => (
 							<tr>
 								<th scope="row">{r.nombre}</th>
-								{/* Lo que cambia con el tema va dos veces y el CSS
-								    enseña el del tema activo. */}
-								<td>
-									<span class="vs-solo-claro">{r.apunta}</span>
-									<span class="vs-solo-oscuro">{r.apuntaOscuro}</span>
-								</td>
+								<td>{r.apunta}</td>
 								<td>
 									<span class="vs-token-valor">
 										<span class="vs-token-muestra" style={`background: var(${r.css})`}></span>
-										<span class="vs-solo-claro">{r.hex}</span>
-										<span class="vs-solo-oscuro">{r.hexOscuro}</span>
+										{r.hex}
 									</span>
 								</td>
 							</tr>

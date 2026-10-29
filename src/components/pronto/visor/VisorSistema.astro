@@ -5,15 +5,15 @@
  *
  * Una sola página con todas las secciones, cada una con su ancla: los
  * fundamentos, los quince componentes y el patrón de cabecera. Arriba,
- * la barra: volver al caso, el título y el interruptor Claro | Oscuro, que
- * cambia a la vez todos los roles de color. A la izquierda, el índice;
- * en móvil se pliega en un <details> encima del contenido.
+ * la barra: volver al caso y el título, centrado en la barra. A la
+ * izquierda, el índice; en móvil se pliega en un <details> encima del
+ * contenido. La guía va siempre en claro.
  *
  * La barra y el índice son del sitio (Geist, tokens del sitio). La guía
  * va dentro de `.pronto`, con Roboto y los tokens de Pronto: así los dos
  * juegos de tokens no se pisan aunque compartan nombres.
  *
- * Sin JavaScript: tema claro, el índice abierto y sin interruptor.
+ * Sin JavaScript: el índice abierto.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/roboto.css';
@@ -88,17 +88,6 @@ const grupos = [
 			</a>
 			<h1 class="vs-titulo">{t.barra.titulo}</h1>
 
-			{/* Como el selector Antes | Después del artefacto 02: dos botones
-			    con aria-pressed y una pieza blanca que viaja. */}
-			<div class="vs-tema" role="group" aria-label={t.barra.tema} data-activo="claro" data-vs-tema hidden>
-				<span class="vs-tema-fondo" aria-hidden="true"></span>
-				<button class="vs-tema-opcion is-activo" type="button" aria-pressed="true" data-valor="claro">
-					{t.barra.claro}
-				</button>
-				<button class="vs-tema-opcion" type="button" aria-pressed="false" data-valor="oscuro">
-					{t.barra.oscuro}
-				</button>
-			</div>
 		</header>
 
 		<div class="vs-cuerpo">

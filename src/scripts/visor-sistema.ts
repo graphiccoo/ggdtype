@@ -1,10 +1,8 @@
 /*
- * El visor del sistema de Pronto: interruptor de tema e índice.
+ * El visor del sistema de Pronto: índice, modal y casilla indeterminada.
  *
- * Sin JavaScript la guía se lee entera en tema claro, con el índice como
- * enlaces de ancla. Aquí se añade:
- *  - el interruptor Claro | Oscuro, que pone `data-tema` en la guía y con
- *    él cambian a la vez todos los roles de color (pronto-tokens.css);
+ * Sin JavaScript la guía se lee entera, con el índice como enlaces de
+ * ancla. Aquí se añade:
  *  - aria-current en el enlace de la sección que se está leyendo;
  *  - en móvil, el índice plegado al entrar y que se pliega al elegir;
  *  - el modal de verdad, en un <dialog>: Escape lo cierra (es nativo) y
@@ -12,29 +10,7 @@
  *  - la casilla indeterminada, que solo existe desde JavaScript.
  */
 
-type Tema = 'claro' | 'oscuro';
-
 const movil = () => window.matchMedia('(max-width: 760px)').matches;
-
-function montarTema(guia: HTMLElement) {
-	const selector = document.querySelector<HTMLElement>('[data-vs-tema]');
-	if (!selector) return;
-	const botones = [...selector.querySelectorAll<HTMLButtonElement>('button[data-valor]')];
-
-	const poner = (tema: Tema) => {
-		botones.forEach((boton) => {
-			const activo = boton.dataset.valor === tema;
-			boton.classList.toggle('is-activo', activo);
-			boton.setAttribute('aria-pressed', String(activo));
-		});
-		selector.dataset.activo = tema;
-		if (tema === 'oscuro') guia.dataset.tema = 'oscuro';
-		else delete guia.dataset.tema;
-	};
-
-	botones.forEach((boton) => boton.addEventListener('click', () => poner(boton.dataset.valor as Tema)));
-	selector.hidden = false;
-}
 
 function montarIndice() {
 	const indice = document.querySelector<HTMLDetailsElement>('[data-vs-indice]');
@@ -94,7 +70,6 @@ function montarModal() {
 	if (!abrir || !dialogo || !boton) return;
 
 	abrir.hidden = false;
-	/* El modal hereda el tema de la guía al abrirse: vive dentro de ella. */
 	boton.addEventListener('click', () => dialogo.showModal());
 	dialogo
 		.querySelectorAll('[data-pt-modal-cerrar]')
@@ -110,7 +85,6 @@ export function montarVisorSistema() {
 	const guia = document.querySelector<HTMLElement>('[data-vs-guia]');
 	if (!guia || guia.dataset.vsListo) return;
 	guia.dataset.vsListo = '';
-	montarTema(guia);
 	montarIndice();
 	montarModal();
 	guia.querySelectorAll<HTMLInputElement>('[data-pt-mixta]').forEach((casilla) => {

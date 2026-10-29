@@ -6,9 +6,9 @@
  * antigua que no está en las locales, va el valor escrito, con un
  * comentario.
  *
- * Los componentes que en Figma tienen variantes «dark mode» las toman
- * con el interruptor de tema (`.pronto[data-tema="oscuro"]`). Los que no
- * las tienen se quedan como están: la guía enseña el archivo como era.
+ * La guía va siempre en claro: las variantes «dark mode» del archivo
+ * solo aparecen donde el frame las enseña a la vez (la fila oscura de
+ * Botones, por ejemplo).
  */
 
 /* ---------------------------------------------------------------- */
@@ -220,8 +220,8 @@
 
 /* El botón primario, a tamaño real: Button/Medium (Medium 14, 0,3 px),
    8 x 24 de padding y radio de píldora. Los colores son primitivas del
-   archivo, no roles, así que el tema no los cambia: la fila oscura del
-   frame es la que enseña el botón sobre fondo oscuro. */
+   archivo, no roles: la fila oscura del frame es la que enseña el botón
+   sobre fondo oscuro. */
 .pt-boton {
   display: inline-flex;
   align-items: center;
@@ -943,16 +943,6 @@ button.pt-modal-cerrar:focus-visible {
   --casilla-capa-pulsada: var(--primary-90);
 }
 
-/* Las variantes «dark mode» del archivo. */
-.pronto[data-tema='oscuro'] {
-  --casilla-borde: var(--primary-80);
-  --casilla-marca: var(--primary-80);
-  --casilla-apagada: var(--secondary-60);
-  --casilla-error: var(--error-70);
-  --casilla-capa: var(--secondary-40);
-  --casilla-capa-pulsada: var(--secondary-50);
-}
-
 .pt-casillas,
 .pt-radios {
   display: flex;
@@ -1087,11 +1077,6 @@ button.pt-modal-cerrar:focus-visible {
 
 .pt-radio:has(input:disabled) .pt-radio-aro {
   border-color: var(--casilla-apagada);
-}
-
-/* En oscuro, el radio en reposo usa primary/80 y su hover primary/90. */
-.pronto[data-tema='oscuro'] .pt-radio:has(input:hover:not(:disabled)) .pt-radio-aro {
-  border-color: var(--primary-90);
 }
 
 /* ---------------------------------------------------------------- */
@@ -1435,32 +1420,6 @@ button.pt-modal-cerrar:focus-visible {
 .pt-cabecera-texto {
   font-size: 13px;
   color: var(--secondary-on-container);
-}
-
-/*
- * Una muestra que usa un rol sin modo oscuro se queda en claro aunque el
- * interruptor esté en Oscuro (`.pronto[data-tema="claro"]` vuelve a los
- * roles claros), y en oscuro lleva debajo una nota que lo dice. Solo las
- * que en oscuro bajarían de 3:1.
- */
-.vs-fijada {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.vs-fijada-nota {
-  display: none;
-  font-size: 12px;
-  color: var(--neutral-30);
-}
-
-.vs-fijada-nota code {
-  font: inherit;
-}
-
-.pronto[data-tema='oscuro'] .vs-fijada-nota {
-  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {

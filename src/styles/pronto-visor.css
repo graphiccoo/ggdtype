@@ -9,9 +9,8 @@
  *    página PRONTO REORDENADO.
  *
  * Los colores de la propia guía (tinta, textos, bordes y fondos de las
- * tarjetas) van con primitivas, que no cambian con el tema, porque en los
- * frames también son fijos. Lo que cambia con el interruptor son los
- * roles, que es lo que la guía enseña.
+ * tarjetas) van con primitivas, porque en los frames también son fijos.
+ * Los roles, que es lo que la guía enseña, van siempre en claro.
  *
  * Esos colores de la guía son de la documentación, no del sistema, y
  * algunos no llegaban a AA: los grises secundarios (neutral/50, 4,48:1)
@@ -24,7 +23,6 @@
 .vs {
   --vs-barra-alto: 56px;
   --vs-indice-ancho: 232px;
-  --vs-cambio: 200ms cubic-bezier(0.65, 0, 0.35, 1);
 
   min-height: 100dvh;
   background: var(--color-white);
@@ -76,82 +74,6 @@
   font-weight: 600;
   font-size: 0.9375rem; /* 15px */
   color: var(--color-ink);
-}
-
-/* El interruptor de tema: el mismo que el selector Antes | Después del
-   artefacto 02, con sus 80 x 32 y la zona táctil de 44. */
-.vs-tema {
-  --vs-segmento-ancho: 80px;
-  --vs-segmento-alto: 32px;
-  --vs-segmento-tacto: 44px;
-
-  display: inline-flex;
-  position: relative;
-  justify-self: end;
-  border-radius: 8px;
-  background: var(--neutral-100);
-}
-
-.vs-tema[hidden] {
-  display: none;
-}
-
-.vs-tema-fondo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--vs-segmento-ancho);
-  height: var(--vs-segmento-alto);
-  border-radius: 8px;
-  background: var(--color-white);
-  box-shadow: var(--shadow-accent);
-  transition: transform var(--vs-cambio);
-}
-
-.vs-tema[data-activo='oscuro'] .vs-tema-fondo {
-  transform: translateX(var(--vs-segmento-ancho));
-}
-
-.vs-tema-opcion {
-  position: relative;
-  z-index: 1;
-  width: var(--vs-segmento-ancho);
-  height: var(--vs-segmento-alto);
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.8125rem; /* 13px */
-  line-height: 1rem;
-  color: var(--neutral-600);
-  cursor: pointer;
-  transition: color 150ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.vs-tema-opcion::before {
-  content: '';
-  position: absolute;
-  inset: calc((var(--vs-segmento-alto) - var(--vs-segmento-tacto)) / 2) 0;
-}
-
-.vs-tema-opcion.is-activo {
-  color: var(--orange-700);
-  cursor: default;
-}
-
-.vs-tema-opcion:not(.is-activo):hover {
-  color: var(--neutral-800);
-}
-
-.vs-tema-opcion:focus {
-  outline: none;
-}
-
-.vs-tema-opcion:focus-visible {
-  outline: 2px solid var(--orange-700);
-  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------- */
@@ -1078,19 +1000,6 @@
   box-shadow: inset 0 0 0 1px var(--ui-border);
 }
 
-/* Lo que depende del tema va dos veces; se enseña el del activo. */
-.vs-solo-oscuro {
-  display: none;
-}
-
-.pronto[data-tema='oscuro'] .vs-solo-oscuro {
-  display: inline;
-}
-
-.pronto[data-tema='oscuro'] .vs-solo-claro {
-  display: none;
-}
-
 .vs-guias {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1205,11 +1114,4 @@
 .vs-elevacion-uso {
   font-size: 12px;
   color: var(--neutral-30);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vs-tema-fondo,
-  .vs-tema-opcion {
-    transition: none;
-  }
 }

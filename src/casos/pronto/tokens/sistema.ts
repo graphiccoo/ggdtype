@@ -228,8 +228,7 @@ const FILAS_TOKENS = [
 
 export const TOKENS_COLOR = FILAS_TOKENS.map((nombre) => {
 	const claro = rol(nombre, 'Light');
-	const oscuro = rol(nombre, 'Dark');
-	return { nombre, apunta: claro.alias, apuntaOscuro: oscuro.alias, hex: claro.hex, hexOscuro: oscuro.hex, css: claro.css };
+	return { nombre, apunta: claro.alias, hex: claro.hex, css: claro.css };
 });
 
 export const TOKENS_DIRECTOS = ['space/4', 'radius/md'].map((nombre) => {

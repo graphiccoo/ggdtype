@@ -28,8 +28,6 @@ interface Props {
 const { t } = Astro.props;
 const c = t.componentes;
 const avatar = '/images/avatar.webp';
-/* La nota de las muestras fijadas en claro, con el rol en `code`. */
-const [antesRol, despuesRol] = t.patrones.sinOscuro.split('{rol}');
 
 /* Botones: los cinco estados del frame, sobre claro y sobre oscuro. */
 const ESTADOS_BOTON = ['Rest', 'Hover', 'Focused', 'Pressed', 'Disabled'];
@@ -657,25 +655,20 @@ const DIVISORES = [
 		tono="entrada"
 		texto={t.patrones.cabeceras.texto}
 	>
-		<div class="vs-fijada">
-			<div class="pt-cabecera pronto" data-tema="claro">
-				<div class="pt-cabecera-fila">
-					<div class="pt-cabecera-titulos">
-						<p class="pt-cabecera-titulo" lang="es">Entrevista de Feedback</p>
-						<span class="pt-guia" lang="es"><span class="pt-guia-punto"></span>Guía rápida</span>
-					</div>
-					<div class="pt-cabecera-acciones" lang="en">
-						<span class="pt-desnudo"><span set:html={ICONOS.ojo()} />View Report</span>
-						<span class="pt-desnudo"><span set:html={ICONOS.puntos(16)} />More actions</span>
-					</div>
+		<div class="pt-cabecera">
+			<div class="pt-cabecera-fila">
+				<div class="pt-cabecera-titulos">
+					<p class="pt-cabecera-titulo" lang="es">Entrevista de Feedback</p>
+					<span class="pt-guia" lang="es"><span class="pt-guia-punto"></span>Guía rápida</span>
 				</div>
-				<p class="pt-cabecera-texto" lang="en">
-					Form with fields enabled for editing (clicking on ‘Edit’), allowing for a comprehensive assessment of the
-					participant's results in this project.
-				</p>
+				<div class="pt-cabecera-acciones" lang="en">
+					<span class="pt-desnudo"><span set:html={ICONOS.ojo()} />View Report</span>
+					<span class="pt-desnudo"><span set:html={ICONOS.puntos(16)} />More actions</span>
+				</div>
 			</div>
-			<p class="vs-fijada-nota">
-				{antesRol}<code>surface/2</code>{despuesRol}
+			<p class="pt-cabecera-texto" lang="en">
+				Form with fields enabled for editing (clicking on ‘Edit’), allowing for a comprehensive assessment of the
+				participant's results in this project.
 			</p>
 		</div>
 	</Tarjeta>

@@ -13,7 +13,7 @@ export interface TextosEncabezado {
 
 export interface TextosVisor {
 	meta: { titulo: string; descripcion: string };
-	barra: { volver: string; volverHref: string; titulo: string; tema: string; claro: string; oscuro: string };
+	barra: { volver: string; volverHref: string; titulo: string };
 	indice: { etiqueta: string; grupos: { fundamentos: string; componentes: string; patrones: string } };
 	fundamentos: { titulo: string; texto: string };
 	color: TextosEncabezado & {
@@ -115,8 +115,6 @@ export interface TextosVisor {
 	patrones: {
 		titulo: string;
 		texto: string;
-		/* La nota de una muestra fijada en claro; `{rol}` es el rol sin modo oscuro. */
-		sinOscuro: string;
 		cabeceras: TextosEncabezado;
 	};
 }
