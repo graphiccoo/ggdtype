@@ -103,10 +103,10 @@
      del lado menor de la tarjeta; la mancha principal se mueve menos,
      para que la composición se reconozca siempre. La escala es el
      crecimiento máximo, de 1 a este valor. */
-  --aura-duracion-base: 30s;
-  --aura-amplitud: 10;
-  --aura-amplitud-principal: 5;
-  --aura-escala: 1.06;
+  --aura-duracion-base: 12s;
+  --aura-amplitud: 18;
+  --aura-amplitud-principal: 10;
+  --aura-escala: 1.1;
 
   /* El aura de una pieza, para fondos que no se animan (la 404). El grano
      va el primero de la lista: en background-image, la primera capa es
