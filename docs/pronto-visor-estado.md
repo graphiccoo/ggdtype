@@ -14,10 +14,14 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | `7f70b5d` | Revisión: la muestra de la cabecera de página, fijada en claro en tema oscuro con su nota, y «Section messages» y «Page headers» en EN. |
 | `a64d858` | La tarjeta «Pronto en Figma» pasa de la sección 5 al final de la sección 6 («Qué me llevo» / «What I take away»), tras su último párrafo y antes del «volver arriba». En la 5, el primer párrafo sigue directo con el 04 (24 px, la separación normal entre párrafo y figura). Un artefacto que cierra la prosa ya no suma sus 24 px de abajo (`.artefacto-en-prosa:last-child` en `artefacto.css`; solo pasa con esta tarjeta), así que la sección acaba como las demás. `caminos.mjs` comprueba la posición; probado que falla con la tarjeta en su sitio antiguo. |
 | `8c02549` | Cambios del frame «Cuerpo» de la recreación en Figma (`PCTIUMrs0ImVqiETl3EyxK`, nodo `4149:12148`) llevados a la web. Detalle en «Recreación en Figma». |
+| `cbbfe1c` | Fuera el interruptor Claro / Oscuro (marcado, script, textos ES / EN), la nota «… no tiene versión oscura definida» y el fijado en claro de Cabeceras. La guía va siempre en claro. |
+| `39c3b01` | Márgenes y anchos del frame raíz «Visor web · 1440» (`4149:12134`): 96 a los lados a 1440, escalones por debajo, contenido fijo y centrado por encima, y los ajustes de medidas que no cuadraban. |
+| `f61e883` | El contenido de los escenarios, centrado. |
+| `e1aaaf8` | `space/11` y `space/14` salen de Spacing (a la colección «Visor» de Figma); export reimportado. |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
-Comprobado en `8c02549`: `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 1440 y 390 en los dos idiomas, y la cabecera fijada en claro con su nota en tema oscuro. Antes, en la fase 3: también a 1024 y 768, sin errores de JS, con teclado, sin JS y con movimiento reducido; las arañas de Perfiles, idénticas byte a byte tras el cambio en `arana.ts`.
+Comprobado en `e1aaaf8`: `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas, título de la barra centrado (desvío 0 px), sin interruptor ni notas en el DOM, y la tabla de medidas de «Medidas contra el frame raíz». En `8c02549`, sin scroll a 1440 y 390. Antes, en la fase 3: también a 1024 y 768, sin errores de JS, con teclado, sin JS y con movimiento reducido; las arañas de Perfiles, idénticas byte a byte tras el cambio en `arana.ts`.
 
 ## URLs locales
 
@@ -94,7 +98,85 @@ Marcadas con ⚑ las que me hicieron dudar. Ya revisadas: dos cambiaron (marcada
 
 ## Recreación en Figma
 
-La página «PRONTO · Visor web» del archivo TKT-pronto recrea el visor en auto-layout, con variables, estilos «Visor/…» y los 15 componentes como componentes de Figma. Desde `8c02549`, el frame «Cuerpo» (nodo `4149:12148`) es la fuente de verdad del visor en maquetación, textos, orden, medidas y componentes; los valores del sistema siguen saliendo de `figma-export.json`.
+La página «PRONTO · Visor web» del archivo TKT-pronto recrea el visor en auto-layout, con variables, estilos «Visor/…» y los 15 componentes como componentes de Figma. Desde `39c3b01`, el frame raíz «Visor web · 1440» (nodo `4149:12134`, barra incluida) es la fuente de verdad del visor en maquetación, textos, orden, medidas y componentes; los valores del sistema siguen saliendo de `figma-export.json`.
+
+### Medidas contra el frame raíz (`39c3b01`, `f61e883`, `e1aaaf8`)
+
+Medido a 1440 con `use_figma` (solo lectura, `absoluteBoundingBox`, paddings y gaps de cada contenedor) y en la web con `getBoundingClientRect` y `getComputedStyle`, emparejando contenedores por nombre hasta tres niveles. Tolerancia, 1 px.
+
+| Sección | Antes, contenedores que no cuadraban | Después | Lo que queda |
+|---|---|---|---|
+| Barra | 1 | 1 | «Volver al caso» 117 frente a 115: Geist dibujado por Figma y por Chrome |
+| Índice | 7 | 5 | Enlaces de 35 frente a 34,5 (interlineado de Geist); el alto total del índice en Figma es el de la columna |
+| Color | 3 | 2 | Paletas 1200 frente a 1189 (1 px por fila de muestras) |
+| Layout | 7 | 0 | |
+| Sizing | 20 | 0 | |
+| Tipografía | 33 | 9 | Tablas de Estilos de 1 a 4 px más altas en la web (interlineado normal de Roboto) y emparejamiento desplazado entre tablas |
+| Elevación | 10 | 0 | |
+| Tokens | 4 | 0 | |
+| Botones | 9 | 1 | Chip del grupo a 1 px (ancho del título) |
+| Modal | 26 | 2 | Chip a 1 px; escenario 6 px más bajo (textos de los modales) |
+| Cards | 15 | 5 | Cards de 80 en la web frente a 82 en dos muestras de Figma |
+| Tags | 26 | 4 | Tags a 1 px por el ancho de los textos |
+| Mensajes en sección | 20 | 0 | |
+| Stepper, Menús y listas, Checkbox, Radio, Toggle, Component picker, Campos de texto | 52 | 0 | |
+| Spider | 7 | 5 | Cada araña 250,5 en Figma frente a 246,6 (el SVG importado en Figma mide 417 x 250,5) |
+| Media Drop | 10 | 1 | Chip a 1 px |
+| Dividers | 6 | 3 | 2 px en la segunda lista (interlineado) |
+| Cabeceras | 4 | 0 | |
+| Total | 258 de 290 | 38 de 291 | Ninguno por encima de 12 px |
+
+Cambios en la web, por regla. Lo que era cambio tuyo en Figma (anchos de texto, márgenes, escala) lo sigue la web; lo que era un error mío al recrear se corrige en Figma.
+
+| Qué | Figma | Web antes | Web ahora |
+|---|---|---|---|
+| Padding lateral de las secciones | 96 (120 la portadilla de Fundamentos) | `clamp(24px, 6vw, 96px)`, 86,4 | 96 y 120 |
+| Color | 120 a los lados | 120 | 96, como el resto; Figma también pasa a 96 (tu enunciado: solo la portadilla de Fundamentos va a 120) |
+| Más ancho que 1440 | | el contenido crecía | se queda en 1016 (968 la portadilla) y se centra en su columna |
+| Por debajo de 1440 | | clamp continuo | 64 por debajo de 1440, 48 por debajo de 1024, 24 a 760 o menos (la portadilla, 96, 64 y 24); compactas, 64, 48 y 24 |
+| Índice | padding 32 / 24, enlaces 8 x 12 | 32 16 32 24, enlaces 6 x 10 | 32 / 24, 8 x 12 |
+| Barra | sin línea debajo | línea `neutral-300` | sin línea |
+| Escenario | 40 | 43,2 | 40 (16 a 760 o menos) |
+| Doc de Botones | 64 | 72 | 64 |
+| Mensaje en sección | 24 a la izquierda | 16 | 24 |
+| Cabecera y sus botones | 24; botones 8 x 12 | 22; 7 x 11 | 24; 8 x 12 |
+| Lista de Dividers | 40 a los lados | 0 (el reinicio de `ul` lo anulaba) | 40 |
+| Textos de sección | 704 (881 en Elevación y Tokens) | 880 | 704 y 881 |
+| Texto de la portadilla de Fundamentos, de «Variables semánticas», del bloque de Estilos y de los pesos | 704 | 820 o sin límite | 704 |
+| Texto de las portadillas de Componentes y Patrones | 821 | 820 | 821 |
+| Estilos | 24 entre cabeza y tabla | 16 | 24 |
+| Guías | misma altura, 24 hasta el ejemplo, 8 dentro | cada una la suya, 20, 6 | misma altura, 24, 8 |
+| Interlineados | filas de 38 | 34 más la línea | 38, la línea sin alto |
+| Tokens | filas de 49 | 52 (la muestra inline estiraba la línea) | 49 |
+
+### Saltos de línea y diferencias de alto
+
+Tipografía (−67), Sizing (+59), Color (−33) y Layout (−25) venían de tres cosas:
+
+1. Los textos que en Figma van a 704 (tu cambio) en la web iban a 880 u 820: menos líneas y menos alto. Corregido en la web.
+2. Sizing: en la recreación copié las filas de espacio sin su alto mínimo de la web (34 con 6 entre filas) y Figma las dejó en 24 con 8. Como 24 y 8 están en la escala y es lo que enseña el frame, la web pasa a 24 y 8 y en Figma los textos se centran en la fila, como en la web.
+3. Interlineado automático de Roboto: Figma y Chrome lo calculan con 1 o 2 px de diferencia en algunos textos. Es lo que queda en la tabla (Tipografía, Cards, Spider, Dividers) y no se corrige: fijar interlineados a mano para cuadrar 1 px cambiaría los estilos de texto del sistema.
+
+### Centrado en los escenarios
+
+Todo lo que va dentro de un escenario o de un panel de muestra va centrado en horizontal, en Figma (`counterAxisAlignItems` CENTER en los 16 escenarios y paneles verticales; Tags y el panel de Menús, `primaryAxisAlignItems` CENTER) y en la web. Los títulos, chips y textos de la cabeza de cada tarjeta siguen a la izquierda, y también los rótulos y subtítulos de dentro del escenario («Small · …», «Standard», los títulos de Modal): son texto de cabecera, no muestra.
+
+- Cambian: Modal (los modales de 500, 750 y 790 y el botón «Abrir modal»), Tags, Mensajes en sección, Stepper, Menús y listas y Component picker.
+- Ya estaban centrados o llenan el ancho, sin cambio: Botones, Cards, Checkbox, Radio, Toggle, Campos de texto, Spider, Media Drop, Dividers y Cabeceras.
+- Component picker: el bloque se centra, pero sus filas siguen alineadas entre sí a la izquierda para que los iconos queden en columna.
+
+### Cambios en Figma de esta ronda
+
+- Barra: fuera la copia invisible de «Lado izquierdo» (opacidad 0). El título es absoluto, centrado en la barra con restricción Center, sin relleno.
+- Cabeceras: fuera el envoltorio «Muestra fijada en claro» con la nota oculta, y la cabecera ya no fuerza el modo Light.
+- Color: 96 a los lados, con `space/12`.
+- `space/11` (72) y `space/14` (120): nuevas en la colección «Visor» (alcance Gap), los tres paddings superiores de las portadillas y los laterales de la portadilla de Fundamentos van a ellas, y las de Spacing se borran (Spacing vuelve a 15). En la web, `--vs-space-11` y `--vs-space-14` en `pronto-visor.css`.
+- Líneas devueltas, con `ui/border`: filas de las seis tablas (trazo superior de 1 que ocupa alto, como el borde de la web), separadores de Interlineados (trazo interior sin alto), línea inferior de la cabecera del esqueleto. La línea bajo «Standard» de Botones, un rectángulo de 1 con `neutral/90`, como `.pt-doc-linea`. Los bordes de botones y campos ya coincidían: en la web el botón no lleva borde y el buscador tampoco; Checkbox, Radio, Media Drop, Modal, Divider, Menú y Stepper ya tenían su trazo.
+- Sizing: los textos de cada fila, centrados en vertical.
+
+### ⚑ Sin aplicar
+
+Nada de esta ronda. Los dos puntos de la anterior (la barra a medias y `space/11` / `space/14` en Spacing) quedan resueltos arriba.
 
 ### Cambios del frame aplicados (`8c02549`)
 
@@ -111,22 +193,15 @@ La página «PRONTO · Visor web» del archivo TKT-pronto recrea el visor en aut
 
 Textos nuevos en inglés: «Capa 1» → «Layer 1», «Capa 2» → «Layer 2», «Data» → «Data».
 
-### ⚑ Sin aplicar
+### Decidido por mí (frame «Cuerpo», `8c02549`)
 
-1. La barra superior del frame (fuera de «Cuerpo») ha perdido el título y el interruptor y tiene «Lado izquierdo» duplicado. Parece a medias y está fuera del frame de referencia.
-2. `space/11` y `space/14` no entran en la escala de Sizing del visor: el frame sigue enseñando diez pasos.
+1. El export (`tokens-pronto.figma.js`) solo trae las colecciones y estilos del sistema; Sitio, Visor y los estilos «Visor/…» son de la recreación. Por el límite de 48 KB de `use_figma`, se lanza en dos llamadas (Primitives en una, el resto en otra).
+2. Desde `39c3b01` las medidas ya no van con `clamp()`: a 1440 son las del frame y por debajo bajan a escalones de la escala.
 
-### Decidido por mí
+### Diferencias que quedan con el frame
 
-1. El export (`tokens-pronto.figma.js`) solo trae las colecciones y estilos del sistema; Sitio, Visor y los estilos «Visor/…» son de la recreación. Por el límite de 48 KB de `use_figma`, se lanza en dos llamadas.
-2. Las medidas nuevas se escriben con `clamp()` para que en móvil sigan bajando como antes; a 1440 dan el valor del frame.
-
-### Diferencias que quedan con el frame (desajustes de la recreación, no cambios)
-
-- Padding lateral 96 en Figma frente a 86,4 en la web, y otros redondeos a la escala (41 → 40, 43,2 → 40, 72 → 64 en la documentación de botones).
-- Interlineados automáticos de Roboto: algunos párrafos parten distinto y Tipografía mide 67 px menos en la web; Sizing, 59 más.
-- En Figma las tarjetas de Guías tienen la misma altura; en la web, cada una la suya.
-- Líneas grises quitadas en Figma por regla (filas de tablas, línea bajo «Standard», interlineados), sombras sustituidas por estilos de elevación, radios sin variable y el marcador del buscador en Roboto: la web mantiene lo suyo.
+- Las de interlineado de la tabla de medidas (1 a 12 px).
+- Sombras sustituidas por estilos de elevación, radios sin variable y el marcador del buscador en Roboto: la web mantiene lo suyo.
 
 ## Decidido por mí
 
@@ -134,30 +209,20 @@ Textos nuevos en inglés: «Capa 1» → «Layer 1», «Capa 2» → «Layer 2»
 2. **Grises de la guía a `neutral/30`.** El siguiente paso de la rampa, `neutral/40`, es más claro que `neutral/50` (el error de la rampa) y no llega a AA; el primer tono de verdad más oscuro es `neutral/30` (9,3:1). Sube más de lo justo, pero no hay otro en esa rampa.
 3. **Mismo criterio de contraste para otros dos textos de la documentación.** «Roboto» en la tarjeta de la familia (el mismo azul que «CAPA 1», a `primary/40`) y la etiqueta del grupo «Visualización de datos» (`aqua/30` a `aqua/20`).
 4. **Muestras a tamaño real.** Varias tarjetas de Figma enseñan la documentación de la librería reducida (botones al 78,5 %, cards al 65,7 %, mensajes al 63,9 %); se ha deshecho la reducción.
-5. **Botones.** El de «Rest» es un botón de verdad (hover, foco con teclado y pulsado toman los estados del archivo) y el de «Disabled», uno deshabilitado; Hover, Focused y Pressed se enseñan fijos. La fila oscura es fija, como en el frame: el botón usa primitivas, no roles, así que el tema no lo cambia.
+5. **Botones.** El de «Rest» es un botón de verdad (hover, foco con teclado y pulsado toman los estados del archivo) y el de «Disabled», uno deshabilitado; Hover, Focused y Pressed se enseñan fijos. La fila oscura es fija, como en el frame: el botón usa primitivas, no roles.
 6. **Toggle estático.** El archivo solo dibuja el interruptor apagado (en la fila `true`); no hay estado encendido que enseñar, así que no se inventa.
-7. **Checkbox y radio.** Interactivos y nativos; sus variantes «dark mode» se aplican con el interruptor de tema en vez de pintarse aparte. Les puse nombres accesibles ocultos (están en la tabla).
+7. **Checkbox y radio.** Interactivos y nativos, en sus variantes claras (desde `cbbfe1c` no hay tema oscuro). Les puse nombres accesibles ocultos (están en la tabla).
 8. **Modal.** El Mediano se pinta a 850, que es lo que mide el frame, con su rótulo de 700. Los anchos son máximos: en pantallas estrechas el modal Grande se encoge al escenario. El modal de verdad usa el ancho del Mediano.
 9. **Iconos redibujados.** Los iconos de Material, Clarity y Akar de los componentes van como SVG en línea con la misma forma, tamaño y color, en vez de exportarlos uno a uno.
 10. **Foto de los tags.** Es tu foto; uso `/images/avatar.webp`, la del sitio, en vez de exportar la del archivo.
 11. **Valores de muestra del Spider.** Rango y resultado aproximados al dibujo del frame (escala 1 a 5).
-12. **Lo que sigue a los roles.** Donde el archivo enlaza un rol (borde de Media Drop, texto de la cabecera, azul y fondo de los mensajes) se usa el rol y cambia con el tema; el resto son primitivas o valores sueltos y no cambian. En oscuro, el texto de la cabecera quedaba casi ilegible sobre `surface/2`, que no tiene modo oscuro; desde `7f70b5d` esa muestra se fija en claro (ver «Muestras fijadas en claro»).
+12. **Lo que sigue a los roles.** Donde el archivo enlaza un rol (borde de Media Drop, texto de la cabecera, azul y fondo de los mensajes) se usa el rol, en su valor claro; el resto son primitivas o valores sueltos.
 13. **Bordes morados discontinuos.** Los que salen en las capturas de Figma alrededor de los conjuntos de variantes son de la interfaz de Figma, no del diseño; no se reproducen.
 14. **Lighthouse con movimiento reducido.** Con la animación de entrada, Chrome sin interfaz no detecta el LCP; todas las pasadas se hacen con `--force-prefers-reduced-motion`, antes y después, para que sean comparables.
 
-## Muestras fijadas en claro
+## Sin tema oscuro
 
-Una muestra que usa un rol sin modo oscuro se queda en claro aunque el interruptor esté en Oscuro (`class="pronto" data-tema="claro"` en su contenedor, que vuelve a los roles claros), y en oscuro lleva debajo la nota «<rol> no tiene versión oscura definida.» / «<role> has no dark version defined.». Solo donde el texto bajaría de 3:1 en oscuro.
-
-Medido con un script que recorre cada texto visible de la guía (modal abierto incluido) y calcula su contraste con el fondo efectivo en los dos temas, en ES y EN:
-
-| Muestra | Rol sin oscuro | Contraste en oscuro sin fijar | Fijada |
-|---|---|---|---|
-| Patrones · Cabeceras (la cabecera de página entera) | `surface/2` (fondo), con el texto en `secondary/on-container`, que sí cambia | 1,1:1 (14,8:1 en claro) | Sí |
-
-Ninguna otra muestra baja de 3:1 al pasar a oscuro, así que el resto se queda como estaba. Revisados también Green, Yellow, Surface, `primary/text`, `primary/general-background`, `secondary/text`, `secondary/dark-divider` y `ui/*`: donde aparecen, el texto no baja de 3:1 en oscuro. Lo que sigue por debajo de 3:1 (el botón deshabilitado, 1,5 y 1,9:1, y el hueco de contenido del modal, 2,95:1) lo está igual en los dos temas: no lo causa el tema y no se toca.
-
-La nota solo se ve con el tema oscuro activo; sin JS el visor está en claro y no aparece.
+Desde `cbbfe1c` el visor no tiene interruptor: la guía va siempre en claro. `pronto-tokens.css` sigue generando el bloque `.pronto[data-tema="oscuro"]` (lo genera `tokens-pronto.mjs` y lo comprueba `caminos.mjs`), pero nada lo activa. La comparación Light / Dark de «Variables semánticas» lleva sus hex escritos, sacados del export, y la tabla de Tokens enseña los valores claros. Con eso desaparecen la nota «… no tiene versión oscura definida» y el fijado en claro de Cabeceras (`7f70b5d`).
 
 ## Bloqueado
 
@@ -239,5 +304,5 @@ El SEO del visor es bajo por el `noindex`, que es lo buscado. Lo de Perfiles es 
 
 1. Que revises la lista de «Decidido por mí» (la tabla ES / EN ya está revisada).
 2. El anillo de foco en Safari (bloqueado arriba).
-3. Repasar el visor en tu navegador contra Figma, sobre todo en tema oscuro, donde se ve el archivo tal cual salvo la cabecera fijada en claro.
+3. Repasar el visor en tu navegador contra el frame raíz de Figma, sobre todo los escalones de margen por debajo de 1440, que el frame no dibuja.
 4. Merge de `pronto-visor` en `main` y push, cuando lo ordenes. Al publicarse, la tarjeta «Pronto en Figma» aparece al final de la sección 6 del caso; después, pasar `caminos.mjs` contra https://www.ggdtype.design (noindex del visor, fuera del sitemap, tarjeta con su `target` y en su sitio).
