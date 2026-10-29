@@ -3007,17 +3007,6 @@
           }
         },
         {
-          "name": "space/11",
-          "type": "FLOAT",
-          "web": null,
-          "scopes": [
-            "ALL_SCOPES"
-          ],
-          "values": {
-            "Value": 72
-          }
-        },
-        {
           "name": "space/12",
           "type": "FLOAT",
           "web": "var(--space-12)",
@@ -3026,17 +3015,6 @@
           ],
           "values": {
             "Value": 96
-          }
-        },
-        {
-          "name": "space/14",
-          "type": "FLOAT",
-          "web": null,
-          "scopes": [
-            "ALL_SCOPES"
-          ],
-          "values": {
-            "Value": 120
           }
         },
         {
