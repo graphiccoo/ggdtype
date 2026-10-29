@@ -47,49 +47,78 @@
   --grano:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
 
-  /* Fondo de aura cálida. Cuatro manchas radiales sobre base clara con
-     una capa de grano encima, que evita el banding de los degradados.
-     El grano va el primero de la lista: en background-image, la primera
-     capa es la de arriba. No reordenar. */
+  /* Auras. Cuatro manchas radiales sobre base clara con una capa de
+     grano encima, que evita el banding de los degradados. La geometría
+     es común a todas: cambian solo los colores.
+
+     Cada mancha: centro (x, y) y dónde se apaga (fin), en % de la
+     tarjeta, sin unidad para poder operar con ellos. El radio es la
+     distancia a la esquina más lejana, como en un radial-gradient sin
+     tamaño. La 1 es la principal; la lista va de arriba abajo, en el
+     orden en que se apilan. */
+  --aura-halo-1-x: 18;
+  --aura-halo-1-y: 24;
+  --aura-halo-1-fin: 70;
+  --aura-halo-2-x: 82;
+  --aura-halo-2-y: 18;
+  --aura-halo-2-fin: 62;
+  --aura-halo-3-x: 46;
+  --aura-halo-3-y: 88;
+  --aura-halo-3-fin: 90;
+  --aura-halo-4-x: 70;
+  --aura-halo-4-y: 62;
+  --aura-halo-4-fin: 54;
+
+  /* Aura cálida: naranja y ámbar arriba. */
+  --aura-calida-1: rgba(255, 107, 53, 0.45);
+  --aura-calida-2: rgba(250, 199, 117, 0.32);
+  --aura-calida-3: rgba(212, 212, 212, 0.26);
+  --aura-calida-4: rgba(255, 107, 53, 0.18);
+
+  /* Aura fría: las dos primeras pasan a azul y turquesa; la última sigue
+     naranja, que es lo que la mantiene dentro de la marca. Se llama por
+     la temperatura, como la cálida. */
+  --aura-fria-1: rgba(51, 194, 255, 0.45);
+  --aura-fria-2: rgba(0, 193, 167, 0.32);
+  --aura-fria-3: rgba(163, 163, 163, 0.26);
+  --aura-fria-4: rgba(255, 107, 53, 0.18);
+
+  /* Aura verde: la primera pasa a verde y baja a 0,40; el resto, como en
+     la fría. Se nombra por el color: con tres auras la temperatura ya no
+     basta para distinguirlas. */
+  --aura-verde-1: rgba(46, 199, 128, 0.40);
+  --aura-verde-2: var(--aura-fria-2);
+  --aura-verde-3: var(--aura-fria-3);
+  --aura-verde-4: var(--aura-fria-4);
+
+  /* Aura de Pronto: como la verde, con la primera en violeta. */
+  --aura-pronto-1: rgba(124, 92, 246, 0.40);
+  --aura-pronto-2: var(--aura-fria-2);
+  --aura-pronto-3: var(--aura-fria-3);
+  --aura-pronto-4: var(--aura-fria-4);
+
+  /* Deriva de las manchas en la portada de los casos. La duración base
+     se reparte entre manchas con factores distintos (de 0,8 a 1,33),
+     para que nunca coincidan. La amplitud es el recorrido máximo, en %
+     del lado menor de la tarjeta; la mancha principal se mueve menos,
+     para que la composición se reconozca siempre. La escala es el
+     crecimiento máximo, de 1 a este valor. */
+  --aura-duracion-base: 30s;
+  --aura-amplitud: 10;
+  --aura-amplitud-principal: 5;
+  --aura-escala: 1.06;
+
+  /* El aura de una pieza, para fondos que no se animan (la 404). El grano
+     va el primero de la lista: en background-image, la primera capa es
+     la de arriba. No reordenar. La geometría repite la de --aura-halo-*
+     en literal: con calc() Chrome rasteriza el degradado con ±1 de
+     diferencia, y aquí no hay motivo para que cambie un solo píxel. */
   --aura-calida:
     var(--grano),
-    radial-gradient(circle at 18% 24%, rgba(255, 107, 53, 0.45) 0%, rgba(255, 107, 53, 0) 70%),
-    radial-gradient(circle at 82% 18%, rgba(250, 199, 117, 0.32) 0%, rgba(250, 199, 117, 0) 62%),
-    radial-gradient(circle at 46% 88%, rgba(212, 212, 212, 0.26) 0%, rgba(212, 212, 212, 0) 90%),
-    radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
-
-  /* Aura fría: misma construcción que la cálida (grano arriba, cuatro
-     manchas debajo, en las mismas posiciones y con las mismas opacidades).
-     Cambian las dos primeras, que pasan de naranja y ámbar a azul y
-     turquesa; la última sigue naranja, que es lo que la mantiene dentro
-     de la marca. Se llama por la temperatura, como la cálida. */
-  --aura-fria:
-    var(--grano),
-    radial-gradient(circle at 18% 24%, rgba(51, 194, 255, 0.45) 0%, rgba(51, 194, 255, 0) 70%),
-    radial-gradient(circle at 82% 18%, rgba(0, 193, 167, 0.32) 0%, rgba(0, 193, 167, 0) 62%),
-    radial-gradient(circle at 46% 88%, rgba(163, 163, 163, 0.26) 0%, rgba(163, 163, 163, 0) 90%),
-    radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
-
-  /* Aura verde: la misma construcción otra vez. La primera mancha pasa a
-     verde y baja a 0,40; turquesa, gris y el naranja de marca se quedan
-     como en la fría. Se nombra por el color: con tres auras la
-     temperatura ya no basta para distinguirlas. */
-  --aura-verde:
-    var(--grano),
-    radial-gradient(circle at 18% 24%, rgba(46, 199, 128, 0.40) 0%, rgba(46, 199, 128, 0) 70%),
-    radial-gradient(circle at 82% 18%, rgba(0, 193, 167, 0.32) 0%, rgba(0, 193, 167, 0) 62%),
-    radial-gradient(circle at 46% 88%, rgba(163, 163, 163, 0.26) 0%, rgba(163, 163, 163, 0) 90%),
-    radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
-
-  /* Aura de Pronto: la misma construcción que la verde. La primera mancha
-     pasa a violeta, también a 0,40; turquesa, gris y el naranja de marca
-     se quedan como en la fría. */
-  --aura-pronto:
-    var(--grano),
-    radial-gradient(circle at 18% 24%, rgba(124, 92, 246, 0.40) 0%, rgba(124, 92, 246, 0) 70%),
-    radial-gradient(circle at 82% 18%, rgba(0, 193, 167, 0.32) 0%, rgba(0, 193, 167, 0) 62%),
-    radial-gradient(circle at 46% 88%, rgba(163, 163, 163, 0.26) 0%, rgba(163, 163, 163, 0) 90%),
-    radial-gradient(circle at 70% 62%, rgba(255, 107, 53, 0.18) 0%, rgba(255, 107, 53, 0) 54%);
+    radial-gradient(circle at 18% 24%, var(--aura-calida-1) 0%, transparent 70%),
+    radial-gradient(circle at 82% 18%, var(--aura-calida-2) 0%, transparent 62%),
+    radial-gradient(circle at 46% 88%, var(--aura-calida-3) 0%, transparent 90%),
+    radial-gradient(circle at 70% 62%, var(--aura-calida-4) 0%, transparent 54%);
 
   /* familias tipográficas */
   --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;

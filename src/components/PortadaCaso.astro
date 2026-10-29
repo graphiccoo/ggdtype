@@ -25,6 +25,18 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 ---
 
 <div class:list={['portada', fondoCompleto ? 'portada-fondo' : `portada-${aura}`]}>
+	{/* Una capa por mancha, para que cada una derive por su cuenta. La
+	    última pinta encima: el mismo orden que el aura de una pieza. */}
+	{
+		!fondoCompleto && (
+			<div class="portada-aura" aria-hidden="true">
+				<span class="portada-halo-4"></span>
+				<span class="portada-halo-3"></span>
+				<span class="portada-halo-2"></span>
+				<span class="portada-halo-1"></span>
+			</div>
+		)
+	}
 	{/* El panel vive bajo el pliegue y solo se abre al señalar una fila:
 	    no hay razón para pedir las tres portadas en la primera carga. */}
 	<img
@@ -53,6 +65,7 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 		   su vez se funde, la entrada tiene que esperar a ese fundido. */
 		--portada-retardo: 0ms;
 
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: 42px;
@@ -88,19 +101,202 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 	}
 
 	.portada-calida {
-		background-image: var(--aura-calida);
+		--halo-1: var(--aura-calida-1);
+		--halo-2: var(--aura-calida-2);
+		--halo-3: var(--aura-calida-3);
+		--halo-4: var(--aura-calida-4);
 	}
 
 	.portada-fria {
-		background-image: var(--aura-fria);
+		--halo-1: var(--aura-fria-1);
+		--halo-2: var(--aura-fria-2);
+		--halo-3: var(--aura-fria-3);
+		--halo-4: var(--aura-fria-4);
 	}
 
 	.portada-verde {
-		background-image: var(--aura-verde);
+		--halo-1: var(--aura-verde-1);
+		--halo-2: var(--aura-verde-2);
+		--halo-3: var(--aura-verde-3);
+		--halo-4: var(--aura-verde-4);
 	}
 
 	.portada-pronto {
-		background-image: var(--aura-pronto);
+		--halo-1: var(--aura-pronto-1);
+		--halo-2: var(--aura-pronto-2);
+		--halo-3: var(--aura-pronto-3);
+		--halo-4: var(--aura-pronto-4);
+	}
+
+	/*
+	 * Aura en capas. Cada mancha es una capa más grande que la tarjeta,
+	 * con holgura por los cuatro lados, para que al desplazarse no asome
+	 * su borde. El degradado se coloca en coordenadas de la tarjeta (las
+	 * unidades cq son del contenedor), así que en reposo pinta lo mismo
+	 * que el aura de una pieza. El recorte y el radio, del contenedor.
+	 */
+	.portada-aura {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: inherit;
+		container-type: size;
+	}
+
+	.portada-aura > span {
+		/* Más que el recorrido máximo: la escala solo agranda. */
+		--holgura: calc(var(--aura-amplitud) * 1.5cqmin);
+
+		position: absolute;
+		inset: calc(var(--holgura) * -1);
+		background-image: radial-gradient(
+			circle
+				hypot(
+					max(var(--x), 100 - var(--x)) * 1cqw,
+					max(var(--y), 100 - var(--y)) * 1cqh
+				)
+				at calc(var(--holgura) + var(--x) * 1cqw) calc(var(--holgura) + var(--y) * 1cqh),
+			var(--color) 0%,
+			transparent calc(var(--fin) * 1%)
+		);
+	}
+
+	/* Duraciones de 24 a 40 s con la base en 30, y retardos negativos para
+	   que no arranquen todas desde el reposo a la vez. */
+	.portada-halo-1 {
+		--x: var(--aura-halo-1-x);
+		--y: var(--aura-halo-1-y);
+		--fin: var(--aura-halo-1-fin);
+		--color: var(--halo-1);
+		--recorrido: var(--aura-amplitud-principal);
+		--duracion: calc(var(--aura-duracion-base) * 1.13);
+		--retardo: calc(var(--aura-duracion-base) * -0.4);
+		--deriva: aura-deriva-1;
+	}
+
+	.portada-halo-2 {
+		--x: var(--aura-halo-2-x);
+		--y: var(--aura-halo-2-y);
+		--fin: var(--aura-halo-2-fin);
+		--color: var(--halo-2);
+		--recorrido: var(--aura-amplitud);
+		--duracion: calc(var(--aura-duracion-base) * 0.8);
+		--retardo: calc(var(--aura-duracion-base) * -0.65);
+		--deriva: aura-deriva-2;
+	}
+
+	.portada-halo-3 {
+		--x: var(--aura-halo-3-x);
+		--y: var(--aura-halo-3-y);
+		--fin: var(--aura-halo-3-fin);
+		--color: var(--halo-3);
+		--recorrido: var(--aura-amplitud);
+		--duracion: calc(var(--aura-duracion-base) * 1.33);
+		--retardo: calc(var(--aura-duracion-base) * -1.1);
+		--deriva: aura-deriva-3;
+	}
+
+	.portada-halo-4 {
+		--x: var(--aura-halo-4-x);
+		--y: var(--aura-halo-4-y);
+		--fin: var(--aura-halo-4-fin);
+		--color: var(--halo-4);
+		--recorrido: var(--aura-amplitud);
+		--duracion: calc(var(--aura-duracion-base) * 0.93);
+		--retardo: calc(var(--aura-duracion-base) * -0.2);
+		--deriva: aura-deriva-4;
+	}
+
+	/* Encima de las manchas y quieto. */
+	.portada-aura::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: var(--grano);
+	}
+
+	/*
+	 * Deriva. Solo `transform`, que se compone sin repintar. Cuatro puntos
+	 * por mancha y trayectorias distintas; el 0 es el reposo, así que el
+	 * primer fotograma es el aura de siempre. Los factores van de -1 a 1
+	 * sobre el recorrido de cada mancha.
+	 */
+	@keyframes aura-deriva-1 {
+		0% {
+			transform: none;
+		}
+		33% {
+			transform: translate(calc(var(--recorrido) * 0.7cqmin), calc(var(--recorrido) * 0.4cqmin))
+				scale(calc(1 + (var(--aura-escala) - 1) * 0.5));
+		}
+		66% {
+			transform: translate(calc(var(--recorrido) * 0.2cqmin), calc(var(--recorrido) * 1cqmin))
+				scale(var(--aura-escala));
+		}
+		100% {
+			transform: translate(calc(var(--recorrido) * -0.5cqmin), calc(var(--recorrido) * 0.6cqmin))
+				scale(calc(1 + (var(--aura-escala) - 1) * 0.3));
+		}
+	}
+
+	@keyframes aura-deriva-2 {
+		0% {
+			transform: none;
+		}
+		33% {
+			transform: translate(calc(var(--recorrido) * -0.6cqmin), calc(var(--recorrido) * 0.5cqmin))
+				scale(var(--aura-escala));
+		}
+		66% {
+			transform: translate(calc(var(--recorrido) * -1cqmin), calc(var(--recorrido) * -0.1cqmin))
+				scale(calc(1 + (var(--aura-escala) - 1) * 0.4));
+		}
+		100% {
+			transform: translate(calc(var(--recorrido) * -0.3cqmin), calc(var(--recorrido) * 0.8cqmin));
+		}
+	}
+
+	@keyframes aura-deriva-3 {
+		0% {
+			transform: none;
+		}
+		33% {
+			transform: translate(calc(var(--recorrido) * 0.5cqmin), calc(var(--recorrido) * -0.6cqmin));
+		}
+		66% {
+			transform: translate(calc(var(--recorrido) * 0.9cqmin), calc(var(--recorrido) * -0.2cqmin))
+				scale(var(--aura-escala));
+		}
+		100% {
+			transform: translate(calc(var(--recorrido) * 0.1cqmin), calc(var(--recorrido) * -0.9cqmin))
+				scale(calc(1 + (var(--aura-escala) - 1) * 0.6));
+		}
+	}
+
+	@keyframes aura-deriva-4 {
+		0% {
+			transform: none;
+		}
+		33% {
+			transform: translate(calc(var(--recorrido) * -0.4cqmin), calc(var(--recorrido) * -0.7cqmin))
+				scale(calc(1 + (var(--aura-escala) - 1) * 0.6));
+		}
+		66% {
+			transform: translate(calc(var(--recorrido) * 0.5cqmin), calc(var(--recorrido) * -0.9cqmin));
+		}
+		100% {
+			transform: translate(calc(var(--recorrido) * 0.8cqmin), calc(var(--recorrido) * -0.3cqmin))
+				scale(var(--aura-escala));
+		}
+	}
+
+	/* Con movimiento reducido no hay regla: se queda el reposo. Las
+	   ocultas del panel van con `display: none`, así que no animan. */
+	@media (prefers-reduced-motion: no-preference) {
+		.portada-aura > span {
+			animation: var(--deriva) var(--duracion) ease-in-out var(--retardo) infinite alternate;
+			will-change: transform;
+		}
 	}
 
 	/*
@@ -109,10 +305,6 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 	 * Siguen siendo los dos mismos hijos, así que la entrada escalonada
 	 * funciona igual en las dos modalidades.
 	 */
-	.portada-fondo {
-		position: relative;
-	}
-
 	.portada-fondo .portada-abstraccion {
 		position: absolute;
 		inset: 0;
@@ -138,14 +330,17 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 		margin-top: auto;
 	}
 
-	/* El SVG no lleva fondo, así que el aura se ve a través. */
+	/* El SVG no lleva fondo, así que el aura se ve a través. Imagen y
+	   título se posicionan para quedar por encima de las capas del aura. */
 	.portada-abstraccion {
+		position: relative;
 		display: block;
 		width: 100%;
 		height: auto;
 	}
 
 	.portada-titulo {
+		position: relative;
 		font-family: var(--font-serif);
 		font-weight: 300; /* Light, con su propio @font-face */
 		font-size: 2.25rem; /* 36px */
