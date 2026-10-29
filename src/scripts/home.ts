@@ -189,10 +189,20 @@ export function montarHome() {
 		gracia.release();
 	};
 
+	/* Al devolver el foco a la fila, su `focus` no debe volver a abrir el
+	   panel que se está cerrando. */
+	let returningFocus = false;
+
 	rows.forEach((row, index) => {
 		row.addEventListener('mouseenter', () => activate(index), { signal });
 		row.addEventListener('mouseleave', scheduleClose, { signal });
-		row.addEventListener('focus', () => activate(index), { signal });
+		row.addEventListener(
+			'focus',
+			() => {
+				if (!returningFocus) activate(index);
+			},
+			{ signal },
+		);
 		row.addEventListener('blur', scheduleClose, { signal });
 	});
 
@@ -203,15 +213,23 @@ export function montarHome() {
 	panel.addEventListener('focusout', scheduleClose, { signal });
 
 	/* Cierre pedido por el usuario, con el botón o con Escape: sin gracia,
-	   y el resaltado se va con el panel. */
-	const dismiss = () => {
+	   y el resaltado se va con el panel. Si el foco va a quedarse dentro
+	   de un panel oculto, vuelve antes a la fila que lo abrió: si no,
+	   caería al body y el siguiente Tab empezaría desde arriba. */
+	const dismiss = (returnFocus: boolean) => {
+		const row = rows[activeIndex];
+		if (row && returnFocus) {
+			returningFocus = true;
+			row.focus({ preventScroll: true });
+			returningFocus = false;
+		}
 		gracia.hold();
 		activeIndex = -1;
 		hideHighlight();
 		closePanel();
 	};
 
-	close?.addEventListener('click', dismiss, { signal });
+	close?.addEventListener('click', () => dismiss(true), { signal });
 
 	/* El panel sale al señalar o enfocar una fila, así que tiene que poder
 	   descartarse sin mover ni el puntero ni el foco (WCAG 1.4.13). Con el
@@ -220,7 +238,7 @@ export function montarHome() {
 		'keydown',
 		(evento) => {
 			if (evento.key !== 'Escape' || !panelOpen) return;
-			dismiss();
+			dismiss(panel.contains(document.activeElement));
 		},
 		{ signal },
 	);
