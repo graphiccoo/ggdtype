@@ -468,7 +468,7 @@ const DIVISORES = [
 	<Tarjeta id="checkbox" titulo={c.checkbox.titulo} grupo={c.grupos.seleccion} tono="seleccion" texto={c.checkbox.texto}>
 		{/* Casillas de verdad. Con el ratón encima, el foco por teclado y
 		    al pulsar toman los estados hover, focus y selected del
-		    archivo; con el tema oscuro, sus variantes «dark mode». */}
+		    archivo. */}
 		<ul class="pt-casillas">
 			{
 				(['vacia', 'marcada', 'mixta', 'deshabilitada', 'error'] as const).map((tipo, i) => (
