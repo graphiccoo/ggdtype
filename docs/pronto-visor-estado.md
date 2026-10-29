@@ -21,10 +21,11 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | `4ff3f9e` | Color vuelve a 120 a los lados (en Figma y en la web), como la portadilla de Fundamentos: el 120 era cambio tuyo en el frame, no un error. 968 de contenido por encima de 1440. Detalle en «Color, otra vez a 120». |
 | `db31b21` | La barra del visor dice solo «Pronto» (antes «Pronto en Figma» / «Pronto in Figma»), en la web y en el frame de Figma (`4149:12141`, sigue centrado). El `<title>` de la pestaña y la tarjeta del caso siguen con «Pronto en Figma» / «Pronto in Figma». |
 | `e7a4012` | El botón «Abrir modal» va a la izquierda, alineado con los textos de la tarjeta (web y Figma). Check y guion del checkbox con la geometría del componente original y centrados en la caja (web y Figma). Detalle en «Modal y checkbox». |
+| `e238dd9` | El círculo central de las arañas de Spider, sin relleno (antes blanco): se ve el fondo del escenario y queda su trazo. En Figma, el Vector del círculo de las tres variantes de Spider (`4179:12831`, `4179:12870`, `4179:12911`), sin relleno; las instancias lo heredan. Las arañas de Perfiles siguen con el disco blanco. |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
-Comprobado en `e7a4012`: `npm run check` sin errores, `scripts/caminos.mjs` en verde, sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas.
+Comprobado en `e238dd9`: `npm run check` sin errores, `scripts/caminos.mjs` en verde, sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas.
 
 Comprobado en `e1aaaf8`: `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas, título de la barra centrado (desvío 0 px), sin interruptor ni notas en el DOM, y la tabla de medidas de «Medidas contra el frame raíz». En `8c02549`, sin scroll a 1440 y 390. Antes, en la fase 3: también a 1024 y 768, sin errores de JS, con teclado, sin JS y con movimiento reducido; las arañas de Perfiles, idénticas byte a byte tras el cambio en `arana.ts`.
 
