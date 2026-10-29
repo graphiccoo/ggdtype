@@ -147,6 +147,11 @@
   background: var(--base-white);
 }
 
+.vs-muestra-accion {
+  display: flex;
+  justify-content: center;
+}
+
 .vs-muestra-accion[hidden] {
   display: none;
 }
@@ -379,6 +384,7 @@ button.pt-boton:disabled {
    valores sueltos del archivo, no variables. */
 .pt-modal {
   overflow: hidden;
+  margin-inline: auto;
   border-radius: 8px;
   background: var(--base-white);
   box-shadow:
@@ -582,6 +588,7 @@ button.pt-modal-cerrar:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 16px 24px;
 }
 
@@ -774,6 +781,7 @@ button.pt-modal-cerrar:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
+  justify-content: center;
   gap: 40px;
 }
 

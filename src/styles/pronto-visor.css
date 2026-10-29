@@ -230,9 +230,10 @@
   margin: 0;
 }
 
-.vs-guia ul,
-.vs-guia ol {
-  margin: 0;
+/* Sin peso: cualquier clase de componente puede darles margen o padding. */
+:where(.vs-guia) ul,
+:where(.vs-guia) ol {
+  margin-block: 0;
   padding: 0;
   list-style: none;
 }
