@@ -182,10 +182,11 @@
 
 /*
  * Márgenes de la guía. A 1440 son los del frame: 96 a los lados (120 en
- * la portadilla de Fundamentos) y 64 arriba y abajo en las secciones
- * compactas. Por debajo bajan por la escala de Spacing (64, 48, 24) y en
- * pantallas más anchas el contenido no crece: se queda en el ancho del
- * frame (1016, o 968 en la portadilla) y se centra en su columna.
+ * la portadilla de Fundamentos y en Color) y 64 arriba y abajo en las
+ * secciones compactas. Por debajo bajan por la escala de Spacing (64, 48,
+ * 24) y en pantallas más anchas el contenido no crece: se queda en el
+ * ancho del frame (1016, o 968 en la portadilla y en Color) y se centra
+ * en su columna.
  */
 .vs-guia {
   --vs-pad: 96px;
@@ -253,10 +254,11 @@
   background: var(--primary-95);
 }
 
-/* La portadilla de Fundamentos lleva 120 a los lados. Las secciones
-   «compactas», 64 arriba y abajo (space/10), y las «espaciadas», 64
-   entre bloques. */
-.vs-banda.is-ancha {
+/* La portadilla de Fundamentos y Color llevan 120 a los lados. Las
+   secciones «compactas», 64 arriba y abajo (space/10), y las
+   «espaciadas», 64 entre bloques. */
+.vs-banda.is-ancha,
+.vs-seccion.is-ancha {
   padding-inline: max(var(--vs-pad-ancho), (100% - var(--vs-contenido-ancho)) / 2);
 }
 
