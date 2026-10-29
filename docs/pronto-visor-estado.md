@@ -17,7 +17,7 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
-Comprobado en el último commit (`8c02549`): `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 1440, 1024, 768 y 390 en los dos idiomas, sin errores de JS, con teclado, sin JS y con movimiento reducido. Las arañas de Perfiles (las seis del HTML de cada idioma y la del paso 2 del configurador) salen idénticas byte a byte antes y después del cambio en `arana.ts`.
+Comprobado en `8c02549`: `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 1440 y 390 en los dos idiomas, y la cabecera fijada en claro con su nota en tema oscuro. Antes, en la fase 3: también a 1024 y 768, sin errores de JS, con teclado, sin JS y con movimiento reducido; las arañas de Perfiles, idénticas byte a byte tras el cambio en `arana.ts`.
 
 ## URLs locales
 
