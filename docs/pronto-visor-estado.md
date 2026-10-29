@@ -7,11 +7,12 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | Commit | Qué |
 |---|---|
 | `3b08590` | Trabajo en curso apartado de `caso-pronto`: `figma-export.json`, el flag `sinIndexar`, la ruta del visor y la variante enlace de `Puerta.astro`. |
-| `8b69df7` | Fase 2. Tokens (`scripts/tokens-pronto.mjs` → `pronto-tokens.css`), la página con barra, interruptor Claro / Oscuro e índice, y la parte 01 (Color, Layout, Sizing, Tipografía, Elevación, Tokens). Tarjeta «Pronto en Figma» en la sección 5 del caso. Roboto de 400 a 900 y slot `cabeza` en `BaseLayout` para precargarla. |
+| `8b69df7` | Fase 2. Tokens (`scripts/tokens-pronto.mjs` → `pronto-tokens.css`), la página con barra, interruptor Claro / Oscuro e índice, y la parte 01 (Color, Layout, Sizing, Tipografía, Elevación, Tokens). Tarjeta «Pronto en Figma» en la sección 5 del caso (movida a la 6 en `a64d858`). Roboto de 400 a 900 y slot `cabeza` en `BaseLayout` para precargarla. |
 | `ce57844` | Fase 3. Los quince componentes y el patrón de cabecera. Parámetros opcionales `resultado` y `nota` en `src/lib/arana.ts`. Reescrituras sin dos puntos, «Radio button…», «Carga de archivos» / «File upload» y los grises y el azul de la guía subidos a AA. |
 | `0c336d7` | Autorrevisión de la fase 3: medidas de los componentes ajustadas a sus frames. |
 | `450681a` | Limpieza: el procedimiento de export de Figma (SVG y tokens con `use_figma`) en `private/media/README.md`, y `tokens-pronto.mjs --comprobar` dentro de `caminos.mjs`. |
 | `7f70b5d` | Revisión: la muestra de la cabecera de página, fijada en claro en tema oscuro con su nota, y «Section messages» y «Page headers» en EN. |
+| `a64d858` | La tarjeta «Pronto en Figma» pasa de la sección 5 al final de la sección 6 («Qué me llevo» / «What I take away»), tras su último párrafo y antes del «volver arriba». En la 5, el primer párrafo sigue directo con el 04 (24 px, la separación normal entre párrafo y figura). Un artefacto que cierra la prosa ya no suma sus 24 px de abajo (`.artefacto-en-prosa:last-child` en `artefacto.css`; solo pasa con esta tarjeta), así que la sección acaba como las demás. `caminos.mjs` comprueba la posición; probado que falla con la tarjeta en su sitio antiguo. |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
@@ -202,4 +203,4 @@ El SEO del visor es bajo por el `noindex`, que es lo buscado. Lo de Perfiles es 
 1. Que revises la lista de «Decidido por mí» (la tabla ES / EN ya está revisada).
 2. El anillo de foco en Safari (bloqueado arriba).
 3. Repasar el visor en tu navegador contra Figma, sobre todo en tema oscuro, donde se ve el archivo tal cual salvo la cabecera fijada en claro.
-4. Merge de `pronto-visor` en `main` y push, cuando lo ordenes. Al publicarse, la tarjeta «Pronto en Figma» aparece en la sección 5 del caso; después, pasar `caminos.mjs` contra https://www.ggdtype.design (noindex del visor, fuera del sitemap, tarjeta con su `target`).
+4. Merge de `pronto-visor` en `main` y push, cuando lo ordenes. Al publicarse, la tarjeta «Pronto en Figma» aparece al final de la sección 6 del caso; después, pasar `caminos.mjs` contra https://www.ggdtype.design (noindex del visor, fuera del sitemap, tarjeta con su `target` y en su sitio).
