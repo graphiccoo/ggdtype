@@ -15,12 +15,24 @@
 /* Tarjeta de cada componente                                        */
 /* ---------------------------------------------------------------- */
 
+/* Como las secciones: 40 de tarjeta y de escenario en el frame, y por
+   debajo de 760 bajan por la escala. Ver los márgenes en pronto-visor.css. */
 .vs-tarjetas {
+  --vs-pad-tarjeta: 40px;
+  --vs-pad-escenario: 40px;
+
   display: flex;
   flex-direction: column;
   gap: 40px;
-  padding: clamp(24px, 6vw, 64px) var(--vs-pad);
+  padding: var(--vs-pad-compacto) max(var(--vs-pad), (100% - var(--vs-contenido)) / 2);
   background: var(--base-white);
+}
+
+@media (max-width: 760px) {
+  .vs-tarjetas {
+    --vs-pad-tarjeta: 24px;
+    --vs-pad-escenario: 16px;
+  }
 }
 
 .vs-tarjeta {
@@ -28,7 +40,7 @@
   flex-direction: column;
   gap: 32px;
   min-width: 0;
-  padding: clamp(20px, 3vw, 40px);
+  padding: var(--vs-pad-tarjeta);
   border: 1px solid var(--ui-border);
   border-radius: 24px;
   background: var(--base-white);
@@ -89,7 +101,7 @@
   flex-direction: column;
   gap: 32px;
   min-width: 0;
-  padding: clamp(16px, 3vw, 48px);
+  padding: var(--vs-pad-escenario);
   border-radius: 16px;
   background: var(--ui-background-subdued);
 }
@@ -157,7 +169,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: clamp(20px, 5vw, 72px);
+  padding: clamp(20px, 5vw, 64px);
   background: var(--base-white);
 }
 
@@ -623,7 +635,8 @@ button.pt-modal-cerrar:focus-visible {
 }
 
 /* A tamaño real (el archivo los dibuja al 63,9 %): borde de color de 4
-   a la izquierda, 16 de padding y textos de 16 y 14. El azul y el fondo
+   a la izquierda, 16 de padding (24 a la izquierda, como en el visor de
+   Figma) y textos de 16 y 14. El azul y el fondo
    usan roles (primary/mid-1 y surface/surface-1); los demás tipos usan
    variables de la librería antigua: Verde 60 y Verde 99, Yellow 80 y 95,
    Purple 30, Error 50 y 95. Verde 99 (#F3FFFA) no está en las locales. */
@@ -634,7 +647,7 @@ button.pt-modal-cerrar:focus-visible {
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  padding: 16px;
+  padding: 16px 16px 16px 24px;
   border-left: 4px solid var(--mensaje-color);
   border-radius: 4px;
   background: var(--mensaje-fondo);
@@ -1299,8 +1312,7 @@ button.pt-modal-cerrar:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  margin-bottom: 24px;
-  padding-inline: clamp(0px, 3vw, 40px);
+  padding-inline: var(--vs-pad-tarjeta);
 }
 
 .pt-divisor,
@@ -1357,7 +1369,7 @@ button.pt-modal-cerrar:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 22px;
+  padding: 24px;
   background: var(--surface-2);
 }
 
@@ -1410,7 +1422,7 @@ button.pt-modal-cerrar:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 11px;
+  padding: 8px 12px;
   border-radius: 48px;
   font-weight: 500;
   font-size: 13px;
