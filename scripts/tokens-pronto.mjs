@@ -38,6 +38,9 @@ const exp = JSON.parse(readFileSync(`${DIR}/figma-export.json`, 'utf8'));
 const lib = JSON.parse(readFileSync(`${DIR}/figma-libreria.json`, 'utf8')).libreriaTextStyles;
 
 const web = (codigo) => codigo.replace(/^var\((--[^)]+)\)$/, '$1');
+/* Una variable sin nombre en código (codeSyntax WEB vacío) toma el de
+   Figma con guiones: space/11 → --space-11. */
+const webDe = (v) => (v.web ? web(v.web) : `--${v.name.replace(/\//g, '-')}`);
 const coleccion = (nombre) => exp.collections.find((c) => c.name === nombre);
 
 /* Valores sueltos de cada colección a CSS. */
@@ -64,13 +67,13 @@ const decl = (coleccionNombre, nombre, v) => {
 const prim = coleccion('Primitives');
 const hexDe = new Map(prim.variables.map((v) => [web(v.web), v.values.Value]));
 lineas.push('.pronto {', '  /* Primitives: la paleta tonal y las superficies. */');
-for (const v of prim.variables) decl('Primitives', web(v.web), valor(v.values.Value, v.type, v.name));
+for (const v of prim.variables) decl('Primitives', webDe(v), valor(v.values.Value, v.type, v.name));
 
 lineas.push('', '  /* Spacing: escala y radios. */');
-for (const v of coleccion('Spacing').variables) decl('Spacing', web(v.web), valor(v.values.Value, v.type, v.name));
+for (const v of coleccion('Spacing').variables) decl('Spacing', webDe(v), valor(v.values.Value, v.type, v.name));
 
 lineas.push('', '  /* Typography: familia, pesos, tamaños, interlineados y espacios de párrafo. */');
-for (const v of coleccion('Typography').variables) decl('Typography', web(v.web), valor(v.values.Value, v.type, v.name));
+for (const v of coleccion('Typography').variables) decl('Typography', webDe(v), valor(v.values.Value, v.type, v.name));
 
 /*
  * Roles. Tres roles de Color, los ui/*, tienen el mismo nombre en código

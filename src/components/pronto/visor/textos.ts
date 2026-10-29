@@ -15,7 +15,7 @@ export interface TextosVisor {
 	meta: { titulo: string; descripcion: string };
 	barra: { volver: string; volverHref: string; titulo: string; tema: string; claro: string; oscuro: string };
 	indice: { etiqueta: string; grupos: { fundamentos: string; componentes: string; patrones: string } };
-	fundamentos: { parte: string; titulo: string; texto: string; antetitulo: string };
+	fundamentos: { titulo: string; texto: string };
 	color: TextosEncabezado & {
 		capa1: string;
 		capa2: string;
@@ -113,7 +113,6 @@ export interface TextosVisor {
 		};
 	};
 	patrones: {
-		parte: string;
 		titulo: string;
 		texto: string;
 		/* La nota de una muestra fijada en claro; `{rol}` es el rol sin modo oscuro. */

@@ -116,8 +116,10 @@ export function rol(nombre: string, modo: 'Light' | 'Dark') {
 /* ------------------------------------------------------------------ */
 
 const spacing = coleccion('Spacing');
+/* Solo los pasos con nombre en código: space/11 y space/14 se añadieron en
+   Figma sin él y el frame del visor no los enseña en la escala. */
 export const ESPACIADO = spacing
-	.filter((v) => v.name.startsWith('space/'))
+	.filter((v) => v.name.startsWith('space/') && v.web)
 	.map((v) => ({ nombre: v.name, valor: v.values.Value as number, css: web(v.web) }));
 export const RADIOS = spacing
 	.filter((v) => v.name.startsWith('radius/'))

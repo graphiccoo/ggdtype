@@ -10,7 +10,9 @@
 const hex = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase() + (c.a !== undefined && c.a < 1 ? Math.round(c.a * 255).toString(16).padStart(2, '0').toUpperCase() : '');
 const cols = await figma.variables.getLocalVariableCollectionsAsync();
 const out = { collections: [], textStyles: [], effectStyles: [] };
-for (const col of cols) {
+/* Solo el sistema: Sitio y Visor son de la recreación del visor en Figma. */
+const SISTEMA = ['Primitives', 'Color', 'Spacing', 'Typography'];
+for (const col of cols.filter((c) => SISTEMA.includes(c.name))) {
   const c = { name: col.name, modes: col.modes.map(m => m.name), variables: [] };
   for (const id of col.variableIds) {
     const v = await figma.variables.getVariableByIdAsync(id);
@@ -27,7 +29,7 @@ for (const col of cols) {
   }
   out.collections.push(c);
 }
-for (const s of await figma.getLocalTextStylesAsync()) out.textStyles.push({ name: s.name, font: s.fontName, size: s.fontSize, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, paragraphSpacing: s.paragraphSpacing, textDecoration: s.textDecoration, bound: Object.keys(s.boundVariables || {}) });
+for (const s of (await figma.getLocalTextStylesAsync()).filter((s) => !s.name.startsWith('Visor/'))) out.textStyles.push({ name: s.name, font: s.fontName, size: s.fontSize, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, paragraphSpacing: s.paragraphSpacing, textDecoration: s.textDecoration, bound: Object.keys(s.boundVariables || {}) });
 for (const s of await figma.getLocalEffectStylesAsync()) out.effectStyles.push({ name: s.name, effects: s.effects.map(e => ({ type: e.type, color: e.color ? hex(e.color) : null, offset: e.offset, radius: e.radius, spread: e.spread })) });
 return out;
 

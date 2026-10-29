@@ -19,7 +19,7 @@
   display: flex;
   flex-direction: column;
   gap: 40px;
-  padding: var(--vs-pad);
+  padding: clamp(24px, 6vw, 64px) var(--vs-pad);
   background: var(--base-white);
 }
 

@@ -61,16 +61,14 @@ const familiasTabla = [
 const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subtitle', body: 'Body', button: 'Button' };
 ---
 
-<section class="vs-banda" aria-labelledby="fundamentos">
-	<p class="vs-banda-parte">{t.fundamentos.parte}</p>
+<section class="vs-banda is-ancha" aria-labelledby="fundamentos">
 	<h2 class="vs-banda-titulo" id="fundamentos">{t.fundamentos.titulo}</h2>
 	<p class="vs-banda-texto">{t.fundamentos.texto}</p>
 </section>
 
 <!-- Color -->
-<section class="vs-seccion" id="color" aria-labelledby="color-titulo" data-vs-seccion>
+<section class="vs-seccion is-compacta is-ancha is-espaciada" id="color" aria-labelledby="color-titulo" data-vs-seccion>
 	<header class="vs-encabezado">
-		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
 		<h2 class="vs-seccion-titulo" id="color-titulo">{t.color.titulo}</h2>
 		<p class="vs-seccion-texto">{t.color.texto}</p>
 	</header>
@@ -177,9 +175,8 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 </section>
 
 <!-- Layout -->
-<section class="vs-seccion" id="layout" aria-labelledby="layout-titulo" data-vs-seccion>
+<section class="vs-seccion is-compacta" id="layout" aria-labelledby="layout-titulo" data-vs-seccion>
 	<header class="vs-encabezado">
-		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
 		<h2 class="vs-seccion-titulo" id="layout-titulo">{t.layout.titulo}</h2>
 		<p class="vs-seccion-texto">{t.layout.texto}</p>
 	</header>
@@ -217,9 +214,8 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 </section>
 
 <!-- Sizing -->
-<section class="vs-seccion" id="sizing" aria-labelledby="sizing-titulo" data-vs-seccion>
+<section class="vs-seccion is-compacta" id="sizing" aria-labelledby="sizing-titulo" data-vs-seccion>
 	<header class="vs-encabezado">
-		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
 		<h2 class="vs-seccion-titulo" id="sizing-titulo">{t.sizing.titulo}</h2>
 		<p class="vs-seccion-texto">{t.sizing.texto}</p>
 	</header>
@@ -256,9 +252,10 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 </section>
 
 <!-- Tipografía -->
-<section class="vs-seccion" id="tipografia" aria-labelledby="tipografia-titulo" data-vs-seccion>
+<section class="vs-seccion is-compacta is-espaciada" id="tipografia" aria-labelledby="tipografia-titulo" data-vs-seccion>
+	{/* Encabezado y familia van más juntos (32) que el resto de bloques (64). */}
+	<div class="vs-apertura">
 	<header class="vs-encabezado">
-		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
 		<h2 class="vs-seccion-titulo" id="tipografia-titulo">{t.tipografia.titulo}</h2>
 		<p class="vs-seccion-texto">{t.tipografia.texto}</p>
 	</header>
@@ -283,6 +280,8 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 		</div>
 	</div>
 
+	</div>
+
 	<div class="vs-bloque">
 		<div class="vs-bloque-cabeza">
 			<h3 class="vs-bloque-titulo">{t.tipografia.escalaTitulo}</h3>
@@ -300,14 +299,13 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 		</ul>
 	</div>
 
-	<div class="vs-bloque">
-		<div class="vs-bloque-cabeza">
-			<h3 class="vs-bloque-titulo">{t.tipografia.estilosTitulo}</h3>
-			<p class="vs-bloque-texto">{t.tipografia.estilosTexto}</p>
-		</div>
+	<div class="vs-bloque vs-bloque-estilos">
 		{
-			familiasTabla.map((familia) => (
-				<div class="vs-estilos">
+			familiasTabla.map((familia, i) => {
+				/* Heading, Tagline y Subtitle llevan las filas más altas (24 arriba y
+				   abajo), como en el frame. */
+				const tabla = (
+				<div class:list={['vs-estilos', ['heading', 'tagline', 'subtitle'].includes(familia.id) && 'is-holgada']}>
 					<div class="vs-estilos-cabeza">
 						<h4 class="vs-estilos-titulo">{nombreFamilia[familia.id]}</h4>
 						<p class="vs-estilos-texto">{t.tipografia.familias[familia.id]}</p>
@@ -340,11 +338,24 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 						</table>
 					</div>
 				</div>
-			))
+				);
+				/* La cabeza del bloque va pegada (32) a la primera tabla. */
+				return i === 0 ? (
+					<div class="vs-apertura">
+						<div class="vs-bloque-cabeza">
+							<h3 class="vs-bloque-titulo">{t.tipografia.estilosTitulo}</h3>
+							<p class="vs-bloque-texto">{t.tipografia.estilosTexto}</p>
+						</div>
+						{tabla}
+					</div>
+				) : (
+					tabla
+				);
+			})
 		}
 	</div>
 
-	<div class="vs-bloque vs-bloque-16">
+	<div class="vs-bloque">
 		<h3 class="vs-bloque-titulo">{t.tipografia.guiasTitulo}</h3>
 		<div class="vs-guias">
 			<div class="vs-guia-tarjeta">
@@ -384,7 +395,6 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 <!-- Elevación -->
 <section class="vs-seccion" id="elevacion" aria-labelledby="elevacion-titulo" data-vs-seccion>
 	<header class="vs-encabezado">
-		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
 		<h2 class="vs-seccion-titulo" id="elevacion-titulo">{t.elevacion.titulo}</h2>
 		<p class="vs-seccion-texto">{t.elevacion.texto}</p>
 	</header>
@@ -404,7 +414,6 @@ const nombreFamilia = { heading: 'Heading', tagline: 'Tagline', subtitle: 'Subti
 <!-- Tokens -->
 <section class="vs-seccion" id="tokens" aria-labelledby="tokens-titulo" data-vs-seccion>
 	<header class="vs-encabezado">
-		<p class="vs-antetitulo">{t.fundamentos.antetitulo}</p>
 		<h2 class="vs-seccion-titulo" id="tokens-titulo">{t.tokens.titulo}</h2>
 		<p class="vs-seccion-texto">{t.tokens.texto}</p>
 	</header>

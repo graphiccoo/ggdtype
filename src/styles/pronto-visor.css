@@ -285,23 +285,30 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: var(--vs-pad);
+  padding: clamp(24px, 6vw, 72px) var(--vs-pad) clamp(24px, 6vw, 64px);
   background: var(--primary-95);
+}
+
+/* Medidas del frame «Cuerpo» del visor en Figma: la portadilla de
+   Fundamentos y la sección Color llevan 120 a los lados (space/14); el
+   resto, el padding de siempre. Las secciones «compactas», 64 arriba y
+   abajo (space/10), y las «espaciadas», 64 entre bloques. */
+.vs-banda.is-ancha,
+.vs-seccion.is-ancha {
+  padding-inline: clamp(24px, 8.4vw, 120px);
 }
 
 .vs-banda-parte {
   font-weight: 500;
   font-size: 15px;
-  letter-spacing: 4px;
+  letter-spacing: 1px;
   color: var(--primary-40);
 }
 
 .vs-banda-titulo {
-  margin-top: -8px;
   font-weight: 900;
-  font-size: clamp(40px, 6vw, 64px);
-  line-height: 1;
-  letter-spacing: -1.5px;
+  font-size: clamp(40px, 6vw, 56px);
+  line-height: 1.143;
   color: var(--secondary-10);
 }
 
@@ -320,32 +327,38 @@
   background: var(--base-white);
 }
 
+.vs-seccion.is-compacta {
+  padding-block: clamp(24px, 6vw, 64px);
+}
+
+.vs-seccion.is-espaciada {
+  gap: clamp(48px, 6vw, 64px);
+}
+
+/* Dos bloques que van más juntos que el resto de la sección. */
+.vs-apertura {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
 .vs-encabezado {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.vs-antetitulo {
-  font-weight: 500;
-  font-size: 14px;
-  letter-spacing: 3px;
-  color: var(--primary-50);
-}
-
 .vs-seccion-titulo {
   font-weight: 700;
-  font-size: clamp(32px, 4vw, 46px);
-  line-height: 1.15;
-  letter-spacing: -1px;
+  font-size: clamp(32px, 4vw, 40px);
+  line-height: 1.3225;
   color: var(--secondary-10);
 }
 
 .vs-seccion-texto {
   max-width: 880px;
-  margin-top: 8px;
-  font-size: 17px;
-  line-height: 28px;
+  font-size: 15px;
+  line-height: 25px;
   color: var(--ui-text-subdued);
 }
 
@@ -407,7 +420,6 @@
 .vs-capa-numero {
   font-weight: 700;
   font-size: 13px;
-  letter-spacing: 2px;
   color: var(--primary-40);
 }
 
@@ -418,9 +430,8 @@
 }
 
 .vs-capa-texto {
-  margin-top: -4px;
-  font-size: 15px;
-  line-height: 23px;
+  font-size: 12px;
+  line-height: 18.1px;
   color: var(--ui-text-subdued);
 }
 
@@ -554,7 +565,7 @@
 }
 
 .vs-superficie-nombre {
-  font-weight: 500;
+  font-weight: 400;
   font-size: 14px;
 }
 
@@ -926,11 +937,11 @@
   color: var(--neutral-30);
 }
 
-.vs-pesos {
+.vs-guia .vs-pesos {
   display: flex;
   flex-wrap: wrap;
   gap: 16px 48px;
-  margin-top: 20px;
+  margin-top: 12px;
 }
 
 .vs-peso {
@@ -977,8 +988,13 @@
   gap: 16px;
 }
 
-.vs-estilos + .vs-estilos {
-  margin-top: 24px;
+.vs-estilos.is-holgada tbody th,
+.vs-estilos.is-holgada tbody td {
+  padding-block: 24px;
+}
+
+.vs-bloque-estilos {
+  gap: clamp(48px, 6vw, 64px);
 }
 
 .vs-estilos-cabeza {
@@ -1042,7 +1058,7 @@
 }
 
 .vs-tabla-tokens tbody th {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .vs-tabla-tokens td {
@@ -1114,7 +1130,7 @@
 }
 
 .vs-guia-ejemplo-titulo {
-  font-weight: 500;
+  font-weight: 400;
   font-size: 14px;
 }
 
@@ -1130,8 +1146,8 @@
   color: var(--ui-text-subdued);
 }
 
-.vs-interlineados {
-  margin-top: 12px;
+.vs-guia .vs-interlineados {
+  margin-top: 16px;
   overflow: hidden;
   border-radius: 12px;
   background: var(--base-white);
@@ -1182,7 +1198,7 @@
 }
 
 .vs-elevacion-nombre {
-  font-weight: 500;
+  font-weight: 400;
   font-size: 14px;
 }
 
