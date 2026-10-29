@@ -18,8 +18,11 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | `39c3b01` | Márgenes y anchos del frame raíz «Visor web · 1440» (`4149:12134`): 96 a los lados a 1440, escalones por debajo, contenido fijo y centrado por encima, y los ajustes de medidas que no cuadraban. |
 | `f61e883` | El contenido de los escenarios, centrado. |
 | `e1aaaf8` | `space/11` y `space/14` salen de Spacing (a la colección «Visor» de Figma); export reimportado. |
+| `4ff3f9e` | Color vuelve a 120 a los lados (en Figma y en la web), como la portadilla de Fundamentos: el 120 era cambio tuyo en el frame, no un error. 968 de contenido por encima de 1440. Detalle en «Color, otra vez a 120». |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
+
+Comprobado en `4ff3f9e`: `npm run check` sin errores, `scripts/caminos.mjs` en verde, sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas.
 
 Comprobado en `e1aaaf8`: `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 390, 768, 1024, 1440 y 1909 en los dos idiomas, título de la barra centrado (desvío 0 px), sin interruptor ni notas en el DOM, y la tabla de medidas de «Medidas contra el frame raíz». En `8c02549`, sin scroll a 1440 y 390. Antes, en la fase 3: también a 1024 y 768, sin errores de JS, con teclado, sin JS y con movimiento reducido; las arañas de Perfiles, idénticas byte a byte tras el cambio en `arana.ts`.
 
@@ -130,10 +133,10 @@ Cambios en la web, por regla. Lo que era cambio tuyo en Figma (anchos de texto, 
 
 | Qué | Figma | Web antes | Web ahora |
 |---|---|---|---|
-| Padding lateral de las secciones | 96 (120 la portadilla de Fundamentos) | `clamp(24px, 6vw, 96px)`, 86,4 | 96 y 120 |
-| Color | 120 a los lados | 120 | 96, como el resto; Figma también pasa a 96 (tu enunciado: solo la portadilla de Fundamentos va a 120) |
-| Más ancho que 1440 | | el contenido crecía | se queda en 1016 (968 la portadilla) y se centra en su columna |
-| Por debajo de 1440 | | clamp continuo | 64 por debajo de 1440, 48 por debajo de 1024, 24 a 760 o menos (la portadilla, 96, 64 y 24); compactas, 64, 48 y 24 |
+| Padding lateral de las secciones | 96 (120 la portadilla de Fundamentos y Color) | `clamp(24px, 6vw, 96px)`, 86,4 | 96 y 120 |
+| Color | 120 a los lados | 120 | 120, como la portadilla (`4ff3f9e`). En `39c3b01` lo pasé a 96 en los dos sitios por error: el 120 era cambio tuyo |
+| Más ancho que 1440 | | el contenido crecía | se queda en 1016 (968 la portadilla y Color) y se centra en su columna |
+| Por debajo de 1440 | | clamp continuo | 64 por debajo de 1440, 48 por debajo de 1024, 24 a 760 o menos (la portadilla y Color, 96, 64 y 24); compactas, 64, 48 y 24 |
 | Índice | padding 32 / 24, enlaces 8 x 12 | 32 16 32 24, enlaces 6 x 10 | 32 / 24, 8 x 12 |
 | Barra | sin línea debajo | línea `neutral-300` | sin línea |
 | Escenario | 40 | 43,2 | 40 (16 a 760 o menos) |
@@ -148,6 +151,29 @@ Cambios en la web, por regla. Lo que era cambio tuyo en Figma (anchos de texto, 
 | Guías | misma altura, 24 hasta el ejemplo, 8 dentro | cada una la suya, 20, 6 | misma altura, 24, 8 |
 | Interlineados | filas de 38 | 34 más la línea | 38, la línea sin alto |
 | Tokens | filas de 49 | 52 (la muestra inline estiraba la línea) | 49 |
+
+### Color, otra vez a 120 (`4ff3f9e`)
+
+El 120 de Color era un cambio tuyo en el frame y en `39c3b01` lo traté como error. Deshecho en los dos sitios:
+
+- Figma: el frame «Color» (`4150:12127`) vuelve a `space/14` (120) a izquierda y derecha, la misma variable que la portadilla de Fundamentos (`4149:12204`). Arriba y abajo siguen en `space/10` (64).
+- Web: Color recupera `is-ancha`, y la regla de la portadilla (`.vs-banda.is-ancha`) se comparte con `.vs-seccion.is-ancha`. A 1440, 120; por debajo, los escalones de la portadilla (96, 64, 24); por encima, 968 de contenido centrado.
+
+Medido a 1440 (Figma con `absoluteBoundingBox` y paddings; web con `getBoundingClientRect` y `getComputedStyle`, ES y EN iguales). x desde el borde izquierdo de la guía.
+
+| Contenedor | Figma x · ancho · alto | Web x · ancho · alto | |
+|---|---|---|---|
+| Portadilla · Fundamentos | 0 · 1208 · 280, padding 72 / 120 / 64 | 0 · 1208 · 280, padding 72 / 120 / 64 | ✓ |
+| Portadilla · Parte y título | 120 · 968 · 64 | 120 · 968 · 64 | ✓ |
+| Portadilla · Texto | 120 · 704 · 56 | 120 · 704 · 56 | ✓ |
+| Color | 0 · 1208 · 2618, padding 64 / 120, 64 entre bloques | 0 · 1208 · 2610, padding 64 / 120, 64 | ✓ ancho; −8 de alto |
+| Color · Encabezado | 120 · 968 · 169 | 120 · 968 · 168,9 | ✓ |
+| Color · Capas | 120 · 968 · 148 | 120 · 968 · 148,2 | ✓ |
+| Color · Bloque Paleta tonal | 120 · 968 · 1283 | 120 · 968 · 1273 | ✓ ancho; −10 de alto |
+| Color · Bloque Surface | 120 · 968 · 203 | 120 · 968 · 204 | ✓ |
+| Color · Bloque Variables semánticas | 120 · 968 · 431 | 120 · 968 · 432 | ✓ |
+
+Cuadran en x y en ancho. Los 10 px del bloque de la paleta (y los 8 de Color) son la diferencia que ya estaba anotada: las paletas miden 1200 en Figma y 1189 en la web, 1 px por fila de muestras. El alto de Color en la web es el mismo antes y después del cambio (2610,1). A 1920, portadilla y Color llevan 360 a cada lado y 968 de contenido; Layout, 336 y 1016.
 
 ### Saltos de línea y diferencias de alto
 
@@ -169,7 +195,7 @@ Todo lo que va dentro de un escenario o de un panel de muestra va centrado en ho
 
 - Barra: fuera la copia invisible de «Lado izquierdo» (opacidad 0). El título es absoluto, centrado en la barra con restricción Center, sin relleno.
 - Cabeceras: fuera el envoltorio «Muestra fijada en claro» con la nota oculta, y la cabecera ya no fuerza el modo Light.
-- Color: 96 a los lados, con `space/12`.
+- Color: 96 a los lados, con `space/12`. Deshecho en `4ff3f9e`: vuelve a 120, con `space/14`.
 - `space/11` (72) y `space/14` (120): nuevas en la colección «Visor» (alcance Gap), los tres paddings superiores de las portadillas y los laterales de la portadilla de Fundamentos van a ellas, y las de Spacing se borran (Spacing vuelve a 15). En la web, `--vs-space-11` y `--vs-space-14` en `pronto-visor.css`.
 - Líneas devueltas, con `ui/border`: filas de las seis tablas (trazo superior de 1 que ocupa alto, como el borde de la web), separadores de Interlineados (trazo interior sin alto), línea inferior de la cabecera del esqueleto. La línea bajo «Standard» de Botones, un rectángulo de 1 con `neutral/90`, como `.pt-doc-linea`. Los bordes de botones y campos ya coincidían: en la web el botón no lleva borde y el buscador tampoco; Checkbox, Radio, Media Drop, Modal, Divider, Menú y Stepper ya tenían su trazo.
 - Sizing: los textos de cada fila, centrados en vertical.
