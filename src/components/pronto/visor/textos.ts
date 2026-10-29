@@ -112,5 +112,12 @@ export interface TextosVisor {
 			anclaTexto: string;
 		};
 	};
-	patrones: { parte: string; titulo: string; texto: string; cabeceras: TextosEncabezado };
+	patrones: {
+		parte: string;
+		titulo: string;
+		texto: string;
+		/* La nota de una muestra fijada en claro; `{rol}` es el rol sin modo oscuro. */
+		sinOscuro: string;
+		cabeceras: TextosEncabezado;
+	};
 }

@@ -1437,6 +1437,32 @@ button.pt-modal-cerrar:focus-visible {
   color: var(--secondary-on-container);
 }
 
+/*
+ * Una muestra que usa un rol sin modo oscuro se queda en claro aunque el
+ * interruptor esté en Oscuro (`.pronto[data-tema="claro"]` vuelve a los
+ * roles claros), y en oscuro lleva debajo una nota que lo dice. Solo las
+ * que en oscuro bajarían de 3:1.
+ */
+.vs-fijada {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vs-fijada-nota {
+  display: none;
+  font-size: 12px;
+  color: var(--neutral-30);
+}
+
+.vs-fijada-nota code {
+  font: inherit;
+}
+
+.pronto[data-tema='oscuro'] .vs-fijada-nota {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   button.pt-boton {
     transition: none;
