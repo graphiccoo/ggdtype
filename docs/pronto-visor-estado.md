@@ -1,6 +1,6 @@
 # Visor del sistema de Pronto · estado
 
-Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publicado, sin el visor). Sin merge ni push.
+**Publicado** el 2026-10-29: `pronto-visor` entró en `main` por fast-forward (`64204fa..8fbf00b`) y Vercel lo desplegó en https://www.ggdtype.design/casos/pronto/sistema y https://www.ggdtype.design/en/cases/pronto/system. Detalle en «Publicación».
 
 ## Qué hay hecho
 
@@ -22,6 +22,7 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | `db31b21` | La barra del visor dice solo «Pronto» (antes «Pronto en Figma» / «Pronto in Figma»), en la web y en el frame de Figma (`4149:12141`, sigue centrado). El `<title>` de la pestaña y la tarjeta del caso siguen con «Pronto en Figma» / «Pronto in Figma». |
 | `e7a4012` | El botón «Abrir modal» va a la izquierda, alineado con los textos de la tarjeta (web y Figma). Check y guion del checkbox con la geometría del componente original y centrados en la caja (web y Figma). Detalle en «Modal y checkbox». |
 | `e238dd9` | El círculo central de las arañas de Spider, sin relleno (antes blanco): se ve el fondo del escenario y queda su trazo. En Figma, el Vector del círculo de las tres variantes de Spider (`4179:12831`, `4179:12870`, `4179:12911`), sin relleno; las instancias lo heredan. Las arañas de Perfiles siguen con el disco blanco. |
+| `8fbf00b` | Fuera el último comentario que hablaba del tema oscuro (casillas de Checkbox). Es el commit publicado. |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
@@ -342,12 +343,37 @@ Build de producción servida en local, tres pasadas y la mediana, con movimiento
 | Visor | Después de la fase 3 | 99 | 96 | 100 | 69 | 1357 ms | 1807 ms | 0 | 118 KB |
 | /casos/perfiles | Antes de la fase 3 | 91 | 91 | 100 | 100 | 1212 ms | 3459 ms | 0 | 487 KB |
 | /casos/perfiles | Después de la fase 3 | 87 | 91 | 100 | 100 | 1732 ms | 3986 ms | 0 | 487 KB |
+| Visor | Antes de publicar, local (`8fbf00b`) | 94 | 96 | 100 | 69 | 2179 ms | 2704 ms | 0 | 273 KB |
+| /casos/pronto | Antes de publicar, local (`8fbf00b`) | 87 | 100 | 100 | 100 | 2180 ms | 3755 ms | 0 | 707 KB |
+| Visor | Publicado, producción (`8fbf00b`) | 100 | 96 | 100 | 69 | 1047 ms | 1496 ms | 0 | 122 KB |
 
-El SEO del visor es bajo por el `noindex`, que es lo buscado. Lo de Perfiles es ruido: en la fase 3 no cambió nada de lo que carga (mismo peso, mismas arañas), y al repetirlo salieron 91, 87 y 87, con dos tiempos de pintado que se alternan.
+Las dos filas locales de `8fbf00b` salen de la build servida con `python3 -m http.server`, que no comprime: por eso pesan y tardan más que las de antes y que producción, donde Vercel sirve comprimido. Producción con Lighthouse 12, tres pasadas iguales. La accesibilidad del visor (96) la resta solo el contraste de los números sobre las muestras de la paleta, que son los colores del sistema tal cual. El SEO del visor es bajo por el `noindex`, que es lo buscado. Lo de Perfiles es ruido: en la fase 3 no cambió nada de lo que carga (mismo peso, mismas arañas), y al repetirlo salieron 91, 87 y 87, con dos tiempos de pintado que se alternan.
 
-## Qué falta para publicar el visor
+## Publicación
+
+Antes de publicar, en `pronto-visor`: Color a 120 en Figma y en la web, la tarjeta al final de la sección 6 en los dos idiomas, sin interruptor ni notas de versión oscura ni su JS (quedaba un comentario, quitado en `8fbf00b`). Árbol limpio, rebase sobre `main` sin cambios (ya salía de `64204fa`), `npm run check` con 0 errores, 0 avisos y 0 sugerencias, y `scripts/caminos.mjs` en verde en local con `tokens-pronto.mjs --comprobar`.
+
+Merge por fast-forward y push: `main` en `8fbf00b`. Desplegado en unos 40 s.
+
+En producción:
+
+| Comprobación | Resultado |
+|---|---|
+| `caminos.mjs https://www.ggdtype.design` | Todo en orden, 150 ✓ |
+| Tarjeta en /casos/pronto y /en/cases/pronto | Al final de la sección 6 («Qué me llevo» / «What I take away»), a /casos/pronto/sistema y /en/cases/pronto/system, `target="_blank"`, `rel="noopener"` |
+| /casos/pronto/sistema y /en/cases/pronto/system | 200, `noindex`, fuera del sitemap |
+| «Volver al caso» / «Back to the case» | /casos/pronto y /en/cases/pronto |
+| Enlaces del visor | 23 en cada idioma, ninguno sale del suyo |
+| Índice | Marca Color, Tipografía, Modal y Spider al llegar a cada una |
+| Modal | Se abre, Escape lo cierra y el foco vuelve a «Abrir modal» |
+| Scroll horizontal | Ninguno a 1440 ni a 390, en los dos idiomas |
+| Roboto | Se carga en el visor, Perfiles y Pronto (ES y EN); no en la home (ES y EN) |
+| Consola | Sin errores de JS en ninguna de esas páginas |
+
+## Pendiente después de publicar
+
+Lo que quedaba abierto en la lista de antes de publicar sigue abierto:
 
 1. Que revises la lista de «Decidido por mí» (la tabla ES / EN ya está revisada).
 2. El anillo de foco en Safari (bloqueado arriba).
 3. Repasar el visor en tu navegador contra el frame raíz de Figma, sobre todo los escalones de margen por debajo de 1440, que el frame no dibuja.
-4. Merge de `pronto-visor` en `main` y push, cuando lo ordenes. Al publicarse, la tarjeta «Pronto en Figma» aparece al final de la sección 6 del caso; después, pasar `caminos.mjs` contra https://www.ggdtype.design (noindex del visor, fuera del sitemap, tarjeta con su `target` y en su sitio).
