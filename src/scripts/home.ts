@@ -31,11 +31,12 @@ export function montarHome() {
 	const list = document.querySelector<HTMLElement>('.home-list');
 	const panel = document.querySelector<HTMLElement>('.home-preview');
 	const name = document.querySelector<HTMLElement>('.home-preview-name');
+	const card = document.querySelector<HTMLAnchorElement>('.home-preview-portada');
 	const close = document.querySelector<HTMLButtonElement>('.home-preview-close');
 	const mobile = window.matchMedia('(max-width: 760px)');
 
 	/* Fuera de la home no hay nada que montar. */
-	if (!work || !list || !highlight || !panel || !name) return;
+	if (!work || !list || !highlight || !panel || !name || !card) return;
 
 	vigente = new AbortController();
 	const { signal } = vigente;
@@ -85,6 +86,7 @@ export function montarHome() {
 	const fill = (row: HTMLElement) => {
 		name.textContent = row.dataset.title ?? '';
 		const href = row.getAttribute('href') ?? '#';
+		card.href = href;
 		portadas.forEach((caso) => {
 			caso.hidden = caso.dataset.para !== href;
 		});

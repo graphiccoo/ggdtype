@@ -120,8 +120,12 @@ const portadas: {
 						el panel es único y cambia de contenido al pasar de fila. Las
 						que no tienen ilustración propia todavía muestran el mismo
 						rectángulo gris que los artefactos sin exportar.
+
+						La tarjeta entera es un enlace al caso, solo para el ratón:
+						fuera del orden de tabulación y oculto al lector de
+						pantalla, que entran por la fila. El href lo pone el script.
 					*/}
-					<div class="home-preview-portada">
+					<a class="home-preview-portada" href="#" tabindex="-1" aria-hidden="true">
 						{
 							portadas.map((entrada) => (
 								/* La clave es la ruta del idioma en curso, la misma que
@@ -147,7 +151,7 @@ const portadas: {
 								</div>
 							))
 						}
-					</div>
+					</a>
 				</div>
 			</aside>
 			</div>
@@ -335,10 +339,12 @@ const portadas: {
 	}
 
 	/* La portada ocupa lo que queda del panel bajo la barra. */
+	/* Es un enlace, pero no se le nota: el color ya lo hereda del reset. */
 	.home-preview-portada {
 		display: flex;
 		flex: 1;
 		min-height: 0;
+		text-decoration: none;
 	}
 
 	.home-preview-portada > :global(*) {
