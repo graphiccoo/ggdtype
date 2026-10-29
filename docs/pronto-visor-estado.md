@@ -13,10 +13,11 @@ Rama `pronto-visor`, rebasada sobre `main` en `64204fa` (el caso Pronto ya publi
 | `450681a` | Limpieza: el procedimiento de export de Figma (SVG y tokens con `use_figma`) en `private/media/README.md`, y `tokens-pronto.mjs --comprobar` dentro de `caminos.mjs`. |
 | `7f70b5d` | Revisión: la muestra de la cabecera de página, fijada en claro en tema oscuro con su nota, y «Section messages» y «Page headers» en EN. |
 | `a64d858` | La tarjeta «Pronto en Figma» pasa de la sección 5 al final de la sección 6 («Qué me llevo» / «What I take away»), tras su último párrafo y antes del «volver arriba». En la 5, el primer párrafo sigue directo con el 04 (24 px, la separación normal entre párrafo y figura). Un artefacto que cierra la prosa ya no suma sus 24 px de abajo (`.artefacto-en-prosa:last-child` en `artefacto.css`; solo pasa con esta tarjeta), así que la sección acaba como las demás. `caminos.mjs` comprueba la posición; probado que falla con la tarjeta en su sitio antiguo. |
+| `8c02549` | Cambios del frame «Cuerpo» de la recreación en Figma (`PCTIUMrs0ImVqiETl3EyxK`, nodo `4149:12148`) llevados a la web. Detalle en «Recreación en Figma». |
 
 El bloque 2 (textos en inglés de los componentes) no tiene commit propio: las traducciones ya entraron con la fase 3 (`ce57844`). La tabla está más abajo.
 
-Comprobado en el último commit: `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 1440, 1024, 768 y 390 en los dos idiomas, sin errores de JS, con teclado, sin JS y con movimiento reducido. Las arañas de Perfiles (las seis del HTML de cada idioma y la del paso 2 del configurador) salen idénticas byte a byte antes y después del cambio en `arana.ts`.
+Comprobado en el último commit (`8c02549`): `npm run check` sin errores, `scripts/caminos.mjs` en verde (incluida la comprobación de tokens), sin scroll horizontal a 1440, 1024, 768 y 390 en los dos idiomas, sin errores de JS, con teclado, sin JS y con movimiento reducido. Las arañas de Perfiles (las seis del HTML de cada idioma y la del paso 2 del configurador) salen idénticas byte a byte antes y después del cambio en `arana.ts`.
 
 ## URLs locales
 
@@ -90,6 +91,42 @@ Marcadas con ⚑ las que me hicieron dudar. Ya revisadas: dos cambiaron (marcada
 | Para listas con icono o avatar. Alineado con el título, deja hueco al elemento de anclaje. | For lists with an icon or avatar. Aligned with the title, it leaves room for the anchor element. |
 | Cabeceras | Page headers (revisado) |
 | Cabecera de página con título, estado o guía rápida, y las acciones principales alineadas a la derecha. Da contexto y punto de entrada a las acciones de cada pantalla. | Page header with a title, status or quick guide, and the main actions aligned to the right. It gives context and an entry point to each screen's actions. |
+
+## Recreación en Figma
+
+La página «PRONTO · Visor web» del archivo TKT-pronto recrea el visor en auto-layout, con variables, estilos «Visor/…» y los 15 componentes como componentes de Figma. Desde `8c02549`, el frame «Cuerpo» (nodo `4149:12148`) es la fuente de verdad del visor en maquetación, textos, orden, medidas y componentes; los valores del sistema siguen saliendo de `figma-export.json`.
+
+### Cambios del frame aplicados (`8c02549`)
+
+| Sección | Cambio |
+|---|---|
+| Portadillas | Fuera «PARTE 01» y «PARTE 03» («PARTE 02» sigue). Padding 72 arriba y 64 abajo. Fundamentos, 120 a los lados. Título 56/64 sin interletraje negativo; la etiqueta, interletraje 1. |
+| Color | Fuera el antetítulo. Padding 64 / 120. 64 entre bloques. «Capa 1/2» en vez de «CAPA 1/2», sin interletraje. Usos de Yellow, Purple, Orange, Aqua, Pink y Brown, «Data». |
+| Layout, Sizing | Fuera el antetítulo. Padding 64 arriba y abajo. |
+| Tipografía | Fuera el antetítulo. Padding 64 arriba y abajo, 64 entre bloques; encabezado y familia a 32. Pesos a 16 del texto. Estilos: cabeza y primera tabla a 32, tablas a 64; filas de Heading, Tagline y Subtitle con 24 arriba y abajo. Guías a 24 del título; Interlineado, lista a 24 del texto. |
+| Elevación, Tokens | Fuera el antetítulo. |
+| Tarjetas (Componentes y Patrones) | Padding 64 arriba y abajo. |
+| Estilos Visor | Título de sección 40/52,9 sin interletraje; texto de sección 15/25; texto de capa 12/18,1; Visor/Color/Superficie en Regular (nombres de superficie, «Título» del ejemplo, niveles de elevación y primera columna de Tokens). |
+| Tokens del sistema | Nuevas `space/11` (72) y `space/14` (120) en Spacing, sin nombre en código: el generador les da `--space-11` y `--space-14`. |
+
+Textos nuevos en inglés: «Capa 1» → «Layer 1», «Capa 2» → «Layer 2», «Data» → «Data».
+
+### ⚑ Sin aplicar
+
+1. La barra superior del frame (fuera de «Cuerpo») ha perdido el título y el interruptor y tiene «Lado izquierdo» duplicado. Parece a medias y está fuera del frame de referencia.
+2. `space/11` y `space/14` no entran en la escala de Sizing del visor: el frame sigue enseñando diez pasos.
+
+### Decidido por mí
+
+1. El export (`tokens-pronto.figma.js`) solo trae las colecciones y estilos del sistema; Sitio, Visor y los estilos «Visor/…» son de la recreación. Por el límite de 48 KB de `use_figma`, se lanza en dos llamadas.
+2. Las medidas nuevas se escriben con `clamp()` para que en móvil sigan bajando como antes; a 1440 dan el valor del frame.
+
+### Diferencias que quedan con el frame (desajustes de la recreación, no cambios)
+
+- Padding lateral 96 en Figma frente a 86,4 en la web, y otros redondeos a la escala (41 → 40, 43,2 → 40, 72 → 64 en la documentación de botones).
+- Interlineados automáticos de Roboto: algunos párrafos parten distinto y Tipografía mide 67 px menos en la web; Sizing, 59 más.
+- En Figma las tarjetas de Guías tienen la misma altura; en la web, cada una la suya.
+- Líneas grises quitadas en Figma por regla (filas de tablas, línea bajo «Standard», interlineados), sombras sustituidas por estilos de elevación, radios sin variable y el marcador del buscador en Roboto: la web mantiene lo suyo.
 
 ## Decidido por mí
 
