@@ -13,11 +13,20 @@ node_modules/
 npm-debug.log*
 
 # environment variables
-.env
-.env.production
+.env*
+!.env.example
 
 # macOS
 .DS_Store
 
 # artefactos optimizados: se generan en cada build
 private/media-min/
+
+# originales de trabajo: se quedan en disco, fuera del repo. Las fuentes
+# completas sí van, porque scripts/subset-fuentes.sh las lee de ahí.
+private/originales/*
+!private/originales/fuentes/
+
+# notas internas
+BACKLOG.md
+docs/pronto-visor-estado.md

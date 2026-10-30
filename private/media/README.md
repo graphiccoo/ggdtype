@@ -24,7 +24,12 @@ traducción es el mismo nombre con el idioma antes de la extensión
 Formatos: avif, gif, jpg, jpeg, pdf, png, svg, webp.
 
 Lo que no debe publicarse va en `private/originales/`, que no se importa
-nunca y que el dev server tiene bloqueado.
+nunca y que el dev server tiene bloqueado. Esa carpeta tampoco se
+versiona: los originales de trabajo (el SVG completo del Artefacto_08
+del informe, el vídeo del TSG en .mov) se quedan solo en el disco de
+quien los tiene. La excepción es `private/originales/fuentes/`, que sí
+está en el repo porque `scripts/subset-fuentes.sh` saca de ahí los
+subsets de `public/fonts/`.
 
 ## Exportar desde Figma
 
