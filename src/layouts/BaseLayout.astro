@@ -49,8 +49,9 @@ const midiendo = import.meta.env.PROD && process.env.VERCEL_ENV === 'production'
 
 /*
  * hreflang. Solo se declaran las traducciones que existen de verdad —el
- * mapa de rutas es quien lo sabe—, y el x-default apunta al español, que
- * es el idioma por defecto del sitio.
+ * mapa de rutas es quien lo sabe—, y el x-default apunta al inglés, el
+ * idioma de quien llega sin uno que coincida; si la página no tiene
+ * traducción, al español.
  */
 const equivalentes = error ? undefined : alternativas(Astro.url.pathname);
 /* Fuera del índice también lo que el mapa de rutas marca así, aunque la
@@ -81,7 +82,7 @@ const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 					{equivalentes.en && (
 						<link rel="alternate" hreflang="en" href={absoluta(equivalentes.en)} />
 					)}
-					<link rel="alternate" hreflang="x-default" href={absoluta(equivalentes.es)} />
+					<link rel="alternate" hreflang="x-default" href={absoluta(equivalentes.en ?? equivalentes.es)} />
 				</>
 			)
 		}

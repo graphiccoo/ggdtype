@@ -49,6 +49,8 @@ const PAGINAS = {
    no tiene figuras ni índice, y su SEO es el de una página de apoyo. */
 const VISOR = { es: '/casos/pronto/sistema', en: '/en/cases/pronto/system' };
 const CASOS = [...PAGINAS.es.slice(3), ...PAGINAS.en.slice(3)].filter((r) => !Object.values(VISOR).includes(r));
+/* Las seis páginas públicas de cada idioma: la home, about y los casos. */
+const PUBLICAS = ['/', '/about', '/en/', '/en/about', ...CASOS];
 
 /*
  * El mapa de equivalencias, repetido aquí a propósito: si la prueba
@@ -237,8 +239,8 @@ for (const ruta of CASOS) {
  * Idioma y SEO de cada caso: lang, canónica y hreflang contra el mapa
  * escrito arriba, siempre con www, y sin noindex.
  */
-console.log('\nIdioma e índice de los casos');
-for (const ruta of CASOS) {
+console.log('\nIdioma e índice de las páginas públicas');
+for (const ruta of PUBLICAS) {
 	const { cuerpo } = await html(ruta);
 	const es = HACIA_ES[ruta] ?? ruta;
 	const en = EQUIVALENTES[es];
@@ -254,7 +256,7 @@ for (const ruta of CASOS) {
 	if (canonica !== SITIO + ruta) errores.push(`canónica ${canonica}`);
 	if (alternas.es !== SITIO + es) errores.push(`es ${alternas.es}`);
 	if (alternas.en !== SITIO + en) errores.push(`en ${alternas.en}`);
-	if (alternas['x-default'] !== SITIO + es) errores.push(`x-default ${alternas['x-default']}`);
+	if (alternas['x-default'] !== SITIO + en) errores.push(`x-default ${alternas['x-default']}`);
 	if (Object.keys(alternas).length !== 3) errores.push(`${Object.keys(alternas).length} hreflang`);
 	if (robots) errores.push(`robots=${robots}`);
 	linea(
@@ -288,7 +290,7 @@ console.log('\nSitemap');
 			urls.push(...[...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]));
 		}
 		const locs = urls.map((u) => u.match(/<loc>([^<]+)<\/loc>/)?.[1]);
-		for (const ruta of CASOS) {
+		for (const ruta of PUBLICAS) {
 			const entrada = urls.find((u) => u.includes(`<loc>${SITIO}${ruta}</loc>`));
 			const es = HACIA_ES[ruta] ?? ruta;
 			const alternas = Object.fromEntries(
@@ -298,7 +300,7 @@ console.log('\nSitemap');
 				!!entrada &&
 				alternas.es === SITIO + es &&
 				alternas.en === SITIO + EQUIVALENTES[es] &&
-				alternas['x-default'] === SITIO + es;
+				alternas['x-default'] === SITIO + EQUIVALENTES[es];
 			linea(bien, `${ruta} → ${entrada ? 'listado, con es/en/x-default' : 'FALTA'}${entrada && !bien ? ' · alternativas MAL' : ''}`);
 		}
 		const fuera = locs.filter((loc) => /otros-trabajos|other-work/.test(loc ?? ''));

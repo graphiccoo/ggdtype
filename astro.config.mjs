@@ -55,7 +55,7 @@ export default defineConfig({
 					links: [
 						{ lang: 'es', url: absoluta(entrada.es) },
 						...(entrada.en ? [{ lang: 'en', url: absoluta(entrada.en) }] : []),
-						{ lang: 'x-default', url: absoluta(entrada.es) },
+						{ lang: 'x-default', url: absoluta(entrada.en ?? entrada.es) },
 					],
 				};
 			},
