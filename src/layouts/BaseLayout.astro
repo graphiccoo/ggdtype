@@ -22,6 +22,10 @@ interface Props {
 	   así que no tiene una propia que declarar: ni canónica, ni
 	   alternativas, ni tarjeta social, y fuera del índice. */
 	error?: boolean;
+	/* Tema de la página. Sin él, el claro de siempre; el oscuro solo lo
+	   pide otros trabajos. Va en el <html> desde el servidor, así que la
+	   carga directa no pinta ni un fotograma en claro. */
+	tema?: 'oscuro';
 }
 
 const {
@@ -31,6 +35,7 @@ const {
 	enConstruccion = false,
 	seguirEnlaces = true,
 	error = false,
+	tema,
 } = Astro.props;
 
 /* `site` está configurado en astro.config.mjs, así que las URL salen
@@ -68,7 +73,7 @@ const absoluta = (ruta: string) => new URL(ruta, Astro.site).href;
 const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 ---
 
-<html lang={ATRIBUTO_LANG[idioma]}>
+<html lang={ATRIBUTO_LANG[idioma]} data-tema={tema}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -165,3 +170,9 @@ const canonica = equivalentes?.[idioma] ?? Astro.url.pathname;
 		{midiendo && <Analytics />}
 	</body>
 </html>
+
+<script>
+	import { vigilarCambioDeTema } from '../scripts/tema';
+
+	vigilarCambioDeTema();
+</script>

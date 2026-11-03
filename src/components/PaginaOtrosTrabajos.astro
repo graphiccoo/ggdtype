@@ -33,6 +33,7 @@ const conGaleria = elementos.length > 0;
 	title={t.otrosTrabajos.metaTitulo}
 	description={enConstruccion ? t.otrosTrabajos.metaDescripcion : t.otrosTrabajos.metaDescripcionGaleria}
 	enConstruccion={enConstruccion}
+	tema="oscuro"
 >
 	<main class:list={['otros', 'col-text', conGaleria && 'otros--galeria']}>
 		<CabeceraSitio />
@@ -60,7 +61,7 @@ const conGaleria = elementos.length > 0;
 
 <style>
 	:global(body) {
-		background: var(--neutral-50);
+		background: var(--color-fondo-pagina);
 	}
 
 	.otros {

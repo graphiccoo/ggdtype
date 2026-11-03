@@ -41,7 +41,7 @@ a {
 body {
   min-height: 100vh;
   font-family: var(--font-sans);
-  color: var(--color-ink);
+  color: var(--color-texto);
   background: var(--color-white);
   -webkit-font-smoothing: antialiased;
 }

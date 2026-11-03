@@ -47,6 +47,10 @@
   --color-acento-texto: var(--orange-700);
   /* Subrayado del activo del menú. */
   --color-acento-subrayado: var(--orange-200);
+  /* Tinta de los segmentos inactivos del selector de idioma, y al
+     señalarlos. Sobre el carril claro, el 600 da 7,17:1. */
+  --color-selector-inactivo: var(--neutral-600);
+  --color-selector-hover: var(--neutral-800);
 
   /* Superficies sobre el fondo de la página: la 1, la más baja (carril
      del selector de idioma, chip inactivo); la 2, la que va encima
@@ -184,5 +188,88 @@
   :root {
     --page-top: 48px;
     --page-bottom: 74px;
+  }
+}
+
+/*
+ * Tema oscuro de página.
+ *
+ * Solo lo lleva otros trabajos, que lo declara a su layout: el atributo
+ * llega en el <html> del servidor, así que la carga directa sale oscura
+ * desde el primer fotograma. No hay interruptor ni se mira
+ * prefers-color-scheme: el tema es de la página, no de quien la ve.
+ *
+ * Cambia solo los tokens de papel de arriba. Todo lo que se ve en esa
+ * página —fondo, cabecera, selector, menú, chips— los usa, así que
+ * ningún componente sabe que hay tema.
+ */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+
+  --color-fondo-pagina: #111111;
+  --color-texto: #F5F5F5;
+  --color-texto-secundario: #A3A3A3;
+  --color-acento-texto: #FF8A5C;
+  --color-acento-subrayado: #FF8A5C;
+  --color-selector-inactivo: #737373;
+  --color-selector-hover: #A3A3A3;
+  --color-superficie-1: #1F1F1F;
+  --color-superficie-2: #262626;
+}
+
+/*
+ * El fundido entre temas, al navegar con el router.
+ *
+ * Lo que se anima son los tokens, en el <html>, que es el único nodo que
+ * sobrevive a la navegación. Para eso tienen que estar registrados como
+ * colores: un custom property sin registrar no interpola, salta. Todo lo
+ * de debajo los hereda en cada fotograma, también lo que acaba de entrar
+ * en el documento (el <body> nuevo) y la cabecera persistida, que Astro
+ * saca y vuelve a meter y que, por eso, no podría transicionar nada
+ * propio: un nodo reinsertado no tiene estilo anterior del que partir.
+ *
+ * El fundido cruzado de la view transition se quita cuando cambia el
+ * tema (scripts/tema.ts marca la navegación con data-cambio-tema): si
+ * no, la foto de la página clara se desvanecería encima de la nueva
+ * mientras esta también funde, y serían dos fundidos a la vez.
+ *
+ * Los valores iniciales de @property son los claros: solo cuentan si un
+ * token se quedara sin valor.
+ */
+@property --color-fondo-pagina { syntax: '<color>'; inherits: true; initial-value: #FAFAFA; }
+@property --color-texto { syntax: '<color>'; inherits: true; initial-value: #1A1A1A; }
+@property --color-texto-secundario { syntax: '<color>'; inherits: true; initial-value: #737373; }
+@property --color-acento-texto { syntax: '<color>'; inherits: true; initial-value: #C0410E; }
+@property --color-acento-subrayado { syntax: '<color>'; inherits: true; initial-value: #FFC2A8; }
+@property --color-selector-inactivo { syntax: '<color>'; inherits: true; initial-value: #525252; }
+@property --color-selector-hover { syntax: '<color>'; inherits: true; initial-value: #262626; }
+@property --color-superficie-1 { syntax: '<color>'; inherits: true; initial-value: #F5F5F5; }
+@property --color-superficie-2 { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+
+:root {
+  --tema-duracion: 300ms;
+  --tema-curva: cubic-bezier(0.65, 0, 0.35, 1);
+
+  transition-property:
+    --color-fondo-pagina, --color-texto, --color-texto-secundario,
+    --color-acento-texto, --color-acento-subrayado,
+    --color-selector-inactivo, --color-selector-hover,
+    --color-superficie-1, --color-superficie-2;
+  transition-duration: var(--tema-duracion);
+  transition-timing-function: var(--tema-curva);
+}
+
+:root[data-cambio-tema]::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-cambio-tema]::view-transition-new(root) {
+  animation: none;
+}
+
+/* Quien pidió no moverse ve el cambio hecho, sin fundido. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
   }
 }
