@@ -173,6 +173,11 @@
   /* layout del caso de estudio */
   --width-text: 608px;
   --width-artifact: 710px;
+  /* Lo que un bloque del ancho de los artefactos sobresale por cada lado
+     de la columna de texto para quedar centrado en su mismo eje. Es
+     negativo: va en `margin-inline`. Lo usan el artefacto entre párrafos
+     de los casos y la galería de otros trabajos. */
+  --desborde-artefacto: calc((var(--width-text) - var(--width-artifact)) / 2);
   /* Ancho excepcional para el artefacto que no cabe en la columna: se
      sale de ella y se centra en el mismo eje. Es el tope que la retícula
      admite sin que la página pierda el equilibrio. */

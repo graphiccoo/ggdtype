@@ -80,7 +80,7 @@
 .artefacto-en-prosa {
   width: var(--width-artifact);
   margin-block: 24px;
-  margin-inline: calc((var(--width-text) - var(--width-artifact)) / 2);
+  margin-inline: var(--desborde-artefacto);
 }
 
 /* Por debajo del breakpoint la columna de texto ya ocupa todo el ancho:
