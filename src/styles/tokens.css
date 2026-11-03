@@ -195,7 +195,7 @@
  * Tema oscuro de página.
  *
  * Solo lo lleva otros trabajos, que lo declara a su layout: el atributo
- * llega en el <html> del servidor, así que la carga directa sale oscura
+ * llega en el elemento html del servidor, así que la carga directa sale oscura
  * desde el primer fotograma. No hay interruptor ni se mira
  * prefers-color-scheme: el tema es de la página, no de quien la ve.
  *
@@ -220,11 +220,11 @@
 /*
  * El fundido entre temas, al navegar con el router.
  *
- * Lo que se anima son los tokens, en el <html>, que es el único nodo que
+ * Lo que se anima son los tokens, en el elemento html, el único nodo que
  * sobrevive a la navegación. Para eso tienen que estar registrados como
  * colores: un custom property sin registrar no interpola, salta. Todo lo
  * de debajo los hereda en cada fotograma, también lo que acaba de entrar
- * en el documento (el <body> nuevo) y la cabecera persistida, que Astro
+ * en el documento (el body nuevo) y la cabecera persistida, que Astro
  * saca y vuelve a meter y que, por eso, no podría transicionar nada
  * propio: un nodo reinsertado no tiene estilo anterior del que partir.
  *
