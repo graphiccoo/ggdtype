@@ -37,6 +37,17 @@
   --color-tarjeta-fondo: #F9F8F6;
   --color-tarjeta-borde: #E4E4E4;
 
+  /* Colores con papel, no con valor: lo que cambia con el tema de la
+     página (ver el bloque de data-tema más abajo). En claro, los de
+     siempre. */
+  --color-fondo-pagina: var(--neutral-50);
+  --color-texto: var(--color-ink);
+  --color-texto-secundario: var(--neutral-500);
+  /* Tinta del activo: menú, selector de idioma y chips. */
+  --color-acento-texto: var(--orange-700);
+  /* Subrayado del activo del menú. */
+  --color-acento-subrayado: var(--orange-200);
+
   /* Superficies sobre el fondo de la página: la 1, la más baja (carril
      del selector de idioma, chip inactivo); la 2, la que va encima
      (pieza del selector, chip activo, relleno de la galería). */

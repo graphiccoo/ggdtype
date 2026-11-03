@@ -11,7 +11,9 @@
  * Las piezas no son enlaces ni botones: no hay ampliación al hacer clic.
  */
 import { Image } from 'astro:assets';
+import { CATEGORIAS } from '../data/otros-trabajos';
 import type { Idioma } from '../i18n/idiomas';
+import { textos } from '../i18n/t';
 import type { ElementoGaleria } from '../lib/galeria-piezas';
 import { COLUMNA, DOBLE, estiloDe, repartir } from '../lib/galeria';
 
@@ -21,6 +23,11 @@ interface Props {
 }
 
 const { elementos, idioma } = Astro.props;
+const t = textos(idioma);
+
+/* Un chip por categoría con piezas, en el orden de la lista de
+   categorías, y «Todo» delante. */
+const categorias = CATEGORIAS.filter((categoria) => elementos.some((e) => e.categoria === categoria));
 
 const colocaciones = repartir(elementos.map(({ ancho, alto, doble }) => ({ ancho, alto, doble })));
 
@@ -43,6 +50,24 @@ const INMEDIATAS = 4;
 ---
 
 <div class="galeria" data-galeria>
+	{/*
+		Los chips solo filtran con JavaScript: sin él no se muestran (ver el
+		CSS) y se ven todas las piezas, en el reparto del servidor. «Todo»
+		lleva el filtro vacío.
+	*/}
+	<div class="galeria-filtros" role="group" aria-label={t.otrosTrabajos.filtrar}>
+		<button class="galeria-chip" type="button" data-filtro="" aria-pressed="true">
+			{t.otrosTrabajos.todo}
+		</button>
+		{
+			categorias.map((categoria) => (
+				<button class="galeria-chip" type="button" data-filtro={categoria} aria-pressed="false">
+					{t.otrosTrabajos.categorias[categoria]}
+				</button>
+			))
+		}
+	</div>
+
 	<ul class="galeria-piezas">
 		{
 			elementos.map((elemento, i) => (
@@ -87,6 +112,58 @@ const INMEDIATAS = 4;
 		flex-direction: column;
 		gap: 24px;
 		width: calc(var(--galeria-columna) * 2 + var(--galeria-hueco));
+	}
+
+	.galeria-filtros {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	/* Sin JavaScript no filtrarían nada: fuera. */
+	@media (scripting: none) {
+		.galeria-filtros {
+			display: none;
+		}
+	}
+
+	/* Texto Button del frame: Geist SemiBold 12/16, tracking 1 %. */
+	.galeria-chip {
+		padding: 8px 12px;
+		border: 0;
+		border-radius: 8px;
+		background: var(--color-superficie-1);
+		color: var(--color-texto-secundario);
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 0.75rem; /* 12px */
+		line-height: 1rem; /* 16px */
+		letter-spacing: 0.01em;
+		cursor: pointer;
+		transition: color 150ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.galeria-chip:not([aria-pressed='true']):hover {
+		color: var(--color-texto);
+	}
+
+	.galeria-chip[aria-pressed='true'] {
+		background: var(--color-superficie-2);
+		color: var(--color-acento-texto);
+		box-shadow: var(--shadow-accent);
+		/* Ya está aplicado: pulsarlo otra vez no cambia nada. */
+		cursor: default;
+	}
+
+	.galeria-chip:focus-visible {
+		outline: var(--anillo-foco);
+		outline-offset: var(--anillo-foco-separacion);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.galeria-chip {
+			transition: none;
+		}
 	}
 
 	/*
@@ -158,3 +235,10 @@ const INMEDIATAS = 4;
 		}
 	}
 </style>
+
+<script>
+	import { montarGaleria } from '../scripts/galeria';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdGaleria', montarGaleria);
+</script>
