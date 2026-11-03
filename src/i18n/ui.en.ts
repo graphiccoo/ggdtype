@@ -68,6 +68,15 @@ export const ui: Deep<Ui> = {
 		anuncio: 'Section under construction',
 		metaTitulo: 'Other work · Guillermo González Delgado',
 		metaDescripcion: 'Other work by Guillermo González Delgado. Section under construction.',
+		metaDescripcionGaleria: 'Other work by Guillermo González Delgado: typography, brand, graphic and web.',
+		filtrar: 'Filter by category',
+		todo: 'All',
+		categorias: {
+			tipografia: 'Typography',
+			marca: 'Brand',
+			grafico: 'Graphic',
+			web: 'Web',
+		},
 	},
 	noEncontrada: {
 		metaTitulo: 'Page not found · Guillermo González Delgado',

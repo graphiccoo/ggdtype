@@ -12,6 +12,8 @@
  * real y se quedan en inglés también en la versión española: traducirlos
  * falsearía la evidencia.
  */
+import type { Categoria } from '../data/otros-trabajos';
+
 export const ui = {
 	menu: {
 		trabajo: 'Trabajo',
@@ -73,6 +75,19 @@ export const ui = {
 		anuncio: 'Sección en construcción',
 		metaTitulo: 'Otros trabajos · Guillermo González Delgado',
 		metaDescripcion: 'Otros trabajos de Guillermo González Delgado. Sección en construcción.',
+		/* La misma, cuando la galería ya tiene piezas. */
+		metaDescripcionGaleria: 'Otros trabajos de Guillermo González Delgado: tipografía, marca, gráfico y web.',
+		/* El nombre del grupo de chips, para quien no los ve. */
+		filtrar: 'Filtrar por categoría',
+		todo: 'Todo',
+		/* Atado a la lista de categorías: una nueva no compila hasta que
+		   tiene rótulo aquí, y por el tipo `Ui`, también en inglés. */
+		categorias: {
+			tipografia: 'Tipografía',
+			marca: 'Marca',
+			grafico: 'Gráfico',
+			web: 'Web',
+		} satisfies Record<Categoria, string>,
 	},
 	/* La página de error. Es un solo 404.html para todo el sitio: en
 	   /en/… un script cambia estos textos por los ingleses. */

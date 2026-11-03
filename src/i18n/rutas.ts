@@ -1,4 +1,5 @@
 import { POR_DEFECTO, idiomaDe, type Idioma } from './idiomas';
+import { enConstruccion as otrosTrabajosEnConstruccion } from '../data/otros-trabajos';
 
 /*
  * El mapa de rutas equivalentes: única fuente de verdad del i18n.
@@ -26,7 +27,10 @@ export interface Equivalencia {
 export const RUTAS: Equivalencia[] = [
 	{ es: '/', en: '/en/' },
 	{ es: '/about', en: '/en/about' },
-	{ es: '/otros-trabajos', en: '/en/other-work', enConstruccion: true },
+	/* En construcción hasta que la galería tenga su primera pieza real:
+	   entonces sale del noindex y entra en el sitemap, en los dos idiomas
+	   a la vez. Lo decide src/data/otros-trabajos.ts. */
+	{ es: '/otros-trabajos', en: '/en/other-work', enConstruccion: otrosTrabajosEnConstruccion },
 	{ es: '/casos/informes-automaticos', en: '/en/cases/automated-reports' },
 	{ es: '/casos/perfiles', en: '/en/cases/profiles' },
 	{ es: '/casos/pronto', en: '/en/cases/pronto' },
