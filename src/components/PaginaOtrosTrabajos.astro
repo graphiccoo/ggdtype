@@ -1,28 +1,59 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CabeceraSitio from './CabeceraSitio.astro';
+import GaleriaOtrosTrabajos from './GaleriaOtrosTrabajos.astro';
 import ReticulaHederas from './ReticulaHederas.astro';
+import { enConstruccion } from '../data/otros-trabajos';
 import { idiomaDe } from '../i18n/idiomas';
 import { textos } from '../i18n/t';
+import { piezasGaleria } from '../lib/galeria-piezas';
 
-const t = textos(idiomaDe(Astro.url));
+const idioma = idiomaDe(Astro.url);
+const t = textos(idioma);
+
+/*
+ * Qué se pinta:
+ *  - con piezas reales, la galería, y la página entra en el índice (el
+ *    noindex y el sitemap los decide el mismo `enConstruccion`);
+ *  - sin piezas, en desarrollo, la galería con piezas de relleno;
+ *  - sin piezas, en producción, las hederas de siempre.
+ *
+ * El relleno se importa detrás de `import.meta.env.DEV`, que en el build
+ * vale `false` literal: la rama se elimina y el módulo no se empaqueta.
+ */
+const reales = piezasGaleria();
+const elementos =
+	import.meta.env.DEV && reales.length === 0
+		? (await import('../data/otros-trabajos-relleno')).relleno
+		: reales;
+const conGaleria = elementos.length > 0;
 ---
 
-<BaseLayout title={t.otrosTrabajos.metaTitulo} description={t.otrosTrabajos.metaDescripcion} enConstruccion>
-	<main class="otros col-text">
+<BaseLayout
+	title={t.otrosTrabajos.metaTitulo}
+	description={enConstruccion ? t.otrosTrabajos.metaDescripcion : t.otrosTrabajos.metaDescripcionGaleria}
+	enConstruccion={enConstruccion}
+>
+	<main class:list={['otros', 'col-text', conGaleria && 'otros--galeria']}>
 		<CabeceraSitio />
 
 		<!-- La cabecera queda fuera del reveal, como en el resto de vistas
 		     de primer nivel: solo anima lo que cambia. -->
 		<section class="otros-contenido reveal-stagger" aria-labelledby="otros-titulo">
 			<h2 id="otros-titulo" class="otros-titulo">{t.otrosTrabajos.titulo}</h2>
-			<div class="otros-hederas">
-				<ReticulaHederas
-					lineas={['UNDER', 'CONSTRUCTION']}
-					anuncio={t.otrosTrabajos.anuncio}
-					color="var(--neutral-500)"
-				/>
-			</div>
+			{
+				conGaleria ? (
+					<GaleriaOtrosTrabajos elementos={elementos} idioma={idioma} />
+				) : (
+					<div class="otros-hederas">
+						<ReticulaHederas
+							lineas={['UNDER', 'CONSTRUCTION']}
+							anuncio={t.otrosTrabajos.anuncio}
+							color="var(--neutral-500)"
+						/>
+					</div>
+				)
+			}
 		</section>
 	</main>
 </BaseLayout>
@@ -37,6 +68,11 @@ const t = textos(idiomaDe(Astro.url));
 		flex-direction: column;
 		gap: 40px;
 		padding-top: var(--page-top);
+	}
+
+	/* Con la galería, del menú a los chips van 32, como en el frame. */
+	.otros--galeria {
+		gap: 32px;
 	}
 
 	/* El menú ya dice dónde se está: el título es para lectores de

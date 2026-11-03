@@ -37,6 +37,16 @@
   --color-tarjeta-fondo: #F9F8F6;
   --color-tarjeta-borde: #E4E4E4;
 
+  /* Superficies sobre el fondo de la página: la 1, la más baja (carril
+     del selector de idioma, chip inactivo); la 2, la que va encima
+     (pieza del selector, chip activo, relleno de la galería). */
+  --color-superficie-1: var(--neutral-100);
+  --color-superficie-2: var(--color-white);
+
+  /* Fondo de las piezas con marco de la galería de otros trabajos: la
+     captura va encima, al 78 % del ancho. */
+  --marco-galeria: #1C2633;
+
   /* Resplandor de marca. Estilo de efecto "Sombra resaltada" de Figma:
      0 0 16px del acento al 32%. */
   --shadow-accent: 0 0 16px color-mix(in srgb, var(--color-accent) 32%, transparent);

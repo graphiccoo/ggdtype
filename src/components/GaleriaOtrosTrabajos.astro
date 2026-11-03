@@ -1,0 +1,160 @@
+---
+/*
+ * Galería de otros trabajos: imágenes sin texto en dos columnas.
+ *
+ * Llega del servidor ya repartida (lib/galeria.ts): cada pieza lleva en
+ * su `style` la columna y la fila en que empieza y cuántas ocupa, sobre
+ * una retícula de filas de 1 px. El orden del HTML es el de los datos, así
+ * que el de lectura también, y en una sola columna basta con soltar la
+ * retícula.
+ *
+ * Las piezas no son enlaces ni botones: no hay ampliación al hacer clic.
+ */
+import { Image } from 'astro:assets';
+import type { Idioma } from '../i18n/idiomas';
+import type { ElementoGaleria } from '../lib/galeria-piezas';
+import { COLUMNA, DOBLE, estiloDe, repartir } from '../lib/galeria';
+
+interface Props {
+	elementos: ElementoGaleria[];
+	idioma: Idioma;
+}
+
+const { elementos, idioma } = Astro.props;
+
+const colocaciones = repartir(elementos.map(({ ancho, alto, doble }) => ({ ancho, alto, doble })));
+
+/* Lo que mide cada pieza en pantalla: la columna o las dos, y con marco,
+   el 78 % de eso. Por debajo de 600 px, la columna de contenido entera,
+   que es la ventana menos los 24 px de margen de cada lado. */
+const MARCO = 0.78;
+const tamanos = ({ doble, marco }: ElementoGaleria) => {
+	const escala = marco ? MARCO : 1;
+	const movil = marco ? `calc((100vw - 48px) * ${MARCO})` : 'calc(100vw - 48px)';
+	return `(max-width: 599px) ${movil}, ${Math.round((doble ? DOBLE : COLUMNA) * escala)}px`;
+};
+
+/* La columna y las dos, a 1x y a 2x. Astro no amplía: si la imagen es
+   más pequeña, se queda en las que quepan. */
+const ANCHOS = [COLUMNA, DOBLE, COLUMNA * 2, DOBLE * 2];
+
+/* Lo que se ve sin desplazar: carga inmediata. El resto, al acercarse. */
+const INMEDIATAS = 4;
+---
+
+<div class="galeria" data-galeria>
+	<ul class="galeria-piezas">
+		{
+			elementos.map((elemento, i) => (
+				<li
+					class:list={['pieza', elemento.marco && 'pieza--marco']}
+					style={`${estiloDe(colocaciones[i])}; --proporcion: ${elemento.ancho} / ${elemento.alto}`}
+					data-categoria={elemento.categoria}
+					data-ancho={elemento.ancho}
+					data-alto={elemento.alto}
+					data-doble={elemento.doble ? '' : undefined}
+					data-relleno={elemento.imagen ? undefined : ''}
+					aria-hidden={elemento.imagen ? undefined : 'true'}
+				>
+					{elemento.imagen ? (
+						<Image
+							class="pieza-imagen"
+							src={elemento.imagen}
+							alt={elemento.alt[idioma]}
+							format="webp"
+							widths={ANCHOS}
+							sizes={tamanos(elemento)}
+							loading={i < INMEDIATAS ? 'eager' : 'lazy'}
+							decoding="async"
+						/>
+					) : (
+						<span class="pieza-imagen" />
+					)}
+				</li>
+			))
+		}
+	</ul>
+</div>
+
+<style>
+	/* Las medidas del frame: dos columnas de 258 con 12 entre ellas. Son
+	   las de lib/galeria.ts, que coloca las piezas con ellas. */
+	.galeria {
+		--galeria-columna: 258px;
+		--galeria-hueco: 12px;
+
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		width: calc(var(--galeria-columna) * 2 + var(--galeria-hueco));
+	}
+
+	/*
+	 * Retícula de filas de 1 px: cada pieza dice en qué fila empieza y
+	 * cuántas ocupa, así que el hueco vertical entre piezas va ya en esas
+	 * cuentas y aquí solo hay hueco entre columnas.
+	 */
+	.galeria-piezas {
+		display: grid;
+		grid-template-columns: repeat(2, var(--galeria-columna));
+		grid-auto-rows: 1px;
+		column-gap: var(--galeria-hueco);
+	}
+
+	.pieza {
+		grid-column: var(--columna);
+		grid-row: var(--fila) / span var(--filas);
+		overflow: hidden;
+		border-radius: 8px;
+		/* Lo que se ve mientras la imagen llega, y el bloque de relleno. */
+		background: var(--color-superficie-2);
+	}
+
+	/* El filtro las saca con `hidden`, y el `display` del marco ganaría. */
+	.pieza[hidden] {
+		display: none;
+	}
+
+	.pieza-imagen {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* Captura sobre fondo de color: centrada al 78 % del ancho, con su
+	   propia proporción, así que el margen es el mismo en proporción
+	   arriba que a los lados. */
+	.pieza--marco {
+		display: grid;
+		place-items: center;
+		background: var(--marco-galeria);
+	}
+
+	.pieza--marco .pieza-imagen {
+		width: 78%;
+		height: auto;
+		aspect-ratio: var(--proporcion);
+		border-radius: 4px;
+		background: var(--color-superficie-2);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+	}
+
+	/* Ventana estrecha: una sola columna a todo el ancho, en el orden de
+	   los datos. La posición calculada se ignora y manda la proporción. */
+	@media (max-width: 599px) {
+		.galeria {
+			width: 100%;
+		}
+
+		.galeria-piezas {
+			display: flex;
+			flex-direction: column;
+			gap: var(--galeria-hueco);
+		}
+
+		.pieza {
+			aspect-ratio: var(--proporcion);
+		}
+	}
+</style>
