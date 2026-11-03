@@ -118,8 +118,11 @@ const portada = equivalente('/', idioma).href;
 </BaseLayout>
 
 <style>
+	/* El fondo de página, el mismo que lleva el html: en claro es
+	   --neutral-50, y si se llega desde la página oscura con atrás, funde
+	   con él en vez de aparecer de golpe. */
 	:global(body) {
-		background: var(--neutral-50);
+		background: var(--color-fondo-pagina);
 	}
 
 	.case {

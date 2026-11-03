@@ -47,6 +47,17 @@ const en = { ...textos('en').noEncontrada, portada: equivalente('/', 'en').href 
 </BaseLayout>
 
 <style>
+	/*
+	 * La 404 no reserva el hueco de la barra: es una tarjeta centrada en
+	 * una sola pantalla, sin columna que se pueda mover, y el aura es un
+	 * degradado fijo que un hueco de color liso cortaría con una franja.
+	 * Sin fondo en el html, el del body pasa al lienzo como antes.
+	 */
+	:global(html) {
+		scrollbar-gutter: auto;
+		background: none;
+	}
+
 	/* El aura va en el body para cubrir la página entera, no solo la
 	   tarjeta. */
 	:global(body) {

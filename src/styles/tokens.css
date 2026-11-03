@@ -208,6 +208,13 @@
  * página —fondo, cabecera, selector, menú, chips— los usa, así que
  * ningún componente sabe que hay tema.
  */
+/* La barra de scroll y los controles del navegador, en el tema de la
+   página: claros por defecto, oscuros con el tema oscuro. Cambian a la
+   vez que el atributo; no se pueden fundir. */
+:root {
+  color-scheme: light;
+}
+
 :root[data-tema='oscuro'] {
   color-scheme: dark;
 

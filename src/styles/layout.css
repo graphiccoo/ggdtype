@@ -51,3 +51,19 @@
 body {
   padding-bottom: var(--page-bottom);
 }
+
+/*
+ * El hueco de la barra de scroll, siempre reservado. Sin esto, una página
+ * que pasa de tener scroll a no tenerlo —al filtrar la galería, al
+ * navegar de una larga a una corta— gana o pierde el ancho de la barra, y
+ * todo lo centrado salta medio ancho de barra hacia un lado.
+ *
+ * El hueco se pinta con el fondo del html, así que el fondo de página va
+ * aquí, con el mismo token que el body: los dos funden juntos al cambiar
+ * de tema y no queda una franja de otro color a la derecha. Las páginas
+ * con otro fondo lo cambian en los dos sitios.
+ */
+html {
+  scrollbar-gutter: stable;
+  background: var(--color-fondo-pagina);
+}

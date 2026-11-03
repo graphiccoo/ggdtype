@@ -28,6 +28,12 @@
   background: var(--color-white);
 }
 
+/* El visor es blanco de borde a borde: también el hueco reservado de la
+   barra de scroll, que pinta el html (ver layout.css). */
+html:has(.vs) {
+  background: var(--color-white);
+}
+
 /* Las dos medidas del visor que no son del sistema: los 72 y 120 de las
    portadillas. En Figma viven en la colección «Visor», fuera de Spacing. */
 .vs {
