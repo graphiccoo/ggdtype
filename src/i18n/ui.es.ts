@@ -88,6 +88,12 @@ export const ui = {
 			grafico: 'Gráfico',
 			web: 'Web',
 		} satisfies Record<Categoria, string>,
+		/* Lo que se anuncia a lectores de pantalla tras pulsar un chip.
+		   {n} es el número de piezas que quedan. */
+		recuento: {
+			una: '1 pieza',
+			varias: '{n} piezas',
+		},
 	},
 	/* La página de error. Es un solo 404.html para todo el sitio: en
 	   /en/… un script cambia estos textos por los ingleses. */

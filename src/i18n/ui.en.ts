@@ -77,6 +77,10 @@ export const ui: Deep<Ui> = {
 			grafico: 'Graphic',
 			web: 'Web',
 		},
+		recuento: {
+			una: '1 piece',
+			varias: '{n} pieces',
+		},
 	},
 	noEncontrada: {
 		metaTitulo: 'Page not found · Guillermo González Delgado',

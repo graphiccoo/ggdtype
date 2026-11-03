@@ -115,6 +115,19 @@ const INMEDIATAS = 4;
 			}
 		</ul>
 	</div>
+
+	{/*
+		Cuántas piezas quedan tras pulsar un chip, para lectores de
+		pantalla. Vacío al cargar: solo habla cuando cambia el filtro.
+	*/}
+	<p
+		class="galeria-anuncio"
+		aria-live="polite"
+		data-anuncio
+		data-una={t.otrosTrabajos.recuento.una}
+		data-varias={t.otrosTrabajos.recuento.varias}
+	>
+	</p>
 </div>
 
 <style>
@@ -210,11 +223,25 @@ const INMEDIATAS = 4;
 	 * cualquier ancho sin JavaScript. El alto de cada pieza lo pone su
 	 * proporción.
 	 */
+	/*
+	 * Al filtrar, la página se acorta y se alarga de golpe. Si al
+	 * acortarse el scroll tiene que subir, Chrome lo recuerda y, al volver
+	 * a alargarse, lo devuelve abajo, aunque se esté mirando otra cosa.
+	 * Solo se evita en el elemento que hace scroll, y solo en esta página.
+	 */
+	:global(html:has([data-galeria])) {
+		overflow-anchor: none;
+	}
+
 	.galeria-lista {
 		--columna: calc((100cqi - var(--galeria-hueco)) / 2);
 
 		position: relative;
 		height: calc(var(--columna) * var(--alto-a) + var(--galeria-hueco) * var(--alto-b));
+		/* Al entrar, las piezas suben desde 16 px más abajo. Sin recorte,
+		   la última alargaría la página esos 16 px y, al fondo del todo,
+		   el scroll bajaría con ella. */
+		overflow: clip;
 	}
 
 	.pieza {
@@ -261,6 +288,15 @@ const INMEDIATAS = 4;
 		border-radius: 4px;
 		background: var(--color-superficie-2);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+	}
+
+	.galeria-anuncio {
+		position: absolute;
+		clip-path: inset(50%);
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		white-space: nowrap;
 	}
 
 	/*
