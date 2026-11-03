@@ -264,10 +264,54 @@ for (const ruta of PUBLICAS) {
 		`${ruta} → lang ${lang} · canónica y hreflang es/en/x-default${robots ? '' : ' · indexable'}${errores.length ? ' · MAL: ' + errores.join(', ') : ''}`,
 	);
 }
-{
-	const { cuerpo } = await html('/otros-trabajos');
+/*
+ * Otros trabajos: en construcción mientras su galería no tenga ninguna
+ * pieza real. Se deduce del HTML servido, no de los datos locales, para
+ * que valga igual contra un despliegue: una pieza real es una de la
+ * galería sin `data-relleno`. Sin ninguna, las dos páginas llevan noindex
+ * y quedan fuera del sitemap (más abajo); en cuanto hay una, las dos
+ * salen a la vez de las dos cosas.
+ */
+const OTROS = ['/otros-trabajos', EQUIVALENTES['/otros-trabajos']];
+const piezasDe = (cuerpo) => ({
+	reales: cuenta(cuerpo, /<li class="pieza[^"]*"(?![^>]*data-relleno)[^>]*>/g),
+	relleno: cuenta(cuerpo, /<li class="pieza[^"]*"[^>]*data-relleno[^>]*>/g),
+	hederas: /class="[^"]*\botros-hederas\b/.test(cuerpo),
+});
+const otrosEnConstruccion = (await Promise.all(OTROS.map(async (ruta) => piezasDe((await html(ruta)).cuerpo).reales))).every((n) => n === 0);
+console.log(`\nOtros trabajos — ${otrosEnConstruccion ? 'en construcción, sin piezas reales' : 'con galería publicada'}`);
+for (const ruta of OTROS) {
+	const { cuerpo } = await html(ruta);
+	const { reales, relleno, hederas } = piezasDe(cuerpo);
 	const robots = cuerpo.match(/<meta name="robots" content="([^"]+)"/)?.[1];
-	linea(robots === 'noindex', `/otros-trabajos → robots ${robots ?? '(ninguno)'} — sigue fuera del índice`);
+	linea(
+		otrosEnConstruccion ? robots === 'noindex' : !robots,
+		`${ruta} → robots ${robots ?? '(ninguno)'} — ${otrosEnConstruccion ? 'fuera del índice mientras no haya piezas' : 'indexable, con piezas'}`,
+	);
+	/* Lo que se pinta: con piezas, la galería; sin ellas, el relleno en
+	   desarrollo y las hederas en producción. El relleno no puede llegar
+	   nunca a un build. */
+	const bien = esDev
+		? reales > 0 ? relleno === 0 && !hederas : relleno === 12 && !hederas
+		: relleno === 0 && (reales > 0 ? !hederas : hederas);
+	linea(
+		bien,
+		`${ruta} → ${reales} pieza(s) reales, ${relleno} de relleno, ${hederas ? 'con' : 'sin'} hederas${esDev ? ' (dev)' : ''}${bien ? '' : ` · se esperaba ${esDev ? (reales ? 'solo las reales' : '12 de relleno') : reales ? 'galería sin relleno' : 'hederas y nada de relleno'}`}`,
+	);
+}
+
+/*
+ * Tema de página: solo otros trabajos es oscura, y el atributo tiene que
+ * venir en el <html> del servidor —si lo pusiera un script, la carga
+ * directa pintaría al menos un fotograma en claro—. Ninguna otra lo lleva.
+ */
+console.log('\nTema oscuro desde el servidor');
+for (const ruta of [...PAGINAS.es, ...PAGINAS.en]) {
+	const { cuerpo } = await html(ruta);
+	const raiz = cuerpo.match(/<html\b[^>]*>/)?.[0] ?? '';
+	const tema = raiz.match(/\bdata-tema="([^"]*)"/)?.[1];
+	const esperado = OTROS.includes(ruta) ? 'oscuro' : undefined;
+	linea(tema === esperado, `${ruta} → ${tema ? `<html data-tema="${tema}">` : 'sin tema (claro)'}${tema === esperado ? '' : ` · se esperaba ${esperado ?? 'ninguno'}`}`);
 }
 /* El visor: fuera del índice, pero sus enlaces se siguen, como en otros
    trabajos. El flag es otro (sinIndexar) y el resultado, el mismo. */
@@ -303,8 +347,15 @@ console.log('\nSitemap');
 				alternas['x-default'] === SITIO + EQUIVALENTES[es];
 			linea(bien, `${ruta} → ${entrada ? 'listado, con es/en/x-default' : 'FALTA'}${entrada && !bien ? ' · alternativas MAL' : ''}`);
 		}
-		const fuera = locs.filter((loc) => /otros-trabajos|other-work/.test(loc ?? ''));
-		linea(fuera.length === 0, `/otros-trabajos y /en/other-work → ${fuera.length ? 'LISTADOS: ' + fuera.join(', ') : 'fuera'}`);
+		/* Juntas con el noindex: fuera las dos mientras no haya piezas,
+		   dentro las dos, con sus alternativas, en cuanto las hay. */
+		const otros = locs.filter((loc) => /otros-trabajos|other-work/.test(loc ?? ''));
+		if (otrosEnConstruccion) {
+			linea(otros.length === 0, `/otros-trabajos y /en/other-work → ${otros.length ? 'LISTADOS: ' + otros.join(', ') : 'fuera, en construcción'}`);
+		} else {
+			const listadas = OTROS.every((ruta) => locs.includes(SITIO + ruta));
+			linea(listadas && otros.length === 2, `/otros-trabajos y /en/other-work → ${listadas ? 'listadas' : 'FALTAN'} (${otros.join(', ') || 'ninguna'})`);
+		}
 		const visor = locs.filter((loc) => /\/casos\/pronto\/sistema|\/cases\/pronto\/system/.test(loc ?? ''));
 		linea(visor.length === 0, `${Object.values(VISOR).join(' y ')} → ${visor.length ? 'LISTADOS: ' + visor.join(', ') : 'fuera'}`);
 		const sinWww = locs.filter((loc) => !loc?.startsWith(`${SITIO}/`));
