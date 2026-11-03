@@ -2,11 +2,15 @@
 /*
  * Galería de otros trabajos: imágenes sin texto en dos columnas.
  *
+ * Los chips se quedan en la columna de la página; las piezas toman el
+ * ancho de los artefactos de los casos y se salen de ella centradas en su
+ * eje, como una figura de caso (--width-artifact y --desborde-artefacto).
+ *
  * Llega del servidor ya repartida (lib/galeria.ts): cada pieza lleva en
- * su `style` la columna y la fila en que empieza y cuántas ocupa, sobre
- * una retícula de filas de 1 px. El orden del HTML es el de los datos, así
- * que el de lectura también, y en una sola columna basta con soltar la
- * retícula.
+ * su `style` su columna y dónde empieza, como múltiplos del ancho de
+ * columna y del hueco, y el CSS lo resuelve con el ancho que haya. El
+ * orden del HTML es el de los datos, así que el de lectura también, y en
+ * una sola columna basta con soltar las posiciones.
  *
  * Las piezas no son enlaces ni botones: no hay ampliación al hacer clic.
  */
@@ -15,7 +19,8 @@ import { CATEGORIAS } from '../data/otros-trabajos';
 import type { Idioma } from '../i18n/idiomas';
 import { textos } from '../i18n/t';
 import type { ElementoGaleria } from '../lib/galeria-piezas';
-import { COLUMNA, DOBLE, estiloDe, repartir } from '../lib/galeria';
+import { columnaDe, enLinea, propiedadesLista, propiedadesPieza, repartir } from '../lib/galeria';
+import { ANCHO_ARTEFACTO } from '../lib/tokens';
 
 interface Props {
 	elementos: ElementoGaleria[];
@@ -29,21 +34,30 @@ const t = textos(idioma);
    categorías, y «Todo» delante. */
 const categorias = CATEGORIAS.filter((categoria) => elementos.some((e) => e.categoria === categoria));
 
-const colocaciones = repartir(elementos.map(({ ancho, alto, doble }) => ({ ancho, alto, doble })));
+/* El reparto con el ancho completo: 710 de galería, columnas de 349. A
+   otros anchos las posiciones escalan solas (ver lib/galeria.ts). */
+const COLUMNA = columnaDe(ANCHO_ARTEFACTO);
+const { colocaciones, alto } = repartir(elementos, COLUMNA);
 
-/* Lo que mide cada pieza en pantalla: la columna o las dos, y con marco,
-   el 78 % de eso. Por debajo de 600 px, la columna de contenido entera,
-   que es la ventana menos los 24 px de margen de cada lado. */
+/*
+ * Lo que mide cada pieza en pantalla, para `sizes`. Por encima de 760 px,
+ * la columna o el ancho completo. Entre 540 y 760, la galería ocupa la
+ * columna de contenido (la ventana menos 24 px por lado) y cada columna
+ * la mitad menos el hueco. Por debajo de 540, una sola columna. Con
+ * marco, el 78 % de todo eso.
+ */
 const MARCO = 0.78;
 const tamanos = ({ doble, marco }: ElementoGaleria) => {
-	const escala = marco ? MARCO : 1;
-	const movil = marco ? `calc((100vw - 48px) * ${MARCO})` : 'calc(100vw - 48px)';
-	return `(max-width: 599px) ${movil}, ${Math.round((doble ? DOBLE : COLUMNA) * escala)}px`;
+	const escala = (valor: string) => (marco ? `calc((${valor}) * ${MARCO})` : `calc(${valor})`);
+	const ancho = Math.round((doble ? ANCHO_ARTEFACTO : COLUMNA) * (marco ? MARCO : 1));
+	return doble
+		? `(max-width: 760px) ${escala('100vw - 48px')}, ${ancho}px`
+		: `(max-width: 539px) ${escala('100vw - 48px')}, (max-width: 760px) ${escala('50vw - 30px')}, ${ancho}px`;
 };
 
-/* La columna y las dos, a 1x y a 2x. Astro no amplía: si la imagen es
-   más pequeña, se queda en las que quepan. */
-const ANCHOS = [COLUMNA, DOBLE, COLUMNA * 2, DOBLE * 2];
+/* La columna y el ancho completo, a 1x y a 2x. Astro no amplía: si la
+   imagen es más pequeña, se queda en los que quepan. */
+const ANCHOS = [COLUMNA, ANCHO_ARTEFACTO, COLUMNA * 2, ANCHO_ARTEFACTO * 2];
 
 /* Lo que se ve sin desplazar: carga inmediata. El resto, al acercarse. */
 const INMEDIATAS = 4;
@@ -68,50 +82,48 @@ const INMEDIATAS = 4;
 		}
 	</div>
 
-	<ul class="galeria-piezas">
-		{
-			elementos.map((elemento, i) => (
-				<li
-					class:list={['pieza', elemento.marco && 'pieza--marco']}
-					style={`${estiloDe(colocaciones[i])}; --proporcion: ${elemento.ancho} / ${elemento.alto}`}
-					data-categoria={elemento.categoria}
-					data-ancho={elemento.ancho}
-					data-alto={elemento.alto}
-					data-doble={elemento.doble ? '' : undefined}
-					data-relleno={elemento.imagen ? undefined : ''}
-					aria-hidden={elemento.imagen ? undefined : 'true'}
-				>
-					{elemento.imagen ? (
-						<Image
-							class="pieza-imagen"
-							src={elemento.imagen}
-							alt={elemento.alt[idioma]}
-							format="webp"
-							widths={ANCHOS}
-							sizes={tamanos(elemento)}
-							loading={i < INMEDIATAS ? 'eager' : 'lazy'}
-							decoding="async"
-						/>
-					) : (
-						<span class="pieza-imagen" />
-					)}
-				</li>
-			))
-		}
-	</ul>
+	<div class="galeria-piezas">
+		<ul class="galeria-lista" style={enLinea(propiedadesLista(alto))}>
+			{
+				elementos.map((elemento, i) => (
+					<li
+						class:list={['pieza', elemento.marco && 'pieza--marco']}
+						style={`${enLinea(propiedadesPieza(colocaciones[i]))}; --proporcion: ${elemento.ancho} / ${elemento.alto}`}
+						data-categoria={elemento.categoria}
+						data-ancho={elemento.ancho}
+						data-alto={elemento.alto}
+						data-doble={elemento.doble ? '' : undefined}
+						data-relleno={elemento.imagen ? undefined : ''}
+						aria-hidden={elemento.imagen ? undefined : 'true'}
+					>
+						{elemento.imagen ? (
+							<Image
+								class="pieza-imagen"
+								src={elemento.imagen}
+								alt={elemento.alt[idioma]}
+								format="webp"
+								widths={ANCHOS}
+								sizes={tamanos(elemento)}
+								loading={i < INMEDIATAS ? 'eager' : 'lazy'}
+								decoding="async"
+							/>
+						) : (
+							<span class="pieza-imagen" />
+						)}
+					</li>
+				))
+			}
+		</ul>
+	</div>
 </div>
 
 <style>
-	/* Las medidas del frame: dos columnas de 258 con 12 entre ellas. Son
-	   las de lib/galeria.ts, que coloca las piezas con ellas. */
+	/* Chips y piezas, uno encima de otro. La caja es la de la columna de
+	   la página: los chips se alinean con el menú. */
 	.galeria {
-		--galeria-columna: 258px;
-		--galeria-hueco: 12px;
-
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
-		width: calc(var(--galeria-columna) * 2 + var(--galeria-hueco));
 	}
 
 	.galeria-filtros {
@@ -167,24 +179,58 @@ const INMEDIATAS = 4;
 	}
 
 	/*
-	 * Retícula de filas de 1 px: cada pieza dice en qué fila empieza y
-	 * cuántas ocupa, así que el hueco vertical entre piezas va ya en esas
-	 * cuentas y aquí solo hay hueco entre columnas.
+	 * Las piezas: el ancho de los artefactos de los casos, saliéndose de la
+	 * columna de texto lo mismo por cada lado. Es el contenedor de
+	 * consulta de lo de dentro: el ancho de columna sale de su ancho.
 	 */
 	.galeria-piezas {
-		display: grid;
-		grid-template-columns: repeat(2, var(--galeria-columna));
-		grid-auto-rows: 1px;
-		column-gap: var(--galeria-hueco);
+		/* El mismo que HUECO en lib/galeria.ts. */
+		--galeria-hueco: 12px;
+
+		container-type: inline-size;
+		width: var(--width-artifact);
+		margin-inline: var(--desborde-artefacto);
+	}
+
+	/* Cuando no cabe, como las figuras de los casos: la columna de texto
+	   ya ocupa la ventana menos su margen, y la galería se ajusta a ella
+	   sin pasar del ancho de los artefactos. */
+	@media (max-width: 760px) {
+		.galeria-piezas {
+			width: auto;
+			max-width: var(--width-artifact);
+			margin-inline: 0;
+		}
+	}
+
+	/*
+	 * Las dos columnas. Cada distancia vertical llega del servidor como
+	 * `columna × a + hueco × b` (lib/galeria.ts) y aquí se resuelve con el
+	 * ancho de columna de este momento, así que el reparto vale a
+	 * cualquier ancho sin JavaScript. El alto de cada pieza lo pone su
+	 * proporción.
+	 */
+	.galeria-lista {
+		--columna: calc((100cqi - var(--galeria-hueco)) / 2);
+
+		position: relative;
+		height: calc(var(--columna) * var(--alto-a) + var(--galeria-hueco) * var(--alto-b));
 	}
 
 	.pieza {
-		grid-column: var(--columna);
-		grid-row: var(--fila) / span var(--filas);
+		position: absolute;
+		top: calc(var(--columna) * var(--ya) + var(--galeria-hueco) * var(--yb));
+		left: calc((var(--columna) + var(--galeria-hueco)) * var(--x));
+		width: var(--columna);
+		aspect-ratio: var(--proporcion);
 		overflow: hidden;
 		border-radius: 8px;
 		/* Lo que se ve mientras la imagen llega, y el bloque de relleno. */
 		background: var(--color-superficie-2);
+	}
+
+	.pieza[data-doble] {
+		width: 100%;
 	}
 
 	/* El filtro las saca con `hidden`, y el `display` del marco ganaría. */
@@ -217,28 +263,31 @@ const INMEDIATAS = 4;
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 	}
 
-	/* Ventana estrecha: una sola columna a todo el ancho, en el orden de
-	   los datos. La posición calculada se ignora y manda la proporción. */
-	@media (max-width: 599px) {
-		.galeria {
-			width: 100%;
-		}
-
-		.galeria-piezas {
+	/*
+	 * Una sola columna cuando cada una bajaría de 240 px: 2 × 240 + 12 =
+	 * 492 de galería, que es una ventana de 540 (492 + 24 + 24). Todo el
+	 * ancho, en el orden de los datos; las posiciones calculadas se
+	 * ignoran y manda la proporción.
+	 */
+	@container (width < 492px) {
+		.galeria-lista {
 			display: flex;
 			flex-direction: column;
 			gap: var(--galeria-hueco);
+			height: auto;
 		}
 
 		.pieza {
-			aspect-ratio: var(--proporcion);
+			position: static;
+			width: auto;
 		}
 	}
 </style>
 
 <script>
-	import { montarGaleria } from '../scripts/galeria';
+	import { montarGaleria, desmontarGaleria } from '../scripts/galeria';
 	import { alCargarPagina } from '../scripts/al-cargar-pagina';
 
 	alCargarPagina('__ggdGaleria', montarGaleria);
+	document.addEventListener('astro:before-swap', desmontarGaleria);
 </script>
