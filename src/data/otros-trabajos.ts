@@ -30,7 +30,64 @@ export interface Pieza {
 	ancho?: 'doble';
 }
 
-export const piezas: Pieza[] = [];
+export const piezas: Pieza[] = [
+	{
+		archivo: 'venus-areia-bocetos.png',
+		categoria: 'tipografia',
+		alt: {
+			es: 'Bocetos de lettering en blanco sobre negro: «Venus» en cursiva y cinco versiones de «Areia» en mayúsculas.',
+			en: 'Lettering sketches in white on black: Venus in script and five versions of Areia in capitals.',
+		},
+	},
+	{
+		archivo: 'samurai-logotipo.png',
+		categoria: 'marca',
+		alt: {
+			es: 'Logotipo de Samuraï en blanco sobre negro, en mayúsculas con remates y rombos sobre la Ï.',
+			en: 'Samuraï logotype in white on black, in serif capitals with diamond-shaped dots over the Ï.',
+		},
+	},
+	{
+		archivo: 'venus-areia-logotipo.png',
+		categoria: 'marca',
+		alt: {
+			es: 'Logotipo de Venus Areia en blanco sobre negro, con remates finos y la U y la S enlazadas.',
+			en: 'Venus Areia logotype in white on black, with fine serifs and a linked U and S.',
+		},
+	},
+	{
+		archivo: 'samurai-bombo-retrato.png',
+		categoria: 'marca',
+		alt: {
+			es: 'Díptico: el logotipo de Samuraï en el parche rojo y naranja de un bombo y, al lado, el retrato de una mujer con una flor naranja y el logotipo en vertical.',
+			en: 'Diptych: the Samuraï logotype on the red and orange head of a bass drum and, next to it, a portrait of a woman holding an orange flower with the logotype set vertically.',
+		},
+	},
+	{
+		archivo: 'la-mulligang.jpg',
+		categoria: 'grafico',
+		alt: {
+			es: 'Ilustración de un desierto bajo un cielo lleno de planetas naranjas, con figuras encapuchadas de espaldas y el título «La Mulligang» en letras azules.',
+			en: 'Illustration of a desert under a sky full of orange planets, with hooded figures seen from behind and the title La Mulligang in blue letters.',
+		},
+	},
+	{
+		archivo: 'venus-areia-metro.png',
+		categoria: 'marca',
+		alt: {
+			es: 'Persona con vestido y guantes largos rojos haciéndose un selfi en un andén de metro, con el logotipo de Venus Areia superpuesto en blanco.',
+			en: 'Person in a red dress and long red gloves taking a selfie on a metro platform, with the Venus Areia logotype overlaid in white.',
+		},
+	},
+	{
+		archivo: 'samurai-bocetos.png',
+		categoria: 'tipografia',
+		alt: {
+			es: 'Nueve bocetos a lápiz del logotipo de Samuraï en dos columnas, con variaciones de remates, inclinación y caja baja.',
+			en: 'Nine pencil sketches of the Samuraï logotype in two columns, with variations in serifs, slant and lowercase.',
+		},
+	},
+];
 
 /*
  * Mientras no haya ninguna pieza real, la sección sigue en construcción:
