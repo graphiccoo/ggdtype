@@ -2,9 +2,10 @@
 /*
  * Pie del sitio: contacto, colofón y la firma con «Volver arriba».
  *
- * Va en todas las páginas menos la 404, detrás del <main> o del <article>
- * y en la columna de texto, así que es el `contentinfo` de la página y
- * se alinea con lo de encima. No es parte de la cabecera persistida: se
+ * Va en los cuatro casos y en otros trabajos, detrás del <article> o del
+ * <main> y en la columna de texto, así que es el `contentinfo` de la
+ * página y se alinea con lo de encima. Ni en la portada, ni en Sobre mí
+ * (que tiene su propio bloque de contacto), ni en la 404. No es parte de la cabecera persistida: se
  * cambia con cada página y entra con el reveal, después del contenido.
  * Sin línea encima: separa el margen.
  *
@@ -38,7 +39,7 @@ const t = textos(Astro.url);
 		display: flex;
 		flex-direction: column;
 		gap: 32px;
-		padding-block: 96px 48px;
+		padding-block: 160px 96px;
 		color: var(--color-texto-secundario);
 	}
 

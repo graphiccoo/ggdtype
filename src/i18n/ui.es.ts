@@ -44,7 +44,7 @@ export const ui = {
 		cv: 'Mi CV',
 		cvDescarga: 'Descargar mi CV (PDF)',
 	},
-	/* El pie de todas las páginas menos la 404. */
+	/* El pie de los casos y de otros trabajos. */
 	pie: {
 		colofonTipografia: 'Tipografía: Geist y Source Serif 4.',
 		colofonHechura: 'Diseñada en Figma y construida en código con Claude Code.',

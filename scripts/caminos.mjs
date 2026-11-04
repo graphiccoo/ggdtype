@@ -324,13 +324,14 @@ for (const ruta of Object.values(VISOR)) {
 }
 
 /*
- * El pie del sitio: en cada página pública, una sola vez y fuera del
- * <main> o del <article> (es el contentinfo de la página), con los tres
- * enlaces de contacto y el CV del idioma, y un «Volver arriba» que es un
- * ancla a un #top que existe. En la 404, no.
+ * El pie del sitio: en los casos y en otros trabajos, una sola vez y
+ * fuera del <article> o del <main> (es el contentinfo de la página), con
+ * los tres enlaces de contacto y el CV del idioma, y un «Volver arriba»
+ * que es un ancla a un #top que existe. En la portada, en Sobre mí (que
+ * tiene su propio bloque de contacto) y en la 404, no.
  */
 console.log('\nPie del sitio');
-const CON_PIE = [...PUBLICAS, ...OTROS];
+const CON_PIE = [...CASOS, ...OTROS];
 const CORREO = 'mailto:graphiccoo@gmail.com';
 const LINKEDIN = 'https://www.linkedin.com/in/guillermo-gonzalez-delgado-ggdtype/';
 const PIES = /<footer\b[^>]*class="[^"]*\bpie-sitio\b[^"]*"[^>]*>([\s\S]*?)<\/footer>/g;
@@ -357,9 +358,9 @@ for (const ruta of CON_PIE) {
 		`${ruta} → pie tras el ${cuerpo.slice(cierre + 2, cierre + 6) === 'main' ? '<main>' : '<article>'}${fuera ? '' : ' · DENTRO'} · correo, LinkedIn y ${cv} (${cvEstado})${enlaces ? '' : ' · ENLACES MAL'} · ancla a #top${arriba ? '' : ' · SIN DESTINO'}${texto ? '' : ' · IDIOMA MAL'}`,
 	);
 }
-for (const ruta of Object.keys(INEXISTENTES)) {
+for (const ruta of [...PUBLICAS.filter((r) => !CON_PIE.includes(r)), ...Object.keys(INEXISTENTES)]) {
 	const { cuerpo } = await html(ruta);
-	linea(!PIES.test(cuerpo), `${ruta} (404) → sin pie`);
+	linea(!PIES.test(cuerpo), `${ruta}${ruta in INEXISTENTES ? ' (404)' : ''} → sin pie`);
 	PIES.lastIndex = 0;
 }
 
