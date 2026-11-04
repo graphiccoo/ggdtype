@@ -1,11 +1,16 @@
 ---
 /*
- * Correo, LinkedIn y el CV del idioma de la página, en fila. Los usa el
- * pie del sitio.
+ * Correo, LinkedIn y el CV del idioma de la página. En columna en Sobre
+ * mí y en fila en el pie del sitio; el resto, idéntico.
  */
 import { idiomaDe } from '../i18n/idiomas';
 import { textos } from '../i18n/t';
 
+interface Props {
+	disposicion: 'columna' | 'fila';
+}
+
+const { disposicion } = Astro.props;
 const idioma = idiomaDe(Astro.url);
 const t = textos(idioma);
 
@@ -31,16 +36,16 @@ const contacto: {
 	/* Descarga, no navegación: ni pestaña nueva ni flecha de salida. El
 	   texto accesible dice lo que el visible calla, que es un PDF. */
 	{
-		texto: t.pie.cv,
+		texto: t.sobreMi.cv,
 		href: `/cv/${archivoCv}`,
 		externo: false,
 		descarga: archivoCv,
-		etiqueta: t.pie.cvDescarga,
+		etiqueta: t.sobreMi.cvDescarga,
 	},
 ];
 ---
 
-<ul class="enlaces-contacto">
+<ul class:list={['enlaces-contacto', `enlaces-contacto--${disposicion}`]}>
 	{
 		contacto.map((enlace) => (
 			<li>
@@ -85,18 +90,30 @@ const contacto: {
 <style>
 	.enlaces-contacto {
 		display: flex;
+	}
+
+	.enlaces-contacto--columna {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+	}
+
+	.enlaces-contacto--fila {
 		flex-wrap: wrap;
 		gap: 24px;
 	}
 
-	/* 2 px arriba y abajo: la fila mide 24, lo que el icono pide. */
 	.enlace-contacto {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		padding-block: 2px;
 		color: var(--color-texto);
 		text-decoration: none;
+	}
+
+	/* En fila, 2 px arriba y abajo, como en el frame del pie. */
+	.enlaces-contacto--fila .enlace-contacto {
+		padding-block: 2px;
 	}
 
 	.enlace-contacto:hover,

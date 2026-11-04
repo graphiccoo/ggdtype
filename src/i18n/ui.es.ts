@@ -40,11 +40,12 @@ export const ui = {
 		metaTitulo: 'Sobre mí · Guillermo González Delgado',
 		metaDescripcion:
 			'Diseñador de producto en Madrid. Sistemas B2B complejos, design systems y prototipado en código con IA.',
+		contacto: 'Contáctame',
+		cv: 'Mi CV',
+		cvDescarga: 'Descargar mi CV (PDF)',
 	},
 	/* El pie de todas las páginas menos la 404. */
 	pie: {
-		cv: 'Mi CV',
-		cvDescarga: 'Descargar mi CV (PDF)',
 		colofonTipografia: 'Tipografía: Geist y Source Serif 4.',
 		colofonHechura: 'Diseñada en Figma y construida en código con Claude Code.',
 		firma: '© 2026 · Madrid',

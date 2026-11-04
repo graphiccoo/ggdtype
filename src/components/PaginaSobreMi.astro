@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CabeceraSitio from './CabeceraSitio.astro';
-import PieSitio from './PieSitio.astro';
+import EnlacesContacto from './EnlacesContacto.astro';
 import { idiomaDe } from '../i18n/idiomas';
 import { textos } from '../i18n/t';
 
@@ -16,7 +16,7 @@ const t = textos(idioma);
 ---
 
 <BaseLayout title={t.sobreMi.metaTitulo} description={t.sobreMi.metaDescripcion}>
-	<main class="about col-text" id="top" data-principio>
+	<main class="about col-text">
 		<CabeceraSitio />
 
 		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
@@ -26,10 +26,13 @@ const t = textos(idioma);
 			<div class="about-cuerpo body-ui">
 				{parrafos.map((parrafo) => <p>{parrafo}</p>)}
 			</div>
+
+			<div class="about-contacto">
+				<p class="caption about-contacto-etiqueta">{t.sobreMi.contacto}</p>
+				<EnlacesContacto disposicion="columna" />
+			</div>
 		</div>
 	</main>
-
-	<PieSitio />
 </BaseLayout>
 
 <style>
@@ -58,5 +61,15 @@ const t = textos(idioma);
 		display: flex;
 		flex-direction: column;
 		gap: 40px;
+	}
+
+	.about-contacto {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.about-contacto-etiqueta {
+		color: var(--neutral-500);
 	}
 </style>

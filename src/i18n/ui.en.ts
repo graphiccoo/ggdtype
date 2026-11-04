@@ -33,10 +33,11 @@ export const ui: Deep<Ui> = {
 		metaTitulo: 'About · Guillermo González Delgado',
 		metaDescripcion:
 			'Product designer based in Madrid. Complex B2B systems, design systems and AI-assisted code prototyping.',
-	},
-	pie: {
+		contacto: 'Get in touch',
 		cv: 'My CV',
 		cvDescarga: 'Download my CV (PDF)',
+	},
+	pie: {
 		colofonTipografia: 'Typefaces: Geist and Source Serif 4.',
 		colofonHechura: 'Designed in Figma and built in code with Claude Code.',
 		firma: '© 2026 · Madrid',
