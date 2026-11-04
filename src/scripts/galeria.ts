@@ -21,10 +21,10 @@ import { columnaDe, propiedadesLista, propiedadesPieza, repartir } from '../lib/
  *  3. entrada: lo que queda sube 16 px con un fundido, escalonado de
  *     arriba abajo según dónde ha caído cada pieza en pantalla. Solo lo
  *     que está en la ventana o justo debajo; lo demás ya está en su sitio.
- * La duración y la curva de la entrada son las del reveal de la carga
- * (--reveal-duration, --reveal-easing), leídas del CSS. Cada clic cancela
- * lo que haya en curso y sale desde la opacidad que tenga cada pieza en
- * ese momento. Las entradas no se quedan pegadas al terminar (sin `fill`
+ * La entrada es algo más larga que el reveal de la carga (420 ms) y con
+ * una curva que frena más al final: el movimiento se posa en vez de
+ * llegar. Cada clic cancela lo que haya en curso y sale desde la opacidad
+ * que tenga cada pieza en ese momento. Las entradas no se quedan pegadas al terminar (sin `fill`
  * hacia delante): cancelar una deja la pieza en su estado final, así que
  * nada puede quedarse a medio fundir. Con movimiento reducido, el cambio
  * es instantáneo. Al cargar no se anima nada: ya está el reveal.
@@ -36,6 +36,8 @@ import { columnaDe, propiedadesLista, propiedadesPieza, repartir } from '../lib/
 const PARAMETRO = 'c';
 
 const SALIDA = 150;
+const ENTRADA = 560;
+const CURVA_ENTRADA = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const DESPLAZAMIENTO = 16;
 const PASO = 50;
 const TOPE = 300;
@@ -44,12 +46,6 @@ const MARGEN_ENTRADA = 0.25;
 
 const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/* Milisegundos de un token de duración del CSS ('420ms' o '0.42s'). */
-function ms(valor: string, porDefecto: number) {
-	const numero = parseFloat(valor);
-	if (Number.isNaN(numero)) return porDefecto;
-	return valor.trim().endsWith('ms') ? numero : numero * 1000;
-}
 
 let observador: ResizeObserver | null = null;
 
@@ -115,9 +111,6 @@ export function montarGaleria() {
 	/* Lo que queda a la vista y cerca, de arriba abajo en pantalla (a
 	   igual altura, de izquierda a derecha), cada una con su retraso. */
 	function entrar() {
-		const raiz = getComputedStyle(document.documentElement);
-		const duracion = ms(raiz.getPropertyValue('--reveal-duration'), 420);
-		const curva = raiz.getPropertyValue('--reveal-easing').trim() || 'ease';
 		const limite = window.innerHeight * (1 + MARGEN_ENTRADA);
 
 		animaciones = piezas
@@ -131,7 +124,7 @@ export function montarGaleria() {
 						{ opacity: 0, transform: `translateY(${DESPLAZAMIENTO}px)` },
 						{ opacity: 1, transform: 'none' },
 					],
-					{ duration: duracion, easing: curva, delay: Math.min(i * PASO, TOPE), fill: 'backwards' },
+					{ duration: ENTRADA, easing: CURVA_ENTRADA, delay: Math.min(i * PASO, TOPE), fill: 'backwards' },
 				),
 			);
 	}
