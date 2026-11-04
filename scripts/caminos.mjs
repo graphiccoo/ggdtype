@@ -139,8 +139,10 @@ const esDeIdioma = (ruta, idioma) =>
 const enlacesDe = (cuerpo) =>
 	[...cuerpo.matchAll(/<a\b[^>]*?href="([^"]+)"/g)]
 		.map((m) => m[1])
-		/* Anclas, correo y enlaces externos no cambian de idioma. */
-		.filter((href) => href.startsWith('/') && !href.startsWith('//'))
+		/* Anclas, correo y enlaces externos no cambian de idioma. Los CV
+		   tampoco: son archivos, no páginas, y que cada idioma enlace el
+		   suyo lo comprueba la sección del pie. */
+		.filter((href) => href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/cv/'))
 		.map((href) => href.split('#')[0].split('?')[0])
 		.filter(Boolean);
 
@@ -319,6 +321,46 @@ for (const ruta of Object.values(VISOR)) {
 	const { cuerpo } = await html(ruta);
 	const robots = cuerpo.match(/<meta name="robots" content="([^"]+)"/)?.[1];
 	linea(robots === 'noindex', `${ruta} → robots ${robots ?? '(ninguno)'} — fuera del índice, enlaces seguidos`);
+}
+
+/*
+ * El pie del sitio: en cada página pública, una sola vez y fuera del
+ * <main> o del <article> (es el contentinfo de la página), con los tres
+ * enlaces de contacto y el CV del idioma, y un «Volver arriba» que es un
+ * ancla a un #top que existe. En la 404, no.
+ */
+console.log('\nPie del sitio');
+const CON_PIE = [...PUBLICAS, ...OTROS];
+const CORREO = 'mailto:graphiccoo@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/guillermo-gonzalez-delgado-ggdtype/';
+const PIES = /<footer\b[^>]*class="[^"]*\bpie-sitio\b[^"]*"[^>]*>([\s\S]*?)<\/footer>/g;
+for (const ruta of CON_PIE) {
+	const { cuerpo } = await html(ruta);
+	const idioma = esDeIdioma(ruta, 'en') ? 'en' : 'es';
+	const pies = [...cuerpo.matchAll(PIES)];
+	if (pies.length !== 1) {
+		linea(false, `${ruta} → ${pies.length} pies · se esperaba uno`);
+		continue;
+	}
+	const [{ 1: dentro, index }] = pies;
+	const cierre = Math.max(cuerpo.lastIndexOf('</main>', index), cuerpo.lastIndexOf('</article>', index));
+	const fuera = cierre !== -1 && !/<(main|article)\b/.test(cuerpo.slice(cierre, index));
+	const hrefs = [...dentro.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
+	const conHref = (h) => hrefs.find((a) => a.includes(`href="${h}"`));
+	const cv = `/cv/CV_Guillermo_Gonzalez_Delgado_${idioma.toUpperCase()}.pdf`;
+	const cvEstado = (await fetch(base + cv, { method: 'HEAD' })).status;
+	const enlaces = !!conHref(CORREO) && /target="_blank"/.test(conHref(LINKEDIN) ?? '') && /\bdownload=/.test(conHref(cv) ?? '') && cvEstado === 200;
+	const arriba = /href="#top"/.test(conHref('#top') ?? '') && /\bid="top"/.test(cuerpo);
+	const texto = dentro.includes(idioma === 'en' ? 'Back to top' : 'Volver arriba');
+	linea(
+		fuera && enlaces && arriba && texto,
+		`${ruta} → pie tras el ${cuerpo.slice(cierre + 2, cierre + 6) === 'main' ? '<main>' : '<article>'}${fuera ? '' : ' · DENTRO'} · correo, LinkedIn y ${cv} (${cvEstado})${enlaces ? '' : ' · ENLACES MAL'} · ancla a #top${arriba ? '' : ' · SIN DESTINO'}${texto ? '' : ' · IDIOMA MAL'}`,
+	);
+}
+for (const ruta of Object.keys(INEXISTENTES)) {
+	const { cuerpo } = await html(ruta);
+	linea(!PIES.test(cuerpo), `${ruta} (404) → sin pie`);
+	PIES.lastIndex = 0;
 }
 
 console.log('\nSitemap');

@@ -67,3 +67,9 @@ html {
   scrollbar-gutter: stable;
   background: var(--color-fondo-pagina);
 }
+
+/* El principio de cada página: donde dejan el foco los enlaces de volver
+   arriba. Lo recibe por script, no es un control: sin anillo. */
+[data-principio]:focus {
+  outline: none;
+}

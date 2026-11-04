@@ -2,6 +2,7 @@
 import '../styles/caso.css';
 import BaseLayout from './BaseLayout.astro';
 import ExpandOverlay from '../components/ExpandOverlay.astro';
+import PieSitio from '../components/PieSitio.astro';
 import VisorPdf from '../components/VisorPdf.astro';
 import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
@@ -59,9 +60,9 @@ const portada = equivalente('/', idioma).href;
 
 					<div class="case-headings">
 						<div class="case-titles">
-							{/* Enfocable solo por script: es donde deja el foco el botón de
-							    volver arriba. */}
-							<h1 class="h4 case-titulo" tabindex="-1">{title}</h1>
+							{/* Enfocable solo por script: es donde dejan el foco el botón de
+							    volver arriba y el del pie. */}
+							<h1 class="h4 case-titulo" tabindex="-1" data-principio>{title}</h1>
 							<p class="lead case-year">{year}</p>
 						</div>
 						<ul class="case-meta">
@@ -112,6 +113,8 @@ const portada = equivalente('/', idioma).href;
 		</div>
 	</article>
 
+	<PieSitio />
+
 	<!-- Uno solo por página: lo comparten todos los artefactos ampliables. -->
 	<ExpandOverlay />
 	<VisorPdf />
@@ -125,8 +128,9 @@ const portada = equivalente('/', idioma).href;
 		background: var(--color-fondo-pagina);
 	}
 
+	/* Abajo, el aire lo pone el pie. */
 	.case {
-		padding-block: var(--page-top) 88px;
+		padding-top: var(--page-top);
 	}
 
 	.case-column {

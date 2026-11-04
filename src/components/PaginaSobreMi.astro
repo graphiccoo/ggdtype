@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CabeceraSitio from './CabeceraSitio.astro';
+import PieSitio from './PieSitio.astro';
 import { idiomaDe } from '../i18n/idiomas';
 import { textos } from '../i18n/t';
 
@@ -45,7 +46,7 @@ const contacto: {
 ---
 
 <BaseLayout title={t.sobreMi.metaTitulo} description={t.sobreMi.metaDescripcion}>
-	<main class="about col-text">
+	<main class="about col-text" id="top" data-principio>
 		<CabeceraSitio />
 
 		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
@@ -102,6 +103,8 @@ const contacto: {
 			</div>
 		</div>
 	</main>
+
+	<PieSitio />
 </BaseLayout>
 
 <style>

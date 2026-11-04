@@ -1,0 +1,102 @@
+---
+/*
+ * Pie del sitio: contacto, colofón y la firma con «Volver arriba».
+ *
+ * Va en todas las páginas menos la 404, detrás del <main> o del <article>
+ * y en la columna de texto, así que es el `contentinfo` de la página y
+ * se alinea con lo de encima. No es parte de la cabecera persistida: se
+ * cambia con cada página y entra con el reveal, después del contenido.
+ * Sin línea encima: separa el margen.
+ *
+ * «Volver arriba» es un ancla a #top, el principio de cada página, y sin
+ * JavaScript funciona como tal y se ve siempre. Con él, sube con
+ * recorrido (de golpe con movimiento reducido), deja el foco arriba y
+ * solo se muestra si la página mide más de dos ventanas.
+ */
+import EnlacesContacto from './EnlacesContacto.astro';
+import { textos } from '../i18n/t';
+
+const t = textos(Astro.url);
+---
+
+<footer class="pie-sitio col-text reveal-stagger">
+	<EnlacesContacto />
+
+	<div class="lead pie-colofon">
+		<p>{t.pie.colofonTipografia}</p>
+		<p>{t.pie.colofonHechura}</p>
+	</div>
+
+	<div class="pie-final">
+		<p class="lead">{t.pie.firma}</p>
+		<a class="body-ui pie-arriba" href="#top" data-volver-arriba>{t.pie.volverArriba}</a>
+	</div>
+</footer>
+
+<style>
+	.pie-sitio {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		padding-block: 96px 48px;
+		color: var(--color-texto-secundario);
+	}
+
+	/* Los tres bloques entran juntos y detrás del contenido: el tope del
+	   escalonado del reveal, no el primer turno. */
+	.pie-sitio.reveal-stagger > :global(*) {
+		--reveal-index: 7;
+	}
+
+	/* El pie ya pone el aire de abajo: el del body, que en móvil son 74
+	   px, se sumaría. */
+	:global(body:has(> .pie-sitio)) {
+		padding-bottom: 0;
+	}
+
+	.pie-colofon {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.pie-final {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.pie-arriba {
+		color: var(--color-texto-secundario);
+		text-decoration: none;
+		transition: color 150ms cubic-bezier(0.65, 0, 0.35, 1);
+	}
+
+	.pie-arriba:hover {
+		color: var(--color-texto);
+	}
+
+	/* Con JavaScript, oculto hasta que el script mide la página: así una
+	   corta no lo enseña un instante. `visibility` y no `display`, para
+	   que la fila no cambie de alto. */
+	@media (scripting: enabled) {
+		.pie-arriba:not([data-largo]) {
+			visibility: hidden;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pie-arriba {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	import { montarPie, desmontarPie } from '../scripts/pie';
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdPie', montarPie);
+	document.addEventListener('astro:before-swap', desmontarPie);
+</script>

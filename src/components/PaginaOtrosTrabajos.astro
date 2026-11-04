@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CabeceraSitio from './CabeceraSitio.astro';
+import PieSitio from './PieSitio.astro';
 import GaleriaOtrosTrabajos from './GaleriaOtrosTrabajos.astro';
 import ReticulaHederas from './ReticulaHederas.astro';
 import { enConstruccion } from '../data/otros-trabajos';
@@ -35,7 +36,11 @@ const conGaleria = elementos.length > 0;
 	enConstruccion={enConstruccion}
 	tema="oscuro"
 >
-	<main class:list={['otros', 'col-text', conGaleria && 'otros--galeria']}>
+	<main
+		class:list={['otros', 'col-text', conGaleria && 'otros--galeria']}
+		id="top"
+		data-principio
+	>
 		<CabeceraSitio />
 
 		<!-- La cabecera queda fuera del reveal, como en el resto de vistas
@@ -57,6 +62,8 @@ const conGaleria = elementos.length > 0;
 			}
 		</section>
 	</main>
+
+	<PieSitio />
 </BaseLayout>
 
 <style>

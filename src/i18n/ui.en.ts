@@ -37,6 +37,14 @@ export const ui: Deep<Ui> = {
 		cv: 'My CV',
 		cvDescarga: 'Download my CV (PDF)',
 	},
+	pie: {
+		cv: 'My CV',
+		cvDescarga: 'Download my CV (PDF)',
+		colofonTipografia: 'Typefaces: Geist and Source Serif 4.',
+		colofonHechura: 'Designed in Figma and built in code with Claude Code.',
+		firma: '© 2026 · Madrid',
+		volverArriba: 'Back to top',
+	},
 	home: {
 		vistaPrevia: 'Project preview',
 		cerrarVistaPrevia: 'Close preview',

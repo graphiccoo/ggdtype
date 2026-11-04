@@ -5,6 +5,7 @@ import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
 import CabeceraSitio from './CabeceraSitio.astro';
+import PieSitio from './PieSitio.astro';
 import PortadaCaso from './PortadaCaso.astro';
 import portadaInformes from '../assets/portadas/Portada_informes.svg';
 import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
@@ -60,7 +61,7 @@ const portadas: {
 ---
 
 <BaseLayout title={t.portada.metaTitulo} description={t.portada.metaDescripcion}>
-	<main class="home col-text">
+	<main class="home col-text" id="top" data-principio>
 		<CabeceraSitio />
 
 		<!-- La cabecera queda fuera del reveal: es idéntica en todas las
@@ -157,6 +158,8 @@ const portadas: {
 			</div>
 		</div>
 	</main>
+
+	<PieSitio />
 </BaseLayout>
 
 <style>

@@ -44,6 +44,15 @@ export const ui = {
 		cv: 'Mi CV',
 		cvDescarga: 'Descargar mi CV (PDF)',
 	},
+	/* El pie de todas las páginas menos la 404. */
+	pie: {
+		cv: 'Mi CV',
+		cvDescarga: 'Descargar mi CV (PDF)',
+		colofonTipografia: 'Tipografía: Geist y Source Serif 4.',
+		colofonHechura: 'Diseñada en Figma y construida en código con Claude Code.',
+		firma: '© 2026 · Madrid',
+		volverArriba: 'Volver arriba',
+	},
 	home: {
 		vistaPrevia: 'Vista previa del proyecto',
 		cerrarVistaPrevia: 'Cerrar vista previa',
