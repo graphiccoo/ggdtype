@@ -39,7 +39,7 @@ export const ui = {
 	sobreMi: {
 		metaTitulo: 'Sobre mí · Guillermo González Delgado',
 		metaDescripcion:
-			'Diseñador de producto en Madrid. Sistemas B2B complejos, design systems y prototipado en código con IA.',
+			'Diseñador de producto digital. Sistemas, producto y procesos: llevo ideas complejas a un destino coherente y palpable.',
 		contacto: 'Contáctame',
 		cv: 'Mi CV',
 		cvDescarga: 'Descargar mi CV (PDF)',
