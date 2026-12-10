@@ -1,0 +1,290 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import Artefacto from '../../components/Artefacto.astro';
+import Seccion from '../../components/Seccion.astro';
+
+const meta = [
+	{ label: 'Rol', value: 'Diseño y dirección' },
+	{ label: 'Tipo', value: 'Proyecto personal' },
+];
+
+/*
+ * Huecos de artefactos: todavía no tienen export. Cuando lleguen de
+ * Figma, pasan a src/casos/jarvis.ts y a ArtefactoImagen, como en TSG.
+ * La rueda demo (01) será interactiva, en HTML, CSS y JS vanilla.
+ */
+---
+
+<CaseLayout
+	title="Jarvis"
+	year="2026"
+	meta={meta}
+	description="Un panel personal para buscar trabajo en un momento sísmico del mercado laboral de mi ámbito. Ordena las candidaturas, encuentra ofertas que encajan de forma precisa y me ayuda a tener toda la información en un solo lugar."
+	enConstruccion
+>
+	<Seccion number={1} title="Por qué existe">
+		<p>
+			Si tuviera que explicar cómo se encuentra hoy un trabajo que de verdad te llene en mi ámbito,
+			diría que es un juego de volumen. El mercado de diseño está saturado y el suelo se mueve bajo
+			los pies, así que para tener opciones hay que enviar muchas candidaturas, hacerlo rápido y
+			buscar ofertas con precisión. Así eso de que «la suerte te pille trabajando» se vuelve un poco
+			más controlable. Se trata de estar en el momento adecuado, con la velocidad adecuada y con las
+			habilidades adecuadas.
+		</p>
+		<p>
+			Ni que decir tiene que esto surge después de haber probado la manera tradicional de buscar
+			trabajo, con todo confiado al correo.
+		</p>
+		<p>Tras esta reflexión aparecieron tres necesidades.</p>
+		<ul class="lista">
+			<li>
+				<strong>Organización y seguimiento.</strong> Saber en qué punto está cada candidatura sin
+				tener que acordarme. Que el seguimiento pasara casi sin querer y que toda la información
+				estuviera en un mismo lugar.
+			</li>
+			<li>
+				<strong>Precisión.</strong> Ver ofertas que encajan conmigo y no cualquier cosa que suelta
+				LinkedIn. Encontrar sitios que de verdad merezcan la pena y no perder mi tiempo ni el de las
+				empresas que publican las ofertas.
+			</li>
+			<li>
+				<strong>Velocidad.</strong> Llegar pronto a cada oferta, porque los primeros días son los
+				que cuentan.
+			</li>
+		</ul>
+		<p>
+			Y una cuarta, porque es un proyecto personal. <strong>Pasarlo bien y explorar.</strong> Probar
+			cosas que en un proyecto de cliente a lo mejor no podría.
+		</p>
+	</Seccion>
+
+	<Seccion number={2} title="La rueda como apunte de navegación">
+		<p>
+			La cuarta necesidad marcó la interfaz. La rueda del primer iPod siempre me ha fascinado. Un
+			objeto físico que convierte la navegación en un gesto, sin menús ni pestañas. Jarvis prueba esa
+			idea en una pantalla. Se ve el resumen de un área cada vez y la rueda cambia de área, con la
+			rueda del ratón, arrastrando, con las flechas o con los números. Al pulsar la rueda se entra en
+			esa área.
+		</p>
+		<p>
+			Apple se inspiró en Dieter Rams para su universo de productos, así que fui a la fuente. El
+			aspecto busca objetualidad, que la interfaz se sienta como una cosa que se puede tocar más que
+			como una web.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 01: rueda demo"
+			alt="Pendiente: una rueda de Jarvis con datos inventados, que se puede girar y que suena."
+			height="520px"
+			pie="Una rueda de Jarvis con datos inventados."
+		/>
+	</Seccion>
+
+	<Seccion number={3} title="El sonido como parte del objeto">
+		<p>
+			Algo muy patente en aquellos primeros iPod era el sonido que hacían al usarlos. Puede que
+			fuera fruto de ese afán por parecerse a los objetos más mecánicos de Dieter Rams. Por eso creí
+			fundamental, pese a las limitaciones que tiene en la web, meter sonidos medianamente
+			mecánicos. Cada paso de la rueda suena con un tic.
+		</p>
+		<p>
+			El sonido en un navegador es delicado. Casi nadie espera que una web suene y es fácil que
+			moleste. Aquí está al servicio de la interfaz y no es un adorno. La búsqueda del objeto físico
+			era una buena excusa para usarlo.
+		</p>
+	</Seccion>
+
+	<Seccion number={4} title="Un sistema propio">
+		<p>
+			Jarvis es una herramienta que quiere crecer según mis necesidades, así que desde el primer
+			momento tiene su propio sistema de diseño. Es una herramienta y no un escaparate. Yo soy el
+			único usuario y sé bien cómo funciona, así que pide más densidad, texto de interfaz como base
+			y componentes pensados para leer mucho de un vistazo.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 02: el sistema de diseño"
+			alt="Pendiente: esquema resumido de lo que forma el sistema de diseño de Jarvis."
+			height="360px"
+			pie="Lo que forma el sistema de diseño de Jarvis."
+		/>
+	</Seccion>
+
+	<Seccion number={5} title="Buscar ofertas desde cero">
+		<p>
+			Las candidaturas se ordenaban bien. El problema estaba antes, en qué ofertas llegaban.
+		</p>
+		<p>La primera versión se montó por capas, cada una para cubrir una fuente o un hueco.</p>
+		<ul class="lista">
+			<li>
+				<strong>El radar.</strong> Un programa en GitHub revisaba cada hora los tableros de empleo de
+				un centenar de empresas, las páginas donde publican sus ofertas.
+			</li>
+			<li>
+				<strong>El script de LinkedIn.</strong> LinkedIn no deja consultar sus ofertas desde fuera,
+				pero sí me manda alertas por correo. Un pequeño script en mi cuenta de Google leía esas
+				alertas cada cuarto de hora y sacaba de cada una el puesto, la empresa y la ubicación.
+			</li>
+			<li>
+				<strong>El relevo.</strong> GitHub no siempre lanzaba el radar a su hora, así que una tarea
+				de Claude lo despertaba cada hora y pasaba las ofertas nuevas a la siguiente pieza.
+			</li>
+			<li>
+				<strong>El juicio.</strong> Otra tarea de Claude leía cada oferta y decidía si encajaba. Una
+				vez al día repasaba además portales sin tablero propio.
+			</li>
+			<li>
+				<strong>La hoja.</strong> Las ofertas que encajaban se apuntaban en una hoja de cálculo.
+			</li>
+			<li><strong>La recogida.</strong> Cada mañana una tarea pasaba la hoja a Jarvis.</li>
+			<li>
+				<strong>El comprobador.</strong> Una vez al día miraba si las ofertas seguían abiertas.
+			</li>
+			<li><strong>La publicación.</strong> Vercel volvía a publicar Jarvis con cada cambio.</li>
+		</ul>
+		<p>Ocho piezas, cada una con su horario, que no siempre casaban entre sí.</p>
+		<p>
+			Funcionaba, pero cada intento de mejora empeoraba los resultados y llegó un punto en que ni yo
+			entendía del todo cómo se iban solapando. Más de la mitad de las ofertas que enseñaba Jarvis
+			ya estaban cerradas. Y a ratos faltaban ofertas que yo sí veía por fuera de Jarvis. Ahí
+			entendí que otro parche no lo iba a arreglar.
+		</p>
+		<p>
+			Así que paré y lo planteé de nuevo, en este orden. Primero <strong>qué</strong> busco, el
+			perfil de oferta. Después <strong>dónde</strong> lo busco. Por último
+			<strong>con qué modelo</strong> se decide si una oferta encaja.
+		</p>
+		<p>El resultado tiene tres piezas.</p>
+		<ul class="lista">
+			<li>
+				<strong>Un radar</strong> que cada hora revisa los tableros de empleo de un centenar de
+				empresas y las alertas de LinkedIn. Las alertas siguen llegando por correo y el mismo script
+				se las pasa al radar, que las trata como una fuente más. Si una oferta aparece a la vez en
+				LinkedIn y en el tablero de la empresa, se queda la del tablero.
+			</li>
+			<li>
+				<strong>Un juez</strong>, un modelo de lenguaje que lee cada oferta nueva contra mi perfil y
+				dice si encaja, casi encaja o no encaja, con su motivo.
+			</li>
+			<li>
+				<strong>Un registro</strong> que Jarvis lee directamente. Es un solo archivo con todas las
+				ofertas vistas, cuándo aparecieron, si siguen abiertas y qué dijo el juez de cada una. Ya no
+				hay hoja ni recogida en medio. Si una oferta deja de aparecer en su tablero dos barridos
+				seguidos, se marca como cerrada y desaparece de Jarvis.
+			</li>
+		</ul>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 03: un día de la primera versión"
+			alt="Pendiente: línea de tiempo de un día de la primera versión, con cuándo actuaba cada una de las ocho piezas y dónde se solapaban."
+			height="360px"
+			pie="Un día de la primera versión, pieza a pieza."
+		/>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 04: de ocho piezas a tres"
+			alt="Pendiente: diagrama con las ocho piezas de la primera versión a un lado y las tres de la segunda al otro."
+			height="360px"
+			pie="De ocho piezas a tres."
+		/>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 05: un veredicto del juez"
+			alt="Pendiente: tarjeta con una oferta inventada, el veredicto del juez y su motivo."
+			height="280px"
+			pie="Un veredicto del juez sobre una oferta inventada."
+		/>
+	</Seccion>
+
+	<Seccion number={6} title="Tomar decisiones basadas en datos">
+		<p>Antes de apagar nada, los dos sistemas funcionaron en paralelo durante una semana.</p>
+		<ul class="lista">
+			<li>
+				El sistema nuevo llevó a Jarvis casi el doble de ofertas que el viejo, un 90 % más.
+			</li>
+			<li>
+				El 80 % de las ofertas que trajo el sistema viejo también las había encontrado el nuevo.
+				Solo una de cada cinco era algo que el nuevo no tenía.
+			</li>
+			<li>
+				El juez descartó una de cada tres ofertas que leyó. Esas ya no llegan a Jarvis, y cada
+				descarte queda guardado con su motivo, así que puedo revisar si se equivoca.
+			</li>
+		</ul>
+		<p>
+			No me sorprendió. Sabía que repensar el problema desde la base iba a ser mejor que seguir
+			ajustando piezas. Lo que no esperaba fueron los fallos del relevo. Si se caía, el radar se
+			quedaba parado y nadie avisaba.
+		</p>
+		<Artefacto
+			slot="artefactos"
+			label="Artefacto 06: la semana en paralelo"
+			alt="Pendiente: gráfica en porcentajes que compara el sistema viejo y el nuevo durante la semana del 2 al 8 de diciembre de 2026."
+			height="360px"
+			pie="Datos de una semana, 2–8 de diciembre de 2026."
+		/>
+	</Seccion>
+
+	<Seccion number={7} title="Quién hizo qué">
+		<p>
+			Jarvis no tiene equipo, pero sí agentes. Yo diseño, decido y reviso. Claude Code escribe el
+			código y unas tareas programadas buscan, juzgan y recogen los datos cada día. El 97 % de los
+			cambios del repositorio los han hecho agentes. Reviso cada cambio de código antes de
+			publicarlo. Los datos se validan solos y, si un archivo está mal, el despliegue se para.
+		</p>
+		<p>
+			Por debajo, todo se apoya en piezas sencillas. GitHub guarda el código y los datos y lanza el
+			radar y el juez cada hora. Un script de Google lee las alertas de LinkedIn. Vercel publica
+			Jarvis cada vez que algo cambia. Las conversaciones con Claude sirven para diseñar y
+			construir, pero el sistema nuevo no necesita ninguna para funcionar cada día.
+		</p>
+	</Seccion>
+
+	<Seccion number={8} title="Lo que falta">
+		<p>
+			Jarvis tiene nueve áreas en la rueda y solo dos tienen datos de verdad, candidaturas y
+			ofertas. Las otras siete esperan su turno. Son herramientas que me resultarían útiles en el día
+			a día, casi como un hub personal.
+		</p>
+		<p>La siguiente tanda de mejoras ya está pensada, aunque todavía no está construida.</p>
+		<ul class="lista">
+			<li>
+				<strong>En la interfaz.</strong> Puntuar ofertas para que el juez aprenda de mis notas,
+				cambiar el estado de una candidatura desde la propia lista y filtros rápidos.
+			</li>
+			<li>
+				<strong>Un aviso de salud.</strong> Que me llegue un mensaje si el radar deja de correr o un
+				tablero falla varios días seguidos. Es justo lo que faltaba con el relevo.
+			</li>
+			<li>
+				<strong>Avisos al momento.</strong> Que una oferta que encaja me llegue al móvil sin tener
+				que abrir Jarvis.
+			</li>
+			<li>
+				<strong>Más empresas.</strong> Que una oferta encontrada fuera del radar sume su empresa a
+				la lista, si tiene tablero.
+			</li>
+		</ul>
+	</Seccion>
+
+	<Seccion number={9} title="Qué me llevo">
+		<ul class="lista">
+			<li>
+				<strong>Replantear gana a parchear si el problema es de base.</strong> Cuando cada arreglo
+				empeora el sistema o no aporta una mejora clara, toca volver a la pregunta de qué se busca y
+				cómo se busca.
+			</li>
+			<li>
+				<strong>Decidir con datos.</strong> Antes de apagar el sistema viejo, los dos corrieron a la
+				vez durante una semana. La decisión salió de las cifras y no de las impresiones que yo
+				pudiera tener.
+			</li>
+			<li>
+				<strong>La navegación también cuenta una idea.</strong> Una rueda que gira y suena puede
+				convertir una herramienta en un objeto. Merece la pena explorar formas de moverse que
+				aporten a la idea de diseño. Traer elementos de fuera de la web y traducirlos a su lenguaje
+				es una buena vía para innovar.
+			</li>
+		</ul>
+	</Seccion>
+</CaseLayout>
