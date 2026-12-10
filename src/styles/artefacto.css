@@ -92,6 +92,13 @@
   }
 }
 
+/* Un artefacto dentro de un punto de una lista: ocupa el ancho del punto,
+   debajo de su texto, y se lee como parte de él. Debajo deja más aire que
+   el que hay entre puntos, para que el siguiente no se le pegue. */
+li > .artefacto-figura {
+  margin-block: 16px 32px;
+}
+
 /* Dos artefactos seguidos en la prosa: entre ellos van los 16px de
    siempre entre artefactos —el `gap` de `.seccion-artefactos`—, no los
    24 + 24 de sus márgenes, que en la columna flex de la prosa no se

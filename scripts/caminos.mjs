@@ -95,7 +95,7 @@ const MONTAJE = {
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
 	pronto: { arañas: 0, tarjetas: 0, figuras: 6, artefactos: 5, pdf: 0, vídeos: 0, huecos: 0, traducidos: 5 },
 	/* Seis imágenes y la puerta del Jarvis de prueba, que es otra figura. */
-	jarvis: { arañas: 0, tarjetas: 0, figuras: 7, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 5 },
+	jarvis: { arañas: 0, tarjetas: 0, figuras: 8, artefactos: 7, pdf: 0, vídeos: 0, huecos: 0, traducidos: 6 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
