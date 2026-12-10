@@ -55,6 +55,38 @@ function tic() {
 	src.start();
 }
 
+/* El golpe de la rueda al esconderse o salir en el móvil: el mismo que
+   en el Jarvis real (src/scripts/sonido.ts, `mecanismo`). El tic filtrado
+   más grave, como el roce del mecanismo, y un seno que cae, como el tope.
+   Sube un poco más agudo al salir que al guardarse. */
+function mecanismo(subir: boolean) {
+	if (!sonidoActivo || !ctx || !ruido) return;
+	if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+	const t = ctx.currentTime + 0.005;
+	const src = ctx.createBufferSource();
+	src.buffer = ruido;
+	const bp = ctx.createBiquadFilter();
+	bp.type = 'bandpass';
+	bp.frequency.value = subir ? 1400 : 1100;
+	bp.Q.value = 1.4;
+	const gc = ctx.createGain();
+	gc.gain.value = 0.6;
+	src.connect(bp).connect(gc).connect(ctx.destination);
+	src.start(t);
+	const f = subir ? 150 : 120;
+	const o = ctx.createOscillator();
+	o.type = 'sine';
+	o.frequency.setValueAtTime(f, t);
+	o.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.06);
+	const g = ctx.createGain();
+	g.gain.setValueAtTime(0.0001, t);
+	g.gain.exponentialRampToValueAtTime(0.32, t + 0.004);
+	g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+	o.connect(g).connect(ctx.destination);
+	o.start(t);
+	o.stop(t + 0.1);
+}
+
 /* ---------- Montaje ---------- */
 
 export function montarJarvisDemo() {
@@ -357,7 +389,11 @@ export function montarJarvisDemo() {
 	   y deja el asa; deslizar arriba desde el asa o tocarla la saca. */
 	const mando = dialogo.querySelector<HTMLElement>('[data-jv-mando]')!;
 	const asa = dialogo.querySelector<HTMLButtonElement>('[data-jv-asa]')!;
-	const mostrarRueda = (si: boolean) => {
+	/* Suena solo si de verdad cambia, como en el real: nunca dos golpes
+	   por el mismo cambio. Al cambiar de vista no suena: ese cambio ya
+	   lleva su tic. */
+	const mostrarRueda = (si: boolean, { sonar = true } = {}) => {
+		if (sonar && si === mando.hasAttribute('data-oculta')) mecanismo(si);
 		mando.toggleAttribute('data-oculta', !si);
 		asa.setAttribute('aria-expanded', String(si));
 		asa.setAttribute('aria-label', si ? 'Ocultar la rueda de áreas' : 'Mostrar la rueda de áreas');
@@ -446,7 +482,7 @@ export function montarJarvisDemo() {
 
 	function aplicarModo(modo: string) {
 		marco.dataset.modo = modo;
-		mostrarRueda(true);
+		mostrarRueda(true, { sonar: false });
 		scrollVentana.scrollTop = 0;
 	}
 
