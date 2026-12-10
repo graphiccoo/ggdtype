@@ -13,6 +13,7 @@
  * lo enciende, y ese clic es el gesto que el navegador pide para sonar.
  */
 import { createScrollLock } from './scroll-lock';
+import { textosCliente } from './textos-cliente';
 
 type AreaCliente = { id: string; nombre: string; abre: boolean };
 
@@ -69,6 +70,7 @@ export function montarJarvisDemo() {
 	puerta.hidden = false;
 
 	const datos: AreaCliente[] = JSON.parse(datosJson.textContent || '[]');
+	const t = textosCliente();
 	const n = datos.length;
 	const paso = 360 / n;
 
@@ -303,7 +305,7 @@ export function montarJarvisDemo() {
 	/* ---------- Sonido: apagado hasta que se pide ---------- */
 	function pintarSonido() {
 		botonSonido.setAttribute('aria-pressed', String(sonidoActivo));
-		textoSonido.textContent = sonidoActivo ? 'Sonido activado' : 'Activar sonido';
+		textoSonido.textContent = sonidoActivo ? t.jvSonidoSi : t.jvSonidoNo;
 	}
 	pintarSonido();
 	botonSonido.addEventListener('click', () => {
@@ -342,7 +344,7 @@ export function montarJarvisDemo() {
 		boton.addEventListener('click', () => {
 			const aviso = boton.closest('[data-jv-detalle], [data-jv-inicio]')?.querySelector<HTMLElement>('[data-jv-aviso]');
 			if (!aviso) return;
-			aviso.textContent = 'Es una versión reducida: los enlaces no abren nada.';
+			aviso.textContent = t.jvAvisoFalso;
 			clearTimeout(relojAviso);
 			relojAviso = window.setTimeout(() => {
 				aviso.textContent = '';

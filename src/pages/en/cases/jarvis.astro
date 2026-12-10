@@ -1,0 +1,291 @@
+---
+import CaseLayout from '../../../layouts/CaseLayout.astro';
+import Seccion from '../../../components/Seccion.astro';
+import JarvisDemo from '../../../components/jarvis/JarvisDemo.astro';
+import JarvisResumen from '../../../components/jarvis/JarvisResumen.astro';
+import ArtefactoImagen from '../../../components/ArtefactoImagen.astro';
+import { ARTEFACTOS } from '../../../casos/jarvis';
+
+const meta = [
+	{ label: 'Role', value: 'Design and direction' },
+	{ label: 'Type', value: 'Personal project' },
+];
+
+/*
+ * Artefacts are set up in src/casos/jarvis.ts. 02–06 have an English
+ * export (.en), which media.ts serves on its own. 01 is the photo of the
+ * iPod box. The Jarvis demo comes after it, unnumbered, and its product
+ * UI stays in Spanish: components/jarvis.
+ */
+---
+
+<CaseLayout
+	title="Jarvis"
+	year="2026"
+	meta={meta}
+	description="A personal dashboard for job hunting at a seismic moment for the job market in my field. It keeps applications in order, finds offers that fit precisely and puts all the information in one place."
+>
+	<JarvisResumen slot="cabecera" probar="Try a reduced version">
+		Jarvis is my job hunting dashboard. I design it and direct it, and AI agents I orchestrate build
+		it. In this case you'll find classic design mixed with AI, and drastic product decisions based on
+		real data.
+	</JarvisResumen>
+
+	<Seccion number={1} title="Why it exists">
+		<p>
+			If I had to explain how you find a job that really fulfils you in my field today, I'd say it's a
+			numbers game. The design market is saturated and the ground keeps shifting under your feet, so
+			to have options you need to send a lot of applications, send them fast and look for offers with
+			precision. That way the idea of luck finding you hard at work becomes a bit more controllable.
+			It's about being in the right place, at the right speed and with the right skills.
+		</p>
+		<p>
+			Needless to say, this came after trying the traditional way of looking for work, with everything
+			left to email.
+		</p>
+		<p>Thinking it through, three needs came up.</p>
+		<ul class="lista">
+			<li>
+				<strong>Organisation and follow-up.</strong> Knowing where each application stands without
+				having to remember. Follow-up that happens almost without trying, with all the information in
+				one place.
+			</li>
+			<li>
+				<strong>Precision.</strong> Seeing offers that fit me, not whatever LinkedIn throws out.
+				Finding places that are really worth it, without wasting my time or the time of the companies
+				posting the offers.
+			</li>
+			<li>
+				<strong>Speed.</strong> Getting to each offer early, because the first few days are the ones
+				that count.
+			</li>
+		</ul>
+		<p>
+			And a fourth, because it's a personal project. <strong>Having fun and exploring.</strong> Trying
+			things I might not be able to try on a client project.
+		</p>
+	</Seccion>
+
+	<Seccion number={2} title="The wheel as a navigation cue">
+		<p>
+			The fourth need shaped the interface. I've always been fascinated by the wheel on the first
+			iPod. A physical object that turns navigation into a gesture, with no menus or tabs. Jarvis tries
+			that idea on a screen. You see the summary of one area at a time and the wheel switches areas,
+			with the mouse wheel, by dragging, with the arrow keys or with numbers. Pressing the wheel takes
+			you into that area.
+		</p>
+		<p>
+			On mobile the wheel doesn't shrink to fit, it adapts. It's anchored to the bottom and only its
+			arc shows. The needle stays still and what turns is the disc, which you move by dragging your
+			thumb sideways. It's the same concept designed for one hand, not a scaled-down copy of the
+			desktop.
+		</p>
+		<p>
+			Apple took inspiration from Dieter Rams for its universe of products, so I went to the source.
+			The look is after objecthood, an interface that feels more like a thing you can touch than like a
+			website.
+		</p>
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.ipod}
+			alt="The box of the first iPod. A white cube with iPod in grey serif type on one side and, on the front, the iPod with its wheel and earphones."
+		/>
+		<JarvisDemo slot="artefactos" />
+	</Seccion>
+
+	<Seccion number={3} title="Sound as part of the object">
+		<p>
+			Something very present in those first iPods was the sound they made when you used them. Maybe it
+			came from that drive to look like Dieter Rams's more mechanical objects. That's why I thought it
+			was essential, despite the limits sound has on the web, to add fairly mechanical sounds. Each
+			step of the wheel makes a tick.
+		</p>
+		<p>
+			Sound in a browser is a delicate thing. Hardly anyone expects a website to make noise and it can
+			easily get annoying. Here it serves the interface and isn't decoration. Chasing the physical
+			object was a good excuse to use it.
+		</p>
+	</Seccion>
+
+	<Seccion number={4} title="A system of its own">
+		<p>
+			Jarvis is a tool that wants to grow with my needs, so from day one it has its own design system.
+			It's a tool, not a showcase. I'm the only user and I know well how it works, so it calls for more
+			density, interface text as the base and components made for reading a lot at a glance.
+		</p>
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.sistema}
+			alt="Diagram of the Jarvis design system in four columns. Foundations (colour, Geist type, spacing and focus), atoms, molecules and patterns of its own such as the area wheel, all feeding every screen."
+			pie="What makes up the Jarvis design system."
+		/>
+	</Seccion>
+
+	<Seccion number={5} title="Searching for offers from scratch">
+		<p>Applications were well organised. The problem came earlier, in which offers arrived.</p>
+		<p>The first version was built in layers, each one covering a source or a gap.</p>
+		<ul class="lista">
+			<li>
+				<strong>The radar.</strong> A program on GitHub checked the job boards of around a hundred
+				companies every hour, the pages where they post their offers.
+			</li>
+			<li>
+				<strong>The LinkedIn script.</strong> LinkedIn doesn't let you query its offers from outside,
+				but it does send me alerts by email. A small script in my Google account read those alerts
+				every quarter of an hour and pulled the role, company and location out of each one.
+			</li>
+			<li>
+				<strong>The relay.</strong> GitHub didn't always run the radar on time, so a Claude task woke
+				it up every hour and passed the new offers on to the next piece.
+			</li>
+			<li>
+				<strong>The judgement.</strong> Another Claude task read each offer and decided whether it
+				fit. Once a day it also went over job sites with no board of their own.
+			</li>
+			<li>
+				<strong>The sheet.</strong> Offers that fit were written down in a spreadsheet.
+			</li>
+			<li><strong>The pickup.</strong> Every morning a task moved the sheet into Jarvis.</li>
+			<li>
+				<strong>The checker.</strong> Once a day it looked at whether offers were still open.
+			</li>
+			<li><strong>The publishing.</strong> Vercel republished Jarvis with every change.</li>
+		</ul>
+		<p>Eight pieces, each on its own schedule, and they didn't always line up.</p>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.dia}
+			alt="Timeline of one day of the first version, from 7:00 to 23:00, showing when each of the eight pieces ran. It marks three failures. The radar depended on the relay, the checker came in the afternoon, and whatever was judged after the 9:17 pickup waited until the next day."
+			pie="One day of the first version, piece by piece."
+		/>
+		<p>
+			It worked, but every attempt to improve it made the results worse, and it got to a point where
+			even I didn't fully understand how the pieces overlapped. More than half the offers Jarvis showed
+			were already closed. And at times offers were missing that I could see outside Jarvis. That's
+			when I understood another patch wasn't going to fix it.
+		</p>
+		<p>
+			So I stopped and rethought it, in this order. First <strong>what</strong> I'm looking for, the
+			offer profile. Then <strong>where</strong> I look for it. Finally,{' '}
+			<strong>which model</strong> decides whether an offer fits.
+		</p>
+		<p>The result has three pieces.</p>
+		<ul class="lista">
+			<li>
+				<strong>A radar</strong> that checks the job boards of around a hundred companies and the
+				LinkedIn alerts every hour. The alerts still arrive by email and the same script hands them to
+				the radar, which treats them as one more source. If an offer shows up on LinkedIn and on the
+				company's board at the same time, the board's version stays.
+			</li>
+			<li>
+				<strong>A judge</strong>, a language model that reads each new offer against my profile and
+				says whether it fits, almost fits or doesn't fit, with its reason.
+			</li>
+			<li>
+				<strong>A register</strong> that Jarvis reads directly. It's a single file with every offer
+				seen, when it appeared, whether it's still open and what the judge said about it. There's no
+				sheet or pickup in between any more. If an offer stops appearing on its board for two sweeps in
+				a row, it's marked as closed and disappears from Jarvis.
+			</li>
+		</ul>
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.piezas}
+			alt="Comparison of the architecture. Before, eight pieces in a chain between the sources and Jarvis. Radar, LinkedIn script, relay, judgement, sheet, pickup, checker and publishing. Now three. Radar, judge and register, which Jarvis reads directly."
+			pie="From eight pieces to three."
+		/>
+		<ArtefactoImagen
+			slot="artefactos"
+			artefacto={ARTEFACTOS.veredicto}
+			alt="Card for a fictional offer with the judge's verdict. Fits, almost fits or doesn't fit, the written reason and the status of the offer, with notes explaining each part."
+			pie="A verdict from the judge on a fictional offer."
+		/>
+	</Seccion>
+
+	<Seccion number={6} title="Making decisions based on data">
+		<p>Before switching anything off, both systems ran side by side for a week.</p>
+		<ul class="lista">
+			<li>The new system brought almost twice as many offers to Jarvis as the old one, 90 % more.</li>
+			<li>
+				80 % of the offers the old system brought had also been found by the new one. Only one in five
+				was something the new one didn't have.
+			</li>
+			<li>
+				The judge turned down one in three of the offers it read. Those no longer reach Jarvis, and
+				every rejection is saved with its reason, so I can check whether it gets things wrong.
+			</li>
+		</ul>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.semana}
+			alt="Bar chart of the week side by side. The new system brought 90 % more offers. 80 % of the old system's offers were also in the new one, and 42 % of the new one's were in the old one. Of the offers the judge read, 67 % reached Jarvis."
+			pie="Data from one week, 2–8 December 2026."
+		/>
+		<p>
+			It didn't surprise me. I knew rethinking the problem from the ground up would beat adjusting
+			pieces. What I didn't expect were the relay's failures. If it went down, the radar stopped and
+			nobody raised the alarm.
+		</p>
+	</Seccion>
+
+	<Seccion number={7} title="Who did what">
+		<p>
+			Jarvis has no team, but it does have agents. I design, decide and review. Claude Code writes the
+			code and a few scheduled tasks search, judge and collect the data every day. 97 % of the changes
+			in the repository were made by agents. I review every code change before it goes live. The data
+			validates itself and, if a file is wrong, the deployment stops.
+		</p>
+		<p>
+			Underneath, everything rests on simple pieces. GitHub stores the code and the data and runs the
+			radar and the judge every hour. A Google script reads the LinkedIn alerts. Vercel publishes
+			Jarvis every time something changes. Conversations with Claude are for designing and building,
+			but the new system doesn't need any of them to run every day.
+		</p>
+	</Seccion>
+
+	<Seccion number={8} title="What's missing">
+		<p>
+			Jarvis has nine areas on the wheel and only two have real data, applications and offers. The
+			other seven are waiting their turn. They're tools I'd find useful day to day, almost like a
+			personal hub.
+		</p>
+		<p>The next round of improvements is already planned, though not built yet.</p>
+		<ul class="lista">
+			<li>
+				<strong>In the interface.</strong> Rating offers so the judge learns from my notes, changing
+				an application's status from the list itself and quick filters.
+			</li>
+			<li>
+				<strong>A health alert.</strong> Getting a message if the radar stops running or a board fails
+				several days in a row. It's exactly what was missing with the relay.
+			</li>
+			<li>
+				<strong>Instant alerts.</strong> An offer that fits reaching my phone without having to open
+				Jarvis.
+			</li>
+			<li>
+				<strong>More companies.</strong> An offer found outside the radar adding its company to the
+				list, if it has a board.
+			</li>
+		</ul>
+	</Seccion>
+
+	<Seccion number={9} title="What I take away">
+		<ul class="lista">
+			<li>
+				<strong>Rethinking beats patching when the problem is at the root.</strong> When every fix
+				makes the system worse or brings no clear improvement, it's time to go back to the question of
+				what you're looking for and how.
+			</li>
+			<li>
+				<strong>Deciding with data.</strong> Before switching off the old system, both ran at the same
+				time for a week. The decision came from the numbers, not from whatever impressions I might
+				have had.
+			</li>
+			<li>
+				<strong>Navigation tells an idea too.</strong> A wheel that turns and clicks can turn a tool
+				into an object. It's worth exploring ways of moving around that add to the design idea.
+				Bringing in elements from outside the web and translating them into its language is a good
+				way to innovate.
+			</li>
+		</ul>
+	</Seccion>
+</CaseLayout>

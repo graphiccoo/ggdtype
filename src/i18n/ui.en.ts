@@ -45,7 +45,6 @@ export const ui: Deep<Ui> = {
 	},
 	home: {
 		vistaPrevia: 'Project preview',
-		cerrarVistaPrevia: 'Close preview',
 		rol: 'Digital product designer',
 	},
 	caso: {

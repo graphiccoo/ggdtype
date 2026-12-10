@@ -53,7 +53,6 @@ export const ui = {
 	},
 	home: {
 		vistaPrevia: 'Vista previa del proyecto',
-		cerrarVistaPrevia: 'Cerrar vista previa',
 		rol: 'Digital product designer',
 	},
 	caso: {

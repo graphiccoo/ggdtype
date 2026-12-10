@@ -10,6 +10,8 @@ export interface Project {
 	href: string;
 }
 
+/* Los casos de Panorama seguidos y los proyectos personales al final,
+   el más reciente primero. */
 export const projects: Project[] = [
 	{
 		title: { es: 'Informes de plataforma de talento', en: 'Talent platform reports' },
@@ -28,6 +30,12 @@ export const projects: Project[] = [
 		label: { es: 'Panorama', en: 'Panorama' },
 		year: '2023–2025',
 		href: '/casos/pronto',
+	},
+	{
+		title: { es: 'Jarvis', en: 'Jarvis' },
+		label: { es: 'Proyecto personal', en: 'Personal project' },
+		year: '2026',
+		href: '/casos/jarvis',
 	},
 	{
 		title: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },

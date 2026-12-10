@@ -1,0 +1,134 @@
+---
+/*
+ * El destacado de entrada del caso Jarvis, en los dos idiomas: el
+ * resumen y la píldora que baja hasta la puerta del Jarvis de prueba.
+ * `data-tipo` elige la letra del párrafo: «serif» (Source Serif Light,
+ * la de las cifras) o «sans» (Geist).
+ */
+interface Props {
+	/* El texto de la píldora. */
+	probar: string;
+}
+const { probar } = Astro.props;
+---
+
+<div class="resumen" data-tipo="serif">
+	<p class="resumen-texto"><slot /></p>
+	<a class="body-ui resumen-probar" href="#probar-jarvis" data-ir-a-demo>
+		{probar}
+		<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+			<path d="M6 1.5V10.5M2 6.5L6 10.5L10 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+		</svg>
+	</a>
+</div>
+
+<script>
+	/*
+	 * La píldora: baja con recorrido visible y deja la
+	 * puerta del Jarvis de prueba en el centro de la pantalla. Sin JS el
+	 * enlace sigue siendo un ancla normal. Con movimiento reducido, salto.
+	 */
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+	import { animateScrollTo, prefersReducedMotion } from '../../scripts/scroll';
+
+	alCargarPagina('__ggdJarvisProbar', () => {
+		const enlace = document.querySelector<HTMLAnchorElement>('[data-ir-a-demo]');
+		const puerta = document.getElementById('probar-jarvis');
+		if (!enlace || !puerta) return;
+		enlace.addEventListener('click', (evento) => {
+			evento.preventDefault();
+			const caja = puerta.getBoundingClientRect();
+			const destino = window.scrollY + caja.top + caja.height / 2 - window.innerHeight / 2;
+			const enfocar = () => puerta.querySelector<HTMLElement>('[data-jv-abrir]')?.focus({ preventScroll: true });
+			if (prefersReducedMotion()) {
+				window.scrollTo(0, destino);
+				enfocar();
+			} else {
+				animateScrollTo(destino, enfocar);
+			}
+		});
+	});
+</script>
+
+<style>
+	/*
+	 * Resumen de entrada como destacado: la tarjeta de las puertas (fondo y
+	 * borde de tarjeta, radio de 8) y, dentro, la píldora blanca del sitio
+	 * con el resplandor de marca al señalarla.
+	 */
+	.resumen {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+		/* Bajo la línea de Rol y Tipo la cabecera deja 24 px (23 + la línea): con estos
+		   16 la tarjeta queda a 40. */
+		margin-top: 16px;
+		padding: 32px;
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 8px;
+		background: var(--color-tarjeta-fondo);
+	}
+
+	/* Tamaño de h3 (20 px) con interlineado de lectura. */
+	.resumen-texto {
+		margin: 0;
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+		color: var(--color-ink);
+	}
+
+	.resumen[data-tipo='serif'] .resumen-texto {
+		font-family: var(--font-serif);
+		font-weight: 300; /* Light, la de las cifras de Informes */
+	}
+
+	.resumen[data-tipo='sans'] .resumen-texto {
+		font-family: var(--font-sans);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+	}
+
+	.resumen-probar {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 16px;
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 999px;
+		background: var(--color-white);
+		color: var(--color-ink);
+		text-decoration: none;
+		transition:
+			box-shadow 150ms ease,
+			border-color 150ms ease;
+	}
+
+	.resumen-probar svg {
+		display: block;
+		flex: none;
+		color: var(--color-accent);
+	}
+
+	.resumen-probar:hover,
+	.resumen-probar:focus-visible {
+		border-color: var(--color-white);
+		box-shadow: var(--shadow-accent);
+	}
+
+	.resumen-probar:focus-visible {
+		outline: var(--anillo-foco);
+		outline-offset: var(--anillo-foco-separacion);
+	}
+
+	@media (max-width: 760px) {
+		.resumen {
+			padding: 24px;
+		}
+
+		.resumen-texto {
+			font-size: 1.125rem;
+			line-height: 1.625rem;
+		}
+	}
+</style>

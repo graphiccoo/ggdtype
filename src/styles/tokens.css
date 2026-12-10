@@ -32,6 +32,10 @@
      la tinta del título sobre su aura. */
   --violet-800: #2B1A6E;
 
+  /* Aluminio de la abstracción de Jarvis: gris frío, el del iPod y
+     Dieter Rams. Mismo papel que --violet-800: la tinta del título. */
+  --aluminio-800: #2E3640;
+
   /* Tarjeta de las figuras escritas a mano: fondo hueso y borde gris
      claro. Leídos del frame 1019:17 de Figma, donde no son variables. */
   --color-tarjeta-fondo: #F9F8F6;
@@ -126,6 +130,14 @@
   --aura-pronto-2: var(--aura-fria-2);
   --aura-pronto-3: var(--aura-fria-3);
   --aura-pronto-4: var(--aura-fria-4);
+
+  /* Aura de Jarvis, «aluminio»: la primera en gris pizarra y la segunda
+     en un plateado casi blanco, que es el brillo del metal. La tercera y
+     la cuarta, como en la fría: el naranja la mantiene en la marca. */
+  --aura-aluminio-1: rgba(120, 138, 160, 0.42);
+  --aura-aluminio-2: rgba(226, 232, 240, 0.70);
+  --aura-aluminio-3: var(--aura-fria-3);
+  --aura-aluminio-4: var(--aura-fria-4);
 
   /* Deriva de las manchas en la portada de los casos. La duración base
      se reparte entre manchas con factores distintos (de 0,8 a 1,33),

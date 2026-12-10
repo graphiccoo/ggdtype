@@ -14,7 +14,7 @@ interface Props {
 	titulo: string;
 	/* Qué aura pinta el fondo. Es un nombre, no un valor CSS: los
 	   degradados viven en tokens.css y aquí solo se elige cuál. */
-	aura?: 'calida' | 'fria' | 'verde' | 'pronto';
+	aura?: 'calida' | 'fria' | 'verde' | 'pronto' | 'aluminio';
 	/* La imagen no es solo la abstracción: trae la tarjeta entera, fondo
 	   incluido. Entonces cubre de borde a borde y el aura CSS sobra, que
 	   si no se sumarían dos fondos. */
@@ -81,7 +81,8 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 	.portada-calida,
 	.portada-fria,
 	.portada-verde,
-	.portada-pronto {
+	.portada-pronto,
+	.portada-aluminio {
 		background-color: var(--neutral-50);
 	}
 
@@ -98,6 +99,10 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 
 	.portada-pronto {
 		--portada-tinta: var(--violet-800);
+	}
+
+	.portada-aluminio {
+		--portada-tinta: var(--aluminio-800);
 	}
 
 	.portada-calida {
@@ -126,6 +131,13 @@ const { imagen, titulo, aura = 'calida', fondoCompleto = false } = Astro.props;
 		--halo-2: var(--aura-pronto-2);
 		--halo-3: var(--aura-pronto-3);
 		--halo-4: var(--aura-pronto-4);
+	}
+
+	.portada-aluminio {
+		--halo-1: var(--aura-aluminio-1);
+		--halo-2: var(--aura-aluminio-2);
+		--halo-3: var(--aura-aluminio-3);
+		--halo-4: var(--aura-aluminio-4);
 	}
 
 	/*

@@ -36,6 +36,7 @@ export const RUTAS: Equivalencia[] = [
 	{ es: '/casos/pronto', en: '/en/cases/pronto' },
 	{ es: '/casos/pronto/sistema', en: '/en/cases/pronto/system', sinIndexar: true },
 	{ es: '/casos/type-specimen-generator', en: '/en/cases/type-specimen-generator' },
+	{ es: '/casos/jarvis', en: '/en/cases/jarvis' },
 ];
 
 const normalizar = (pathname: string) => pathname.replace(/\/+$/, '') || '/';

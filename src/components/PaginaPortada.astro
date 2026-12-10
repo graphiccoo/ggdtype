@@ -10,6 +10,7 @@ import portadaInformes from '../assets/portadas/Portada_informes.svg';
 import portadaPerfiles from '../assets/portadas/Portada_Perfiles.svg';
 import portadaPronto from '../assets/portadas/Portada_Pronto.svg';
 import portadaTsg from '../assets/portadas/Portada_TSG.svg';
+import portadaJarvis from '../assets/portadas/Portada_Jarvis.svg';
 
 const idioma = idiomaDe(Astro.url);
 const t = textos(idioma);
@@ -19,7 +20,7 @@ const portadas: {
 	href: string;
 	titulo: Record<'es' | 'en', string>;
 	imagen?: ImageMetadata;
-	aura?: 'calida' | 'fria' | 'verde' | 'pronto';
+	aura?: 'calida' | 'fria' | 'verde' | 'pronto' | 'aluminio';
 	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
 	fondoCompleto?: boolean;
 }[] = [
@@ -48,6 +49,12 @@ const portadas: {
 		},
 		imagen: portadaPronto,
 		aura: 'pronto',
+	},
+	{
+		href: '/casos/jarvis',
+		titulo: { es: 'Jarvis, mi panel para buscar trabajo', en: 'Jarvis, my job hunting dashboard' },
+		imagen: portadaJarvis,
+		aura: 'aluminio',
 	},
 	{
 		href: '/casos/type-specimen-generator',
@@ -95,23 +102,6 @@ const portadas: {
 				<div class="home-preview-content">
 					<div class="home-preview-bar">
 						<div class="home-preview-id">
-							<button class="home-preview-close" type="button" aria-label={t.home.cerrarVistaPrevia}>
-								<svg
-									width="13.8029"
-									height="13.8029"
-									viewBox="0 0 13.8029 13.8029"
-									fill="none"
-									xmlns="http://www.w3.org/2000/svg"
-									aria-hidden="true"
-								>
-									<rect width="13.8029" height="13.8029" rx="6.90147" fill="#E85420"></rect>
-									<path
-										fill-rule="evenodd"
-										clip-rule="evenodd"
-										d="M9.31749 4.00005C9.31768 4.00011 9.31785 4.0002 9.31819 4.00055L9.8024 4.48475C9.80274 4.48509 9.80283 4.48525 9.80289 4.48545C9.80296 4.48564 9.80296 4.48585 9.80289 4.48603C9.80283 4.48623 9.80274 4.48639 9.8024 4.48673L7.38765 6.90147L9.8024 9.31621C9.80274 9.31655 9.80283 9.31672 9.80289 9.31691C9.80295 9.3171 9.80295 9.3173 9.80289 9.3175C9.80283 9.31768 9.80274 9.31785 9.8024 9.31819L9.31819 9.8024C9.31785 9.80274 9.31769 9.80283 9.31749 9.80289C9.3173 9.80296 9.3171 9.80296 9.31691 9.80289C9.31672 9.80283 9.31656 9.80274 9.31621 9.8024L6.90147 7.38765L4.48673 9.8024C4.48639 9.80274 4.48623 9.80283 4.48603 9.80289C4.48584 9.80295 4.48564 9.80295 4.48545 9.80289C4.48526 9.80283 4.48509 9.80274 4.48475 9.8024L4.00055 9.31819C4.0002 9.31785 4.00011 9.31769 4.00005 9.31749C3.99998 9.3173 3.99998 9.3171 4.00005 9.31691C4.00011 9.31672 4.0002 9.31656 4.00055 9.31621L6.41528 6.90147L4.00055 4.48673C4.0002 4.48639 4.00011 4.48623 4.00005 4.48603C3.99999 4.48584 3.99999 4.48564 4.00005 4.48545C4.00011 4.48526 4.0002 4.48509 4.00055 4.48475L4.48475 4.00055C4.48509 4.0002 4.48525 4.00011 4.48545 4.00005C4.48564 3.99998 4.48585 3.99998 4.48603 4.00005C4.48623 4.00011 4.48639 4.0002 4.48673 4.00055L6.90147 6.41528L9.31621 4.00055C9.31655 4.0002 9.31672 4.00011 9.31691 4.00005C9.3171 3.99999 9.3173 3.99999 9.3175 4.00005H9.31749Z"
-										fill="white"></path>
-								</svg>
-							</button>
 							<span class="body-ui home-preview-name"></span>
 						</div>
 					</div>
@@ -301,20 +291,6 @@ const portadas: {
 		align-items: center;
 		gap: 8px;
 		padding-left: 4px;
-	}
-
-	.home-preview-close {
-		display: block;
-		width: 13.8029px;
-		height: 13.8029px;
-		padding: 0;
-		border: 0;
-		background: none;
-		cursor: pointer;
-	}
-
-	.home-preview-close svg {
-		display: block;
 	}
 
 	.home-preview-name {

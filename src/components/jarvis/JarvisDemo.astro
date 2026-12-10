@@ -12,8 +12,13 @@
  *
  * Sin JS no hay ventana que abrir: la puerta se queda escondida y en su
  * sitio va una nota que lo explica.
+ *
+ * En inglés, como en los casos de Panorama, la interfaz del producto no
+ * se traduce: Jarvis sigue en español. Se traduce lo que la rodea, la
+ * puerta y los controles de la barra.
  */
 import Puerta from '../Puerta.astro';
+import { idiomaDe } from '../../i18n/idiomas';
 import { AREAS, CANDIDATURAS, DESCARTADAS_JUEZ, OFERTAS, yaAplicada } from '../../data/jarvis-demo';
 
 const n = AREAS.length;
@@ -21,6 +26,37 @@ const paso = 360 / n;
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 const inicial = 0;
 const sel = AREAS[inicial];
+
+const T = {
+	es: {
+		puerta: 'Probar Jarvis',
+		nota: 'Una versión con datos ficticios.',
+		abrir: 'Abrir',
+		puertaEtiqueta: 'Probar Jarvis con datos ficticios',
+		sinJs: 'Aquí se abre una versión de Jarvis con datos ficticios. Para probarla hace falta JavaScript.',
+		dialogo: 'Jarvis con datos ficticios',
+		marca: 'Datos ficticios',
+		vista: 'Vista',
+		escritorio: 'Escritorio',
+		movil: 'Móvil',
+		sonido: 'Activar sonido',
+		cerrar: 'Cerrar',
+	},
+	en: {
+		puerta: 'Try Jarvis',
+		nota: 'A version with fictional data.',
+		abrir: 'Open',
+		puertaEtiqueta: 'Try Jarvis with fictional data',
+		sinJs: 'A version of Jarvis with fictional data opens here. You need JavaScript to try it.',
+		dialogo: 'Jarvis with fictional data',
+		marca: 'Fictional data',
+		vista: 'View',
+		escritorio: 'Desktop',
+		movil: 'Mobile',
+		sonido: 'Turn sound on',
+		cerrar: 'Close',
+	},
+}[idiomaDe(Astro.url)];
 const datosCliente = AREAS.map((a) => ({ id: a.id, nombre: a.nombre, abre: a.abre }));
 
 const pendientes = CANDIDATURAS.filter((c) => c.pendiente);
@@ -36,39 +72,39 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 
 <figure class="artefacto-figura col-artifact jv-puerta" id="probar-jarvis" data-jv-puerta hidden>
 	<Puerta
-		titulo="Probar Jarvis"
-		nota="Una versión con datos ficticios."
-		accion="Abrir"
-		aria-label="Probar Jarvis con datos ficticios"
+		titulo={T.puerta}
+		nota={T.nota}
+		accion={T.abrir}
+		aria-label={T.puertaEtiqueta}
 		data-jv-abrir
 	/>
 </figure>
 <p class="caption col-artifact jv-sinjs" data-jv-sinjs>
-	Aquí se abre una versión de Jarvis con datos ficticios. Para probarla hace falta JavaScript.
+	{T.sinJs}
 </p>
 
-<dialog class="jv-overlay" aria-label="Jarvis con datos ficticios" data-jv-dialogo>
+<dialog class="jv-overlay" aria-label={T.dialogo} data-jv-dialogo>
 	<script type="application/json" data-jv-datos set:html={JSON.stringify(datosCliente)} />
 	<div class="jv">
 		<header class="jv-barra">
 			<p class="jv-mono jv-marca">
-				Jarvis <span class="jv-secundario jv-marca-nota">· Datos ficticios</span>
+				Jarvis <span class="jv-secundario jv-marca-nota">· {T.marca}</span>
 			</p>
 			{/* Ver la demo como en el móvil sin salir del escritorio. Dos
 			    estados con nombre, no un sí o no: control segmentado. En
 			    pantallas estrechas sobra, ya se ve en móvil. */}
-			<div class="jv-segmentado" role="group" aria-label="Vista" data-jv-vistas>
-				<button class="body-ui" type="button" aria-pressed="true" data-jv-modo="escritorio">Escritorio</button>
-				<button class="body-ui" type="button" aria-pressed="false" data-jv-modo="movil">Móvil</button>
+			<div class="jv-segmentado" role="group" aria-label={T.vista} data-jv-vistas>
+				<button class="body-ui" type="button" aria-pressed="true" data-jv-modo="escritorio">{T.escritorio}</button>
+				<button class="body-ui" type="button" aria-pressed="false" data-jv-modo="movil">{T.movil}</button>
 			</div>
 			<div class="jv-barra-acciones">
 				<button class="jv-boton-barra" type="button" data-jv-sonido aria-pressed="false">
 					<svg class="jv-ico-no" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V10H5L8.5 13V3L5 6H2.5Z"></path><path d="M10.5 6.5L13.5 9.5"></path><path d="M13.5 6.5L10.5 9.5"></path></svg>
 					<svg class="jv-ico-si" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V10H5L8.5 13V3L5 6H2.5Z"></path><path d="M10.5 6C11.6 7.1 11.6 8.9 10.5 10"></path><path d="M12.3 4.3C14.3 6.3 14.3 9.7 12.3 11.7"></path></svg>
-					<span class="body-ui" data-jv-sonido-texto>Activar sonido</span>
+					<span class="body-ui" data-jv-sonido-texto>{T.sonido}</span>
 				</button>
 				<button class="jv-boton-barra jv-cerrar" type="button" data-jv-cerrar>
-					<span class="body-ui">Cerrar</span>
+					<span class="body-ui">{T.cerrar}</span>
 					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 						<path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
 					</svg>

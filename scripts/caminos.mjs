@@ -33,6 +33,7 @@ const PAGINAS = {
 		'/casos/informes-automaticos',
 		'/casos/type-specimen-generator',
 		'/casos/pronto/sistema',
+		'/casos/jarvis',
 	],
 	en: [
 		'/en/',
@@ -43,13 +44,15 @@ const PAGINAS = {
 		'/en/cases/automated-reports',
 		'/en/cases/type-specimen-generator',
 		'/en/cases/pronto/system',
+		'/en/cases/jarvis',
 	],
 };
+
 /* El visor del sistema de Pronto va con las páginas, pero no es un caso:
    no tiene figuras ni índice, y su SEO es el de una página de apoyo. */
 const VISOR = { es: '/casos/pronto/sistema', en: '/en/cases/pronto/system' };
 const CASOS = [...PAGINAS.es.slice(3), ...PAGINAS.en.slice(3)].filter((r) => !Object.values(VISOR).includes(r));
-/* Las seis páginas públicas de cada idioma: la home, about y los casos. */
+/* Las páginas públicas de cada idioma: la home, about y los casos. */
 const PUBLICAS = ['/', '/about', '/en/', '/en/about', ...CASOS];
 
 /*
@@ -65,6 +68,7 @@ const EQUIVALENTES = {
 	'/casos/pronto': '/en/cases/pronto',
 	'/casos/informes-automaticos': '/en/cases/automated-reports',
 	'/casos/type-specimen-generator': '/en/cases/type-specimen-generator',
+	'/casos/jarvis': '/en/cases/jarvis',
 };
 const HACIA_ES = Object.fromEntries(Object.entries(EQUIVALENTES).map(([es, en]) => [en, es]));
 
@@ -90,6 +94,8 @@ const MONTAJE = {
 	informe: { arañas: 0, tarjetas: 0, figuras: 11, artefactos: 11, pdf: 1, vídeos: 0, huecos: 0, traducidos: 7 },
 	tsg: { arañas: 0, tarjetas: 0, figuras: 4, artefactos: 2, pdf: 0, vídeos: 1, huecos: 0, traducidos: 1 },
 	pronto: { arañas: 0, tarjetas: 0, figuras: 6, artefactos: 5, pdf: 0, vídeos: 0, huecos: 0, traducidos: 5 },
+	/* Seis imágenes y la puerta del Jarvis de prueba, que es otra figura. */
+	jarvis: { arañas: 0, tarjetas: 0, figuras: 7, artefactos: 6, pdf: 0, vídeos: 0, huecos: 0, traducidos: 5 },
 };
 const montajeDe = (ruta) =>
 	/perfiles|profiles/.test(ruta)
@@ -98,7 +104,9 @@ const montajeDe = (ruta) =>
 			? MONTAJE.tsg
 			: /pronto/.test(ruta)
 				? MONTAJE.pronto
-				: MONTAJE.informe;
+				: /jarvis/.test(ruta)
+					? MONTAJE.jarvis
+					: MONTAJE.informe;
 
 /* Las dos direcciones de la pantalla de acceso, que ya no existe, con y
    sin barra final. */
@@ -494,11 +502,11 @@ for (const [idioma, rutas] of Object.entries(PAGINAS)) {
 /*
  * El panel de portadas de la home: la fila de cada caso lleva a su
  * página en el idioma de la home, sin rodeos, y en este orden: los tres
- * casos de Panorama seguidos y el proyecto personal al final.
+ * casos de Panorama seguidos y los proyectos personales al final.
  */
 const ORDEN_FILAS = {
-	'/': ['/casos/informes-automaticos', '/casos/perfiles', '/casos/pronto', '/casos/type-specimen-generator'],
-	'/en/': ['/en/cases/automated-reports', '/en/cases/profiles', '/en/cases/pronto', '/en/cases/type-specimen-generator'],
+	'/': ['/casos/informes-automaticos', '/casos/perfiles', '/casos/pronto', '/casos/jarvis', '/casos/type-specimen-generator'],
+	'/en/': ['/en/cases/automated-reports', '/en/cases/profiles', '/en/cases/pronto', '/en/cases/jarvis', '/en/cases/type-specimen-generator'],
 };
 console.log('\nFilas de casos en la portada');
 for (const portada of ['/', '/en/']) {

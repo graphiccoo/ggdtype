@@ -32,7 +32,6 @@ export function montarHome() {
 	const panel = document.querySelector<HTMLElement>('.home-preview');
 	const name = document.querySelector<HTMLElement>('.home-preview-name');
 	const card = document.querySelector<HTMLAnchorElement>('.home-preview-portada');
-	const close = document.querySelector<HTMLButtonElement>('.home-preview-close');
 	const mobile = window.matchMedia('(max-width: 760px)');
 
 	/* Fuera de la home no hay nada que montar. */
@@ -214,7 +213,7 @@ export function montarHome() {
 	panel.addEventListener('focusin', () => gracia.hold(), { signal });
 	panel.addEventListener('focusout', scheduleClose, { signal });
 
-	/* Cierre pedido por el usuario, con el botón o con Escape: sin gracia,
+	/* Cierre pedido por el usuario, con Escape: sin gracia,
 	   y el resaltado se va con el panel. Si el foco va a quedarse dentro
 	   de un panel oculto, vuelve antes a la fila que lo abrió: si no,
 	   caería al body y el siguiente Tab empezaría desde arriba. */
@@ -230,8 +229,6 @@ export function montarHome() {
 		hideHighlight();
 		closePanel();
 	};
-
-	close?.addEventListener('click', () => dismiss(true), { signal });
 
 	/* El panel sale al señalar o enfocar una fila, así que tiene que poder
 	   descartarse sin mover ni el puntero ni el foco (WCAG 1.4.13). Con el
