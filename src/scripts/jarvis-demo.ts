@@ -408,13 +408,129 @@ export function montarJarvisDemo() {
 	});
 
 	/* ---------- Vista: escritorio o dentro de un marco de móvil ---------- */
-	function ponerModo(modo: string) {
+	/* La pastilla del selector, sobre la opción pulsada. */
+	const segmentado = dialogo.querySelector<HTMLElement>('[data-jv-vistas]')!;
+	const pulgar = dialogo.querySelector<HTMLElement>('[data-jv-pulgar]')!;
+	function colocarPulgar(conMovimiento: boolean) {
+		const activo = botonesModo.find((b) => b.getAttribute('aria-pressed') === 'true');
+		if (!activo || !activo.offsetWidth) return;
+		segmentado.toggleAttribute('data-quieto', !conMovimiento);
+		pulgar.style.setProperty('--x', `${activo.offsetLeft}px`);
+		pulgar.style.setProperty('--w', `${activo.offsetWidth}px`);
+		if (!conMovimiento) {
+			void pulgar.offsetWidth;
+			segmentado.removeAttribute('data-quieto');
+		}
+	}
+	/* Al abrir, al cargar la fuente o al cambiar la ventana: en su sitio,
+	   sin deslizarse. */
+	new ResizeObserver(() => colocarPulgar(false)).observe(segmentado);
+
+	/* ---------- El cambio de vista ----------
+	   El marco pasa del ancho completo al teléfono, o al revés, con FLIP:
+	   se mide antes y después y se anima solo transform, a 60 fps. El
+	   contenido se funde fuera, cambia de maqueta sin verse y vuelve. */
+	const SALIDA = 150;
+	const FORMA = 480;
+	const ENTRADA = 170;
+	const CURVA = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+	let enCurso: Animation[] = [];
+	let cambiando = false;
+
+	function terminarCambio() {
+		enCurso.forEach((a) => a.cancel());
+		enCurso = [];
+		pantalla.classList.remove('jv-cambiando');
+		cambiando = false;
+	}
+
+	function aplicarModo(modo: string) {
 		marco.dataset.modo = modo;
 		mostrarRueda(true);
 		scrollVentana.scrollTop = 0;
+	}
+
+	function marcarBotones(modo: string) {
 		botonesModo.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.jvModo === modo)));
 	}
-	botonesModo.forEach((b) => b.addEventListener('click', () => ponerModo(b.dataset.jvModo!)));
+
+	function ponerModo(modo: string, { animar = false } = {}) {
+		if (cambiando) return;
+		if (marco.dataset.modo === modo) {
+			marcarBotones(modo);
+			colocarPulgar(false);
+			return;
+		}
+		marcarBotones(modo);
+		colocarPulgar(animar);
+		if (!animar || quieto.matches || !pantalla.animate) {
+			aplicarModo(modo);
+			return;
+		}
+		tic();
+		cambiando = true;
+		const hijos = [...pantalla.children] as HTMLElement[];
+
+		/* 1. El contenido se va, con la maqueta de antes. */
+		const salidas = hijos.map((h) =>
+			h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SALIDA, easing: 'ease-in', fill: 'forwards' }),
+		);
+		enCurso = salidas;
+		Promise.all(salidas.map((a) => a.finished))
+			.then(() => {
+				/* 2. Primero y último: la caja de antes y la de después. */
+				const antes = pantalla.getBoundingClientRect();
+				const estiloAntes = getComputedStyle(pantalla);
+				const radioAntes = parseFloat(estiloAntes.borderTopLeftRadius) || 0;
+				const sombraAntes = estiloAntes.boxShadow;
+				aplicarModo(modo);
+				const despues = pantalla.getBoundingClientRect();
+				const estiloDespues = getComputedStyle(pantalla);
+				const radioDespues = parseFloat(estiloDespues.borderTopLeftRadius) || 0;
+				const sombraDespues = estiloDespues.boxShadow;
+				const sx = antes.width / despues.width;
+				const sy = antes.height / despues.height;
+				const dx = antes.left + antes.width / 2 - (despues.left + despues.width / 2);
+				const dy = antes.top + antes.height / 2 - (despues.top + despues.height / 2);
+
+				/* 3. Invertir y soltar. El radio se divide por la escala para
+				   que las esquinas no se deformen al estirarse. */
+				pantalla.classList.add('jv-cambiando');
+				const vacio = 'none';
+				const forma = pantalla.animate(
+					[
+						{
+							transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,
+							borderRadius: `${radioAntes / sx}px / ${radioAntes / sy}px`,
+							boxShadow: sombraAntes === vacio ? sombraDespues.replace(/rgba?\([^)]*\)/g, 'transparent') : sombraAntes,
+						},
+						{
+							transform: 'none',
+							borderRadius: `${radioDespues}px`,
+							boxShadow: sombraDespues === vacio ? sombraAntes.replace(/rgba?\([^)]*\)/g, 'transparent') : sombraDespues,
+						},
+					],
+					{ duration: FORMA, easing: CURVA },
+				);
+				/* 4. El contenido vuelve cuando la forma casi ha llegado. */
+				const entradas = hijos.map((h) =>
+					h.animate([{ opacity: 0 }, { opacity: 1 }], {
+						duration: ENTRADA,
+						delay: FORMA - ENTRADA + 40,
+						easing: 'ease-out',
+						fill: 'backwards',
+					}),
+				);
+				salidas.forEach((a) => a.cancel());
+				enCurso = [forma, ...entradas];
+				return Promise.all(enCurso.map((a) => a.finished));
+			})
+			.then(terminarCambio, () => {
+				/* Cancelada al cerrar: el estado final ya está puesto. */
+				if (marco.dataset.modo !== modo) aplicarModo(modo);
+			});
+	}
+	botonesModo.forEach((b) => b.addEventListener('click', () => ponerModo(b.dataset.jvModo!, { animar: true })));
 
 	/* ---------- La ventana ---------- */
 	const scroll = createScrollLock();
@@ -427,6 +543,8 @@ export function montarJarvisDemo() {
 		   no se ve y la maqueta ya es la de móvil. */
 		ponerModo('escritorio');
 		dialogo!.showModal();
+		/* Con la ventana ya visible, la pastilla se puede medir. */
+		colocarPulgar(false);
 		/* Sin rebote al entrar: el botón ya está arriba. */
 		raiz!.classList.add('parado');
 		/* El foco en el área elegida: las flechas funcionan desde ya. */
@@ -435,6 +553,7 @@ export function montarJarvisDemo() {
 
 	function cerrarVentana() {
 		if (!dialogo!.open) return;
+		terminarCambio();
 		dialogo!.close();
 		scroll.unlock();
 		/* Se vuelve a abrir en la rueda, no dentro de un área. */

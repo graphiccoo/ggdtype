@@ -94,6 +94,8 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 			    estados con nombre, no un sí o no: control segmentado. En
 			    pantallas estrechas sobra, ya se ve en móvil. */}
 			<div class="jv-segmentado" role="group" aria-label={T.vista} data-jv-vistas>
+				{/* La pastilla que se desliza de una opción a otra. */}
+				<span class="jv-pulgar" aria-hidden="true" data-jv-pulgar></span>
 				<button class="body-ui" type="button" aria-pressed="true" data-jv-modo="escritorio">{T.escritorio}</button>
 				<button class="body-ui" type="button" aria-pressed="false" data-jv-modo="movil">{T.movil}</button>
 			</div>
@@ -583,6 +585,11 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 		flex-direction: column;
 		width: 100%;
 		height: 100%;
+		background: var(--color-fondo-pagina);
+	}
+
+	.jv-escenario {
+		transition: background-color 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
 	.jv[data-modo='movil'] .jv-escenario {
@@ -590,27 +597,28 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 		background: var(--color-superficie-1);
 	}
 
+	/* El canto del teléfono es una sombra y no un borde: así no mueve la
+	   maqueta y se puede animar junto al tamaño. */
 	.jv[data-modo='movil'] .jv-pantalla {
 		width: 390px;
 		height: min(844px, 100%);
-		border: 1px solid var(--color-tarjeta-borde);
 		border-radius: 32px;
 		background: var(--color-fondo-pagina);
 		overflow: hidden;
-		box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
-		animation: jv-aparece 200ms ease-out;
+		box-shadow:
+			0 0 0 1px var(--color-tarjeta-borde),
+			0 8px 32px rgb(0 0 0 / 0.08);
+	}
+
+	/* Mientras cambia de forma: recorta lo que asome y sube a su capa. */
+	.jv-pantalla.jv-cambiando {
+		overflow: hidden;
+		will-change: transform;
 	}
 
 	/* Como en un teléfono: se desplaza sin barra a la vista. */
 	.jv[data-modo='movil'] .jv-scroll {
 		scrollbar-width: none;
-	}
-
-	@keyframes jv-aparece {
-		from {
-			opacity: 0;
-			transform: scale(0.98);
-		}
 	}
 
 	.jv-scroll {
@@ -622,6 +630,7 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 	/* ---------- Selector de vista ---------- */
 
 	.jv-segmentado {
+		position: relative;
 		display: inline-flex;
 		padding: 3px;
 		border: 1px solid var(--color-tarjeta-borde);
@@ -629,7 +638,30 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 		background: var(--color-superficie-2);
 	}
 
+	/* La pastilla: se coloca con --x y --w desde el script. Se desliza con
+	   la misma curva de salida que el marco, sin pasarse del final. */
+	.jv-pulgar {
+		position: absolute;
+		top: 3px;
+		bottom: 3px;
+		left: 0;
+		width: var(--w, 0);
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 999px;
+		background: var(--color-white);
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+		transform: translateX(var(--x, 0));
+		transition:
+			transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+			width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.jv-segmentado[data-quieto] .jv-pulgar {
+		transition: none;
+	}
+
 	.jv-segmentado button {
+		position: relative;
 		padding: 4px 12px;
 		border: 1px solid transparent;
 		border-radius: 999px;
@@ -637,6 +669,7 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 		color: var(--color-texto-secundario);
 		white-space: nowrap;
 		cursor: pointer;
+		transition: color 200ms ease-out 60ms;
 	}
 
 	.jv-segmentado button:hover {
@@ -644,8 +677,6 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 	}
 
 	.jv-segmentado button[aria-pressed='true'] {
-		border-color: var(--color-tarjeta-borde);
-		background: var(--color-white);
 		color: var(--color-texto);
 	}
 
@@ -1582,8 +1613,10 @@ const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.jv[data-modo='movil'] .jv-pantalla {
-			animation: none;
+		.jv-escenario,
+		.jv-pulgar,
+		.jv-segmentado button {
+			transition: none;
 		}
 
 		.aguja,
