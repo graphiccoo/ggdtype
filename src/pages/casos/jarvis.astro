@@ -1,7 +1,9 @@
 ---
 import CaseLayout from '../../layouts/CaseLayout.astro';
-import Artefacto from '../../components/Artefacto.astro';
 import Seccion from '../../components/Seccion.astro';
+import JarvisDemo from '../../components/jarvis/JarvisDemo.astro';
+import ArtefactoImagen from '../../components/ArtefactoImagen.astro';
+import { ARTEFACTOS } from '../../casos/jarvis';
 
 const meta = [
 	{ label: 'Rol', value: 'Diseño y dirección' },
@@ -9,9 +11,9 @@ const meta = [
 ];
 
 /*
- * Huecos de artefactos: todavía no tienen export. Cuando lleguen de
- * Figma, pasan a src/casos/jarvis.ts y a ArtefactoImagen, como en TSG.
- * La rueda demo (01) será interactiva, en HTML, CSS y JS vanilla.
+ * Los artefactos con imagen se montan en src/casos/jarvis.ts.
+ * El 01 es la foto de la caja del iPod; el Jarvis de prueba va detrás,
+ * sin número: components/jarvis.
  */
 ---
 
@@ -22,6 +24,22 @@ const meta = [
 	description="Un panel personal para buscar trabajo en un momento sísmico del mercado laboral de mi ámbito. Ordena las candidaturas, encuentra ofertas que encajan de forma precisa y me ayuda a tener toda la información en un solo lugar."
 	enConstruccion
 >
+	{/* Destacado de entrada. `data-tipo` elige la letra del párrafo:
+	    «serif» (Source Serif Light, la de las cifras) o «sans» (Geist). */}
+	<div class="resumen" slot="cabecera" data-tipo="serif">
+		<p class="resumen-texto">
+			Jarvis es mi panel para buscar trabajo. Lo diseño y lo dirijo, y lo construyen agentes de IA
+			orquestados por mí. En este caso encontrarás diseño clásico mezclado con IA, y decisiones
+			drásticas de producto basadas en datos reales.
+		</p>
+		<a class="body-ui resumen-probar" href="#probar-jarvis" data-ir-a-demo>
+			Prueba una versión reducida
+			<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+				<path d="M6 1.5V10.5M2 6.5L6 10.5L10 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</a>
+	</div>
+
 	<Seccion number={1} title="Por qué existe">
 		<p>
 			Si tuviera que explicar cómo se encuentra hoy un trabajo que de verdad te llene en mi ámbito,
@@ -67,17 +85,21 @@ const meta = [
 			esa área.
 		</p>
 		<p>
+			En el móvil la rueda no se encoge para caber, se adapta. Se ancla abajo y solo asoma su arco. La
+			aguja se queda quieta y lo que gira es el disco, que se mueve arrastrando el pulgar a los lados.
+			Es el mismo concepto pensado para una mano, no una copia del escritorio a escala.
+		</p>
+		<p>
 			Apple se inspiró en Dieter Rams para su universo de productos, así que fui a la fuente. El
 			aspecto busca objetualidad, que la interfaz se sienta como una cosa que se puede tocar más que
 			como una web.
 		</p>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefacto 01: rueda demo"
-			alt="Pendiente: una rueda de Jarvis con datos inventados, que se puede girar y que suena."
-			height="520px"
-			pie="Una rueda de Jarvis con datos inventados."
+			artefacto={ARTEFACTOS.ipod}
+			alt="La caja del primer iPod: un cubo blanco con «iPod» en letra serif gris en un lateral y, en el frente, el iPod con su rueda y los auriculares."
 		/>
+		<JarvisDemo slot="artefactos" />
 	</Seccion>
 
 	<Seccion number={3} title="El sonido como parte del objeto">
@@ -101,11 +123,10 @@ const meta = [
 			único usuario y sé bien cómo funciona, así que pide más densidad, texto de interfaz como base
 			y componentes pensados para leer mucho de un vistazo.
 		</p>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefacto 02: el sistema de diseño"
-			alt="Pendiente: esquema resumido de lo que forma el sistema de diseño de Jarvis."
-			height="360px"
+			artefacto={ARTEFACTOS.sistema}
+			alt="Esquema del sistema de diseño de Jarvis en cuatro columnas: fundamentos (color, tipografía Geist, espacio y foco), átomos, moléculas y patrones propios como la rueda de áreas, que alimentan todas las pantallas."
 			pie="Lo que forma el sistema de diseño de Jarvis."
 		/>
 	</Seccion>
@@ -143,6 +164,11 @@ const meta = [
 			<li><strong>La publicación.</strong> Vercel volvía a publicar Jarvis con cada cambio.</li>
 		</ul>
 		<p>Ocho piezas, cada una con su horario, que no siempre casaban entre sí.</p>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.dia}
+			alt="Línea de tiempo de un día de la primera versión, de 7:00 a 23:00, con cuándo actuaba cada una de las ocho piezas. Marca tres fallos: el radar dependía del relevo, el comprobador llegaba por la tarde y lo juzgado tras la recogida de las 9:17 esperaba al día siguiente."
+			pie="Un día de la primera versión, pieza a pieza."
+		/>
 		<p>
 			Funcionaba, pero cada intento de mejora empeoraba los resultados y llegó un punto en que ni yo
 			entendía del todo cómo se iban solapando. Más de la mitad de las ofertas que enseñaba Jarvis
@@ -151,7 +177,7 @@ const meta = [
 		</p>
 		<p>
 			Así que paré y lo planteé de nuevo, en este orden. Primero <strong>qué</strong> busco, el
-			perfil de oferta. Después <strong>dónde</strong> lo busco. Por último
+			perfil de oferta. Después <strong>dónde</strong> lo busco. Por último{' '}
 			<strong>con qué modelo</strong> se decide si una oferta encaja.
 		</p>
 		<p>El resultado tiene tres piezas.</p>
@@ -173,26 +199,17 @@ const meta = [
 				seguidos, se marca como cerrada y desaparece de Jarvis.
 			</li>
 		</ul>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefacto 03: un día de la primera versión"
-			alt="Pendiente: línea de tiempo de un día de la primera versión, con cuándo actuaba cada una de las ocho piezas y dónde se solapaban."
-			height="360px"
-			pie="Un día de la primera versión, pieza a pieza."
-		/>
-		<Artefacto
-			slot="artefactos"
-			label="Artefacto 04: de ocho piezas a tres"
-			alt="Pendiente: diagrama con las ocho piezas de la primera versión a un lado y las tres de la segunda al otro."
-			height="360px"
+			artefacto={ARTEFACTOS.piezas}
+			alt="Comparación de la arquitectura. Antes, ocho piezas en cadena entre las fuentes y Jarvis: radar, script de LinkedIn, relevo, juicio, hoja, recogida, comprobador y publicación. Ahora, tres: radar, juez y registro, que Jarvis lee directamente."
 			pie="De ocho piezas a tres."
 		/>
-		<Artefacto
+		<ArtefactoImagen
 			slot="artefactos"
-			label="Artefacto 05: un veredicto del juez"
-			alt="Pendiente: tarjeta con una oferta inventada, el veredicto del juez y su motivo."
-			height="280px"
-			pie="Un veredicto del juez sobre una oferta inventada."
+			artefacto={ARTEFACTOS.veredicto}
+			alt="Tarjeta de una oferta ficticia con el veredicto del juez: encaja, casi encaja o no encaja, el motivo escrito y el estado de la oferta, con notas que explican cada parte."
+			pie="Un veredicto del juez sobre una oferta ficticia."
 		/>
 	</Seccion>
 
@@ -211,18 +228,16 @@ const meta = [
 				descarte queda guardado con su motivo, así que puedo revisar si se equivoca.
 			</li>
 		</ul>
+		<ArtefactoImagen
+			artefacto={ARTEFACTOS.semana}
+			alt="Gráfica de barras de la semana en paralelo: el sistema nuevo llevó un 90 % más de ofertas; el 80 % de las del viejo estaban también en el nuevo y el 42 % de las del nuevo en el viejo; y de las ofertas que leyó el juez, el 67 % llegaron a Jarvis."
+			pie="Datos de una semana, 2–8 de diciembre de 2026."
+		/>
 		<p>
 			No me sorprendió. Sabía que repensar el problema desde la base iba a ser mejor que seguir
 			ajustando piezas. Lo que no esperaba fueron los fallos del relevo. Si se caía, el radar se
 			quedaba parado y nadie avisaba.
 		</p>
-		<Artefacto
-			slot="artefactos"
-			label="Artefacto 06: la semana en paralelo"
-			alt="Pendiente: gráfica en porcentajes que compara el sistema viejo y el nuevo durante la semana del 2 al 8 de diciembre de 2026."
-			height="360px"
-			pie="Datos de una semana, 2–8 de diciembre de 2026."
-		/>
 	</Seccion>
 
 	<Seccion number={7} title="Quién hizo qué">
@@ -288,3 +303,114 @@ const meta = [
 		</ul>
 	</Seccion>
 </CaseLayout>
+
+<script>
+	/*
+	 * «Prueba una versión reducida»: baja con recorrido visible y deja la
+	 * puerta del Jarvis de prueba en el centro de la pantalla. Sin JS el
+	 * enlace sigue siendo un ancla normal. Con movimiento reducido, salto.
+	 */
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+	import { animateScrollTo, prefersReducedMotion } from '../../scripts/scroll';
+
+	alCargarPagina('__ggdJarvisProbar', () => {
+		const enlace = document.querySelector<HTMLAnchorElement>('[data-ir-a-demo]');
+		const puerta = document.getElementById('probar-jarvis');
+		if (!enlace || !puerta) return;
+		enlace.addEventListener('click', (evento) => {
+			evento.preventDefault();
+			const caja = puerta.getBoundingClientRect();
+			const destino = window.scrollY + caja.top + caja.height / 2 - window.innerHeight / 2;
+			const enfocar = () => puerta.querySelector<HTMLElement>('[data-jv-abrir]')?.focus({ preventScroll: true });
+			if (prefersReducedMotion()) {
+				window.scrollTo(0, destino);
+				enfocar();
+			} else {
+				animateScrollTo(destino, enfocar);
+			}
+		});
+	});
+</script>
+
+<style>
+	/*
+	 * Resumen de entrada como destacado: la tarjeta de las puertas (fondo y
+	 * borde de tarjeta, radio de 8) y, dentro, la píldora blanca del sitio
+	 * con el resplandor de marca al señalarla.
+	 */
+	.resumen {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+		/* Bajo la línea de Rol y Tipo la cabecera deja 24 px (23 + la línea): con estos
+		   16 la tarjeta queda a 40. */
+		margin-top: 16px;
+		padding: 32px;
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 8px;
+		background: var(--color-tarjeta-fondo);
+	}
+
+	/* Tamaño de h3 (20 px) con interlineado de lectura. */
+	.resumen-texto {
+		margin: 0;
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+		color: var(--color-ink);
+	}
+
+	.resumen[data-tipo='serif'] .resumen-texto {
+		font-family: var(--font-serif);
+		font-weight: 300; /* Light, la de las cifras de Informes */
+	}
+
+	.resumen[data-tipo='sans'] .resumen-texto {
+		font-family: var(--font-sans);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+	}
+
+	.resumen-probar {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 16px;
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 999px;
+		background: var(--color-white);
+		color: var(--color-ink);
+		text-decoration: none;
+		transition:
+			box-shadow 150ms ease,
+			border-color 150ms ease;
+	}
+
+	.resumen-probar svg {
+		display: block;
+		flex: none;
+		color: var(--color-accent);
+	}
+
+	.resumen-probar:hover,
+	.resumen-probar:focus-visible {
+		border-color: var(--color-white);
+		box-shadow: var(--shadow-accent);
+	}
+
+	.resumen-probar:focus-visible {
+		outline: var(--anillo-foco);
+		outline-offset: var(--anillo-foco-separacion);
+	}
+
+	@media (max-width: 760px) {
+		.resumen {
+			padding: 24px;
+		}
+
+		.resumen-texto {
+			font-size: 1.125rem;
+			line-height: 1.625rem;
+		}
+	}
+</style>

@@ -1,0 +1,1574 @@
+---
+/*
+ * Jarvis de prueba: una puerta en la sección 2 del caso que abre una
+ * versión de Jarvis con datos ficticios, a pantalla completa, encima del
+ * caso. Mismo patrón que el configurador de Perfiles: un <dialog> modal
+ * (atrapa el foco, Escape lo cierra) y el foco vuelve a la puerta.
+ *
+ * La rueda es la del Jarvis real (graphiccoo/jarvis, Rueda.astro),
+ * adaptada: aquí no se navega a otra página, se entra en el área dentro
+ * de la misma ventana. Solo Candidaturas y Ofertas tienen datos, como en
+ * Jarvis; las otras siete dicen qué serán.
+ *
+ * Sin JS no hay ventana que abrir: la puerta se queda escondida y en su
+ * sitio va una nota que lo explica.
+ */
+import Puerta from '../Puerta.astro';
+import { AREAS, CANDIDATURAS, DESCARTADAS_JUEZ, OFERTAS, yaAplicada } from '../../data/jarvis-demo';
+
+const n = AREAS.length;
+const paso = 360 / n;
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+const inicial = 0;
+const sel = AREAS[inicial];
+const datosCliente = AREAS.map((a) => ({ id: a.id, nombre: a.nombre, abre: a.abre }));
+
+const pendientes = CANDIDATURAS.filter((c) => c.pendiente);
+const TONO_ESTADO = {
+	'Acción pendiente': 'acento',
+	Avanzando: 'verde',
+	'Sin respuesta': 'apagado',
+} as const;
+const ofertasOrdenadas = [...OFERTAS].sort((a, b) =>
+	a.veredicto === b.veredicto ? 0 : a.veredicto === 'Encaja' ? -1 : 1,
+);
+---
+
+<figure class="artefacto-figura col-artifact jv-puerta" id="probar-jarvis" data-jv-puerta hidden>
+	<Puerta
+		titulo="Probar Jarvis"
+		nota="Una versión con datos ficticios."
+		accion="Abrir"
+		aria-label="Probar Jarvis con datos ficticios"
+		data-jv-abrir
+	/>
+</figure>
+<p class="caption col-artifact jv-sinjs" data-jv-sinjs>
+	Aquí se abre una versión de Jarvis con datos ficticios. Para probarla hace falta JavaScript.
+</p>
+
+<dialog class="jv-overlay" aria-label="Jarvis con datos ficticios" data-jv-dialogo>
+	<script type="application/json" data-jv-datos set:html={JSON.stringify(datosCliente)} />
+	<div class="jv">
+		<header class="jv-barra">
+			<p class="jv-mono jv-marca">
+				Jarvis <span class="jv-secundario jv-marca-nota">· Datos ficticios</span>
+			</p>
+			{/* Ver la demo como en el móvil sin salir del escritorio. Dos
+			    estados con nombre, no un sí o no: control segmentado. En
+			    pantallas estrechas sobra, ya se ve en móvil. */}
+			<div class="jv-segmentado" role="group" aria-label="Vista" data-jv-vistas>
+				<button class="body-ui" type="button" aria-pressed="true" data-jv-modo="escritorio">Escritorio</button>
+				<button class="body-ui" type="button" aria-pressed="false" data-jv-modo="movil">Móvil</button>
+			</div>
+			<div class="jv-barra-acciones">
+				<button class="jv-boton-barra" type="button" data-jv-sonido aria-pressed="false">
+					<svg class="jv-ico-no" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V10H5L8.5 13V3L5 6H2.5Z"></path><path d="M10.5 6.5L13.5 9.5"></path><path d="M13.5 6.5L10.5 9.5"></path></svg>
+					<svg class="jv-ico-si" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V10H5L8.5 13V3L5 6H2.5Z"></path><path d="M10.5 6C11.6 7.1 11.6 8.9 10.5 10"></path><path d="M12.3 4.3C14.3 6.3 14.3 9.7 12.3 11.7"></path></svg>
+					<span class="body-ui" data-jv-sonido-texto>Activar sonido</span>
+				</button>
+				<button class="jv-boton-barra jv-cerrar" type="button" data-jv-cerrar>
+					<span class="body-ui">Cerrar</span>
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+						<path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+					</svg>
+				</button>
+			</div>
+		</header>
+
+		<div class="jv-escenario">
+		<div class="jv-pantalla">
+		<div class="jv-scroll" data-jv-scroll>
+			{/* ---------- Inicio: la rueda y el área elegida ---------- */}
+			<div class="jv-vista" data-jv-inicio>
+				<h2 class="jv-saludo">Hola, Guillermo.</h2>
+				<div class="jv-contenido">
+					<div class="jv-mando" data-jv-mando>
+						{/* Solo en móvil: el asa que esconde y saca la rueda. */}
+						<button
+							class="jv-asa"
+							type="button"
+							data-jv-asa
+							aria-expanded="true"
+							aria-label="Ocultar la rueda de áreas"
+						>
+							<span class="jv-asa-barra" aria-hidden="true"></span>
+							<span class="jv-mono jv-secundario">Áreas</span>
+						</button>
+						<div class="jv-recorte">
+						<div
+							class="rueda parado"
+							data-rueda
+							style={`--paso: ${paso}deg; --giro: ${inicial * paso}deg`}
+						>
+							{/* En móvil gira esto, el disco, y la aguja se queda quieta. */}
+							<div class="giratorio">
+							<svg class="rueda-fondo" viewBox="0 0 360 360" aria-hidden="true">
+								<circle class="disco" cx="180" cy="180" r="179.5"></circle>
+							</svg>
+
+							<div class="posiciones" role="radiogroup" aria-label="Áreas de Jarvis">
+								{
+									AREAS.map((a, i) => {
+										const ang = ((-90 + i * paso) * Math.PI) / 180;
+										const etiqueta = `${a.nombre}, ${i + 1} de ${n}${a.abre ? '' : ', en preparación'}`;
+										return (
+											<button
+												type="button"
+												role="radio"
+												class="posicion"
+												data-i={i}
+												data-estado={a.estado}
+												aria-checked={i === inicial ? 'true' : 'false'}
+												tabindex={i === inicial ? 0 : -1}
+												aria-label={etiqueta}
+												style={`--cos: ${Math.cos(ang).toFixed(4)}; --sin: ${Math.sin(ang).toFixed(4)}; --ang: ${(-90 + i * paso).toFixed(2)}deg`}
+											>
+												<span class="punto" />
+												<span class="num jv-mono" aria-hidden="true">
+													{pad(i)}
+												</span>
+												<span class="etiqueta jv-mono" aria-hidden="true">
+													{a.nombre}
+												</span>
+											</button>
+										);
+									})
+								}
+							</div>
+							</div>
+
+							<svg class="rueda-aguja" viewBox="0 0 360 360" aria-hidden="true">
+								<g class="aguja">
+									<line x1="180" y1="106" x2="180" y2="56"></line>
+								</g>
+							</svg>
+							<span class="aguja-movil" aria-hidden="true"></span>
+							<button class="ir" type="button" data-jv-ir aria-label={`Abrir ${sel.nombre}`}>
+								<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8H12.5"></path><path d="M8.5 4L12.5 8L8.5 12"></path></svg>
+							</button>
+
+							<button
+								class="centro"
+								type="button"
+								data-centro
+								aria-label={`Abrir ${sel.nombre}`}
+							>
+								<span class="centro-nombre jv-mono" data-centro-nombre>{sel.nombre}</span>
+								<span class="centro-accion jv-mono" data-centro-accion>Abrir →</span>
+							</button>
+						</div>
+						</div>
+						<div class="jv-info" data-jv-info>
+							<button
+								class="jv-info-boton"
+								type="button"
+								aria-label="Cómo se usa la rueda"
+								aria-describedby="jv-info-texto"
+								aria-expanded="false"
+								data-jv-info-boton
+							>
+								<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+									<circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"></circle>
+									<path d="M8 7.25V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+									<circle cx="8" cy="5" r="0.9" fill="currentColor"></circle>
+								</svg>
+							</button>
+							<p class="caption jv-info-texto" id="jv-info-texto" role="tooltip">
+								<span class="jv-ayuda-escritorio">
+									Gira con la rueda del ratón, arrastrando, con las flechas o con los números 1–9. Pulsa el
+									centro para entrar.
+								</span>
+								<span class="jv-ayuda-movil">Gira la rueda arrastrando a los lados. Toca la flecha para entrar.</span>
+							</p>
+						</div>
+					</div>
+
+					<div class="jv-lectura">
+						{
+							AREAS.map((a, i) => (
+								<section class="area" data-area={i} hidden={i !== inicial} aria-labelledby={`jv-t-${a.id}`}>
+									<h3 class="h4" id={`jv-t-${a.id}`}>
+										{a.nombre}
+									</h3>
+									<p class="lectura-cifra">
+										<span class:list={['cifra', a.estado !== 'en-marcha' && 'apagada']}>{a.cifra}</span>
+										<span class="unidad">{a.unidad}</span>
+									</p>
+									{a.filas.length > 0 ? (
+										<ul class="filas">
+											{a.filas.map((f) => (
+												<li>
+													<div class="que">
+														<span class="body-ui-bold">{f.titulo}</span>
+														<span class="body-ui jv-secundario">{f.detalle}</span>
+													</div>
+													{f.meta && <span class="body-ui jv-secundario meta">{f.meta}</span>}
+													{f.chip && (
+														<span class="jv-chip body-ui" data-tono={f.chip.tono}>
+															{f.chip.texto}
+														</span>
+													)}
+													<button
+														class="jv-boton-fila"
+														type="button"
+														data-jv-falso
+														aria-label={`${f.boton.etiqueta}. En la demo no abre nada`}
+													>
+														{f.boton.texto}
+													</button>
+												</li>
+											))}
+										</ul>
+									) : (
+										<p class="body-ui jv-secundario vacio-texto">{a.vacio}</p>
+									)}
+									{a.pie && <p class="jv-mono jv-secundario pie">{a.pie}</p>}
+								</section>
+							))
+						}
+						<p class="body-ui jv-aviso jv-aviso-inicio" role="status" data-jv-aviso></p>
+					</div>
+				</div>
+				<p class="jv-anuncio" aria-live="polite" data-jv-anuncio></p>
+			</div>
+
+			{/* ---------- Dentro de Candidaturas ---------- */}
+			<section class="jv-vista jv-detalle" data-jv-detalle="candidaturas" hidden aria-labelledby="jv-d-candidaturas">
+				<button class="jv-volver body-ui" type="button" data-jv-volver>← Volver</button>
+				<div class="jv-cabecera">
+					<h2 class="h4" id="jv-d-candidaturas" tabindex="-1">Candidaturas</h2>
+					<p class="body-ui jv-secundario">Datos ficticios · actualizado hoy a las 9:00</p>
+					<p class="body-ui jv-aviso" role="status" data-jv-aviso></p>
+				</div>
+
+				<h3 class="h5 jv-subtitulo">
+					Acciones pendientes <span class="jv-secundario">{pendientes.length}</span>
+				</h3>
+				<ul class="jv-pendientes jv-superficie">
+					{
+						pendientes.map((c) => (
+							<li>
+								<span class="body-ui jv-cuando" data-hoy={c.pendiente!.cuando === 'Hoy' ? '' : undefined}>
+									{c.pendiente!.cuando}
+								</span>
+								<span class="body-ui">
+									<strong class="body-ui-bold">{c.empresa}</strong> {c.pendiente!.accion}
+								</span>
+							</li>
+						))
+					}
+				</ul>
+
+				<h3 class="h5 jv-subtitulo">
+					Abiertas <span class="jv-secundario">{CANDIDATURAS.length}</span>
+				</h3>
+				<div class="jv-tabla-envoltura jv-superficie">
+					<table class="jv-tabla body-ui">
+						<thead>
+							<tr>
+								<th scope="col">Empresa y puesto</th>
+								<th scope="col">Canal</th>
+								<th scope="col">Estado</th>
+								<th scope="col">Enviada</th>
+								<th scope="col">Último movimiento</th>
+								<th scope="col"><span class="jv-oculto">Enlaces</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{
+								CANDIDATURAS.map((c) => (
+									<tr>
+										<td>
+											<div class="body-ui-bold">{c.empresa}</div>
+											<div>{c.puesto}</div>
+										</td>
+										<td data-etiqueta="Canal">{c.canal}</td>
+										<td data-etiqueta="Estado">
+											<span class="jv-chip" data-tono={TONO_ESTADO[c.estado]}>
+												{c.estado}
+											</span>
+										</td>
+										<td class="nowrap" data-etiqueta="Enviada">
+											{c.enviada}
+										</td>
+										<td class="nowrap" data-etiqueta="Último mov.">
+											{c.ultimo}
+											{c.silencio && <div class="nota">Probable silencio</div>}
+										</td>
+										<td class="jv-celda-enlaces">
+											<span class="jv-enlaces">
+												{c.oferta && (
+													<button
+														class="jv-boton-fila"
+														type="button"
+														data-jv-falso
+														aria-label={`Oferta: ${c.empresa}, ${c.puesto}. En la demo no abre nada`}
+													>
+														Oferta
+													</button>
+												)}
+												{c.correo && (
+													<button
+														class="jv-boton-fila"
+														type="button"
+														data-jv-falso
+														aria-label={`Correo: ${c.empresa}, ${c.puesto}. En la demo no abre nada`}
+													>
+														Correo
+													</button>
+												)}
+											</span>
+										</td>
+									</tr>
+								))
+							}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			{/* ---------- Dentro de Ofertas ---------- */}
+			<section class="jv-vista jv-detalle" data-jv-detalle="ofertas" hidden aria-labelledby="jv-d-ofertas">
+				<button class="jv-volver body-ui" type="button" data-jv-volver>← Volver</button>
+				<div class="jv-cabecera">
+					<h2 class="h4" id="jv-d-ofertas" tabindex="-1">Ofertas nuevas</h2>
+					<p class="body-ui jv-secundario">Datos ficticios · el radar pasa cada hora</p>
+					<p class="body-ui jv-aviso" role="status" data-jv-aviso></p>
+				</div>
+
+				<p class="body-ui jv-secundario jv-nota-juez">
+					Las ha leído el juez: primero las que encajan, después las de «casi». Esta semana descartó{' '}
+					{DESCARTADAS_JUEZ}, cada una con su motivo guardado.
+				</p>
+				<div class="jv-tabla-envoltura jv-superficie">
+					<table class="jv-tabla body-ui">
+						<thead>
+							<tr>
+								<th scope="col">Puesto y empresa</th>
+								<th scope="col">Juez</th>
+								<th scope="col">Candidatura</th>
+								<th scope="col">Modalidad</th>
+								<th scope="col">Fuente</th>
+								<th scope="col">Encontrada</th>
+								<th scope="col"><span class="jv-oculto">Enlace</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{
+								ofertasOrdenadas.map((o) => (
+									<tr>
+										<td>
+											<div class="body-ui-bold">{o.puesto}</div>
+											<div>{o.empresa}</div>
+											<div class="nota">{o.motivo}</div>
+										</td>
+										<td data-etiqueta="Juez">
+											<span class="jv-chip" data-tono={o.veredicto === 'Encaja' ? 'verde' : 'apagado'}>
+												{o.veredicto}
+											</span>
+										</td>
+										<td data-etiqueta="Candidatura">
+											{yaAplicada(o.empresa) ? (
+												<span class="jv-chip" data-tono="apagado">
+													Ya aplicaste
+												</span>
+											) : (
+												<span class="jv-chip" data-tono="acento">
+													Sin aplicar
+												</span>
+											)}
+										</td>
+										<td data-etiqueta="Modalidad">{o.modalidad}</td>
+										<td class="nowrap" data-etiqueta="Fuente">
+											{o.fuente}
+										</td>
+										<td class="nowrap" data-etiqueta="Encontrada">
+											{o.encontrada}
+										</td>
+										<td class="jv-celda-enlaces">
+											<button
+												class="jv-boton-fila"
+												type="button"
+												data-jv-falso
+												aria-label={`Ver la oferta de ${o.empresa}. En la demo no abre nada`}
+											>
+												Ver
+											</button>
+										</td>
+									</tr>
+								))
+							}
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</div>
+		</div>
+		</div>
+	</div>
+</dialog>
+
+<style is:global>
+	/* Las dos tipografías propias de Jarvis que el portfolio no traía. Solo
+	   se descargan cuando la ventana se abre y algo las usa. */
+	@font-face {
+		font-family: 'Geist';
+		src: url('/fonts/Geist-Light.woff2') format('woff2');
+		font-weight: 300;
+		font-style: normal;
+		font-display: fallback;
+	}
+
+	@font-face {
+		font-family: 'Geist Mono';
+		src: url('/fonts/GeistMono-Regular.woff2') format('woff2');
+		font-weight: 400;
+		font-style: normal;
+		font-display: fallback;
+	}
+</style>
+
+<style>
+	/* El enlace del resumen baja hasta aquí: que no quede pegada arriba. */
+	.jv-puerta {
+		scroll-margin-top: 80px;
+	}
+
+	.jv-sinjs {
+		margin: 0;
+		padding: 32px;
+		border-radius: 8px;
+		background: var(--artefacto-lienzo-fondo, #d9d9d9);
+		color: var(--neutral-600);
+	}
+
+	/* ---------- La ventana ---------- */
+
+	/* El diálogo cerrado lo oculta el navegador, pero su regla es de origen
+	   UA y pierde contra el display de abajo. Igual que el configurador. */
+	.jv-overlay:not([open]) {
+		display: none;
+	}
+
+	.jv-overlay {
+		display: block;
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		max-width: 100%;
+		height: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--color-fondo-pagina);
+		color: var(--color-texto);
+		overflow: hidden;
+	}
+
+	.jv-overlay::backdrop {
+		background: var(--color-fondo-pagina);
+	}
+
+	.jv {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+
+	/* Tres columnas: los lados ocupan lo mismo aunque midan distinto, así
+	   el selector queda en el centro de verdad. */
+	.jv-barra {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		flex: none;
+		align-items: center;
+		gap: 16px;
+		padding: 16px 24px;
+		border-bottom: 1px solid var(--color-tarjeta-borde);
+	}
+
+	.jv-barra-acciones {
+		display: flex;
+		justify-content: flex-end;
+		gap: 8px;
+	}
+
+	.jv-boton-barra {
+		display: inline-flex;
+		white-space: nowrap;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 16px;
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 999px;
+		background: var(--color-superficie-2);
+		color: var(--color-texto);
+		cursor: pointer;
+	}
+
+	.jv-boton-barra:hover {
+		border-color: var(--neutral-300);
+	}
+
+	.jv-boton-barra svg {
+		display: block;
+		flex: none;
+		width: 16px;
+		height: 16px;
+	}
+
+	.jv-boton-barra .jv-ico-si,
+	.jv-boton-barra[aria-pressed='true'] .jv-ico-no {
+		display: none;
+	}
+
+	.jv-boton-barra[aria-pressed='true'] .jv-ico-si {
+		display: block;
+		color: var(--color-accent);
+	}
+
+	/* El escenario deja sitio al marco del teléfono; la pantalla es el
+	   contenedor por el que se decide la maqueta, así que la vista móvil
+	   es la misma con la ventana estrecha o dentro del marco. */
+	.jv-escenario {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.jv-pantalla {
+		container: jv / inline-size;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		height: 100%;
+	}
+
+	.jv[data-modo='movil'] .jv-escenario {
+		padding: 24px;
+		background: var(--color-superficie-1);
+	}
+
+	.jv[data-modo='movil'] .jv-pantalla {
+		width: 390px;
+		height: min(844px, 100%);
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 32px;
+		background: var(--color-fondo-pagina);
+		overflow: hidden;
+		box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
+		animation: jv-aparece 200ms ease-out;
+	}
+
+	/* Como en un teléfono: se desplaza sin barra a la vista. */
+	.jv[data-modo='movil'] .jv-scroll {
+		scrollbar-width: none;
+	}
+
+	@keyframes jv-aparece {
+		from {
+			opacity: 0;
+			transform: scale(0.98);
+		}
+	}
+
+	.jv-scroll {
+		flex: 1;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+
+	/* ---------- Selector de vista ---------- */
+
+	.jv-segmentado {
+		display: inline-flex;
+		padding: 3px;
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 999px;
+		background: var(--color-superficie-2);
+	}
+
+	.jv-segmentado button {
+		padding: 4px 12px;
+		border: 1px solid transparent;
+		border-radius: 999px;
+		background: none;
+		color: var(--color-texto-secundario);
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	.jv-segmentado button:hover {
+		color: var(--color-texto);
+	}
+
+	.jv-segmentado button[aria-pressed='true'] {
+		border-color: var(--color-tarjeta-borde);
+		background: var(--color-white);
+		color: var(--color-texto);
+	}
+
+	.jv-segmentado button:focus-visible {
+		outline: var(--anillo-foco);
+		outline-offset: var(--anillo-foco-separacion);
+	}
+
+	.jv-vista {
+		width: 100%;
+		max-width: 1080px;
+		margin: 0 auto;
+		padding: 32px 48px 64px;
+	}
+
+	/* display: grid o flex pisarían al atributo hidden. */
+	.jv-vista[hidden],
+	.area[hidden] {
+		display: none;
+	}
+
+	.jv-mono {
+		font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.75rem;
+		line-height: 1rem;
+	}
+
+	.jv-secundario {
+		color: var(--color-texto-secundario);
+	}
+
+	.jv-marca {
+		margin: 0;
+	}
+
+	.jv-saludo {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-weight: 300;
+		font-size: 2rem;
+		line-height: 2.5rem;
+		letter-spacing: -0.02em;
+	}
+
+	.jv-contenido {
+		display: grid;
+		grid-template-columns: 360px 1fr;
+		gap: 64px;
+		/* Arriba, no centrada: si se centrara, la rueda se movería bajo el
+		   puntero cada vez que un área mide distinto que la anterior. */
+		align-items: start;
+		padding-top: 48px;
+	}
+
+	.jv-mando {
+		display: grid;
+		justify-items: center;
+		gap: 16px;
+	}
+
+	/* La ayuda de la rueda, en un (i): aparece con hover, con foco de
+	   teclado y, en táctil, al tocar el icono (data-abierto, por script). */
+	.jv-info {
+		position: relative;
+		display: flex;
+		justify-content: center;
+	}
+
+	.jv-info-boton {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: var(--color-texto-secundario);
+		cursor: help;
+	}
+
+	.jv-info-boton:hover,
+	.jv-info[data-abierto] .jv-info-boton {
+		color: var(--color-texto);
+	}
+
+	.jv-info-boton svg {
+		display: block;
+		width: 16px;
+		height: 16px;
+	}
+
+	.jv-info-texto {
+		position: absolute;
+		bottom: calc(100% + 8px);
+		left: 50%;
+		z-index: 2;
+		width: max-content;
+		max-width: 280px;
+		margin: 0;
+		padding: 8px 12px;
+		transform: translateX(-50%);
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 8px;
+		background: var(--color-superficie-2);
+		box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.22);
+		color: var(--color-texto);
+		text-align: center;
+		opacity: 0;
+		visibility: hidden;
+		/* Al irse el cursor espera 180 ms antes de cerrarse: un fallo
+		   mínimo de ratón no la apaga. */
+		transition:
+			opacity 120ms ease 180ms,
+			visibility 0s linear 300ms;
+	}
+
+	/* Puente invisible sobre el hueco de 8 px entre la burbuja y el icono:
+	   el cursor puede pasar del uno a la otra sin que se cierre. */
+	.jv-info-texto::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 100%;
+		height: 8px;
+	}
+
+	.jv-info:hover .jv-info-texto,
+	.jv-info:focus-within .jv-info-texto,
+	.jv-info[data-abierto] .jv-info-texto {
+		opacity: 1;
+		visibility: visible;
+		transition: opacity 120ms ease;
+	}
+
+	.jv-anuncio {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* ---------- La rueda (Rueda.astro del Jarvis real) ---------- */
+
+	.rueda {
+		--s: 360px;
+		--r-punto: calc(var(--s) * 0.3778); /* 136 de 360 */
+		--r-num: calc(var(--s) * 0.4444); /* 160 de 360 */
+		--centro: calc(var(--s) * 0.3778);
+		position: relative;
+		flex: none;
+		width: var(--s);
+		height: var(--s);
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.giratorio {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* Solo en móvil. */
+	.etiqueta,
+	.aguja-movil,
+	.ir,
+	.jv-asa {
+		display: none;
+	}
+
+	.rueda-fondo,
+	.rueda-aguja {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.rueda-aguja {
+		pointer-events: none;
+	}
+
+	.disco {
+		fill: var(--color-superficie-2);
+		stroke: var(--color-tarjeta-borde);
+	}
+
+	.aguja {
+		transform-origin: 180px 180px;
+		transform: rotate(var(--giro));
+		transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.aguja line {
+		stroke: var(--color-accent);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+	}
+
+	.posicion {
+		position: absolute;
+		left: calc(50% + var(--cos) * var(--r-punto));
+		top: calc(50% + var(--sin) * var(--r-punto));
+		width: 32px;
+		height: 32px;
+		margin: -16px 0 0 -16px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		cursor: pointer;
+	}
+
+	.punto {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 9px;
+		height: 9px;
+		margin: -4.5px 0 0 -4.5px;
+		border-radius: 50%;
+		background: var(--color-texto);
+		transition: transform 140ms ease;
+	}
+
+	.posicion:not([data-estado='en-marcha']) .punto {
+		background: none;
+		box-shadow: inset 0 0 0 1.25px var(--neutral-500);
+	}
+
+	.posicion[aria-checked='true'] .punto {
+		background: var(--color-accent);
+		box-shadow: none;
+		transform: scale(1.55);
+	}
+
+	.num {
+		position: absolute;
+		left: calc(50% + var(--cos) * (var(--r-num) - var(--r-punto)));
+		top: calc(50% + var(--sin) * (var(--r-num) - var(--r-punto)));
+		transform: translate(-50%, -50%);
+		font-size: 0.625rem;
+		color: var(--color-texto-secundario);
+		pointer-events: none;
+	}
+
+	.posicion[aria-checked='true'] .num {
+		color: var(--color-texto);
+	}
+
+	.posicion:focus-visible,
+	.centro:focus-visible,
+	.jv-boton-barra:focus-visible,
+	.jv-info-boton:focus-visible,
+	.jv-boton-fila:focus-visible,
+	.jv-volver:focus-visible {
+		outline: var(--anillo-foco);
+		outline-offset: var(--anillo-foco-separacion);
+	}
+
+	.posicion:focus-visible {
+		outline-offset: 0;
+	}
+
+	.centro {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		width: var(--centro);
+		height: var(--centro);
+		padding: 8px;
+		transform: translate(-50%, -50%);
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 50%;
+		background: var(--color-superficie-1);
+		color: var(--color-texto);
+		text-align: center;
+		cursor: pointer;
+		/* Hundido: a ras del disco, con una sombra interior mínima. */
+		box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+		transition:
+			transform 90ms ease-in,
+			box-shadow 90ms ease-in,
+			border-color 90ms ease-in;
+	}
+
+	/* Parado en un área que se abre: el botón sube 2 px de golpe, con un
+	   pelín de rebote, y proyecta sombra sobre el disco. */
+	.parado .centro:not([aria-disabled='true']) {
+		transform: translate(-50%, calc(-50% - 2px));
+		border-color: var(--neutral-300);
+		background: var(--color-superficie-2);
+		box-shadow:
+			0 2px 0 var(--color-tarjeta-borde),
+			0 6px 14px -6px rgb(0 0 0 / 0.22);
+		transition:
+			transform 140ms cubic-bezier(0.3, 1.8, 0.5, 1),
+			box-shadow 140ms cubic-bezier(0.3, 1.8, 0.5, 1),
+			border-color 140ms ease-out;
+	}
+
+	.parado .centro:not([aria-disabled='true']):hover {
+		border-color: var(--color-accent);
+		box-shadow:
+			0 2px 0 var(--color-tarjeta-borde),
+			0 6px 14px -6px rgb(0 0 0 / 0.22),
+			var(--shadow-accent);
+	}
+
+	/* Al pulsar se hunde del todo: el clac antes de abrir. */
+	.parado .centro:not([aria-disabled='true']):active {
+		transform: translate(-50%, -50%);
+		border-color: var(--color-accent);
+		box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.12);
+		transition-duration: 50ms;
+	}
+
+	.centro[aria-disabled='true'] {
+		cursor: default;
+	}
+
+	.centro-nombre {
+		font-weight: 500;
+	}
+
+	.centro-accion {
+		font-size: 0.6875rem;
+		color: var(--color-texto-secundario);
+		transition: color 90ms ease-in;
+	}
+
+	.parado .centro:not([aria-disabled='true']) .centro-accion {
+		color: var(--color-acento-texto);
+		transition-duration: 140ms;
+	}
+
+	/* ---------- El área elegida ---------- */
+
+	.area {
+		display: grid;
+		gap: 16px;
+	}
+
+	.area h3,
+	.jv-cabecera h2 {
+		margin: 0;
+	}
+
+	.lectura-cifra {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		margin: 0;
+	}
+
+	.cifra {
+		font-family: var(--font-sans);
+		font-weight: 300;
+		font-size: 10rem; /* 160 px */
+		line-height: 0.95;
+		letter-spacing: -0.04em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cifra.apagada {
+		color: var(--neutral-300);
+	}
+
+	.unidad {
+		font-family: var(--font-sans);
+		font-weight: 600;
+		font-size: 1rem;
+		color: var(--color-texto-secundario);
+	}
+
+	.filas {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.filas li {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 12px 0;
+		border-top: 1px solid var(--color-tarjeta-borde);
+	}
+
+	.que {
+		display: grid;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.meta {
+		white-space: nowrap;
+	}
+
+	.vacio-texto {
+		margin: 0;
+		padding: 12px 0;
+		border-top: 1px solid var(--color-tarjeta-borde);
+	}
+
+	.pie {
+		margin: 0;
+		padding-top: 4px;
+	}
+
+	.jv-chip {
+		display: inline-block;
+		padding: 1px 8px;
+		border-radius: 999px;
+		background: var(--color-superficie-1);
+		color: var(--color-texto);
+		white-space: nowrap;
+	}
+
+	.jv-chip[data-tono='acento'] {
+		color: var(--color-acento-texto);
+	}
+
+	.jv-chip[data-tono='verde'] {
+		color: var(--green-800);
+	}
+
+	.jv-chip[data-tono='apagado'] {
+		color: var(--color-selector-inactivo);
+	}
+
+	/* ---------- Dentro de un área ---------- */
+
+	/* Ritmo de la vista de área, en múltiplos de 8: 32 de Volver al
+	   título, 40 entre bloques y 16 de cada subtítulo a lo suyo. */
+	.jv-detalle {
+		display: grid;
+		gap: 16px;
+		align-content: start;
+	}
+
+	.jv-detalle > .jv-cabecera {
+		margin-top: 16px;
+	}
+
+	.jv-volver {
+		justify-self: start;
+		padding: 4px 0;
+		border: 0;
+		background: none;
+		color: var(--color-acento-texto);
+		cursor: pointer;
+	}
+
+	.jv-volver:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.jv-cabecera {
+		display: grid;
+		gap: 4px;
+	}
+
+	.jv-cabecera p,
+	.jv-nota-juez {
+		margin: 0;
+	}
+
+	.jv-cabecera h2:focus {
+		outline: none;
+	}
+
+	.jv-subtitulo {
+		display: flex;
+		gap: 8px;
+		margin: 24px 0 0;
+	}
+
+	.jv-nota-juez {
+		margin-top: 24px;
+	}
+
+	.jv-aviso {
+		min-height: 0;
+		color: var(--color-acento-texto);
+	}
+
+	.jv-aviso:empty {
+		display: none;
+	}
+
+	/* En la rueda va debajo del área: arriba empujaría el título. */
+	.jv-aviso-inicio {
+		margin: 16px 0 0;
+	}
+
+	.jv-oculto {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.jv-tabla .jv-celda-enlaces {
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.jv-enlaces {
+		display: inline-flex;
+		gap: 8px;
+	}
+
+	/* Botón secundario compacto de Jarvis: «Oferta», «Correo», «Ver». */
+	.jv-boton-fila {
+		display: inline-flex;
+		align-items: center;
+		height: 28px;
+		padding: 0 12px;
+		border: 1px solid var(--neutral-300);
+		border-radius: 8px;
+		background: var(--color-superficie-2);
+		color: var(--color-texto);
+		font-family: var(--font-sans);
+		font-weight: 500;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	.jv-boton-fila:hover {
+		background: var(--color-superficie-1);
+	}
+
+	.jv-superficie {
+		border: 1px solid var(--color-tarjeta-borde);
+		border-radius: 8px;
+		background: var(--color-superficie-2);
+	}
+
+	.jv-pendientes {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.jv-pendientes li {
+		display: grid;
+		grid-template-columns: 96px 1fr;
+		align-items: center;
+		gap: 12px;
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--color-tarjeta-borde);
+	}
+
+	.jv-pendientes li:last-child {
+		border-bottom: 0;
+	}
+
+	.jv-pendientes strong {
+		margin-right: 4px;
+	}
+
+	.jv-cuando {
+		color: var(--color-texto-secundario);
+	}
+
+	.jv-cuando[data-hoy] {
+		color: var(--color-acento-texto);
+	}
+
+	/* Tablas densas, como en Jarvis: separador fino, sin rayado. */
+	.jv-tabla-envoltura {
+		overflow-x: auto;
+	}
+
+	.jv-tabla {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	.jv-tabla th,
+	.jv-tabla td {
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--color-tarjeta-borde);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.jv-tabla tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.jv-tabla th {
+		padding-block: 8px;
+		font-weight: 400;
+		color: var(--color-texto-secundario);
+		white-space: nowrap;
+	}
+
+	.jv-tabla .nowrap {
+		white-space: nowrap;
+	}
+
+	.jv-tabla .nota {
+		max-width: 44ch;
+		margin-top: 2px;
+		color: var(--color-texto-secundario);
+	}
+
+	.jv-ayuda-movil {
+		display: none;
+	}
+
+	/* ---------- Móvil ---------- */
+
+	/* La barra va fuera del marco: depende de la ventana. */
+	@media (max-width: 760px) {
+		.jv-marca-nota,
+		.jv-segmentado {
+			display: none;
+		}
+
+		/* Sin selector, la barra vuelve a dos lados. */
+		.jv-barra {
+			grid-template-columns: auto 1fr;
+			padding: 12px 16px;
+		}
+
+		.jv-boton-barra {
+			padding: 8px 12px;
+		}
+	}
+
+	/* El contenido depende de su pantalla: ventana estrecha o marco. */
+	@container jv (max-width: 760px) {
+		.jv-ayuda-escritorio {
+			display: none;
+		}
+
+		.jv-ayuda-movil {
+			display: inline;
+		}
+
+		.jv-vista {
+			padding: 24px var(--padding-mobile) 48px;
+		}
+
+		.jv-saludo {
+			font-size: 1.5rem;
+			line-height: 1.875rem;
+		}
+
+		/* Como en el Jarvis real (index.astro y Rueda.astro): la rueda
+		   va anclada abajo de la pantalla y solo asoma el arco de arriba;
+		   el área elegida se lee encima. Aquí la pantalla es el marco, no
+		   la ventana: el mando se ancla a .jv-pantalla. */
+		.jv-contenido {
+			--s: min(150cqw, 640px);
+			--alto-mando: calc(48px + var(--s) * 0.4);
+			display: block;
+			padding-top: 24px;
+			padding-bottom: calc(var(--alto-mando) + 24px);
+		}
+
+		.jv-mando {
+			display: block;
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 10;
+			height: var(--alto-mando);
+			background: var(--color-fondo-pagina);
+			/* Al salir: rápida al principio y frenando al llegar. */
+			transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+
+		/* El contenido se funde al pasar por detrás. */
+		.jv-mando::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 100%;
+			height: 32px;
+			background: linear-gradient(to bottom, transparent, var(--color-fondo-pagina));
+			pointer-events: none;
+		}
+
+		.jv-recorte {
+			position: absolute;
+			inset: 0;
+			overflow: hidden;
+		}
+
+		/* Oculta: solo queda el asa. */
+		.jv-mando[data-oculta] {
+			transform: translateY(calc(100% - 44px));
+			transition-duration: 440ms;
+			transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+		}
+
+		.jv-asa {
+			display: flex;
+			position: relative;
+			z-index: 1;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
+			width: 100%;
+			height: 44px;
+			padding: 10px 0 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			touch-action: none;
+			cursor: grab;
+		}
+
+		.jv-asa-barra {
+			width: 36px;
+			height: 4px;
+			border-radius: 2px;
+			background: var(--neutral-300);
+		}
+
+		.jv-asa:focus-visible {
+			outline: var(--anillo-foco);
+			outline-offset: -4px;
+		}
+
+		.jv-mando .rueda {
+			position: absolute;
+			left: 50%;
+			top: 48px;
+			transform: translateX(-50%);
+		}
+
+		/* La (i) arriba a la izquierda, donde el real lleva el sonido a
+		   la derecha (aquí el sonido está en la barra). */
+		.jv-info {
+			position: absolute;
+			left: 8px;
+			top: 0;
+			z-index: 2;
+		}
+
+		.jv-info-texto {
+			left: 8px;
+			transform: none;
+			text-align: left;
+		}
+
+		.rueda {
+			--s: min(150cqw, 640px);
+			/* Puntos algo más adentro que en escritorio para que el botón
+			   de abrir quepa dentro del disco, entre el borde y la aguja. */
+			--r-punto: calc(var(--s) * 0.33);
+			--r-etq: calc(var(--r-punto) - 14px);
+			--y-ir: calc(var(--s) * 0.055 + 4px);
+		}
+
+		.giratorio {
+			transform: rotate(calc(var(--giro) * -1));
+			transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+
+		.arrastrando .giratorio {
+			transition: none;
+		}
+
+		.disco {
+			fill: var(--color-superficie-1);
+		}
+
+		.rueda-aguja,
+		.centro,
+		.num {
+			display: none;
+		}
+
+		.etiqueta {
+			display: block;
+			position: absolute;
+			left: calc(50% + var(--cos) * (var(--r-etq) - var(--r-punto)));
+			top: calc(50% + var(--sin) * (var(--r-etq) - var(--r-punto)));
+			transform-origin: 0 0;
+			/* En radial, desde el punto hacia el centro. */
+			transform: rotate(calc(var(--ang) + 180deg)) translateY(-50%);
+			font-size: 0.625rem;
+			white-space: nowrap;
+			color: var(--color-texto-secundario);
+			pointer-events: none;
+		}
+
+		.posicion:not([data-estado='en-marcha']) .etiqueta {
+			color: var(--neutral-400);
+		}
+
+		.posicion[aria-checked='true'] .etiqueta {
+			color: var(--color-texto);
+		}
+
+		/* Aguja: del botón de abrir hasta justo encima del punto elegido. */
+		.aguja-movil {
+			display: block;
+			position: absolute;
+			left: 50%;
+			top: var(--y-ir);
+			width: 1.5px;
+			height: calc(var(--s) * 0.5 - var(--r-punto) - var(--y-ir) - 9px);
+			margin-left: -0.75px;
+			background: var(--color-accent);
+			pointer-events: none;
+		}
+
+		.ir {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			position: absolute;
+			left: 50%;
+			top: var(--y-ir);
+			width: 36px;
+			height: 36px;
+			padding: 0;
+			transform: translate(-50%, -50%);
+			border: 0;
+			border-radius: 50%;
+			background: var(--color-texto);
+			color: var(--color-fondo-pagina);
+			cursor: pointer;
+		}
+
+		.ir svg {
+			width: 16px;
+			height: 16px;
+		}
+
+		.ir[aria-disabled='true'] {
+			background: var(--color-superficie-2);
+			color: var(--color-texto-secundario);
+			box-shadow: inset 0 0 0 1px var(--color-tarjeta-borde);
+			cursor: default;
+		}
+
+		.ir:focus-visible {
+			outline: var(--anillo-foco);
+			outline-offset: 2px;
+		}
+
+		.cifra {
+			font-size: 6rem;
+		}
+
+		.filas li {
+			flex-wrap: wrap;
+			gap: 8px 12px;
+		}
+
+		.que {
+			flex-basis: 100%;
+		}
+
+		.jv-pendientes li {
+			grid-template-columns: 1fr;
+			gap: 2px;
+		}
+
+		/* Cada fila pasa a bloque: la primera celda como título y el resto
+		   como pares etiqueta-valor. */
+		.jv-tabla thead {
+			display: none;
+		}
+
+		.jv-tabla,
+		.jv-tabla tbody,
+		.jv-tabla tr,
+		.jv-tabla td {
+			display: block;
+		}
+
+		.jv-tabla tr {
+			padding: 12px 16px;
+			border-bottom: 1px solid var(--color-tarjeta-borde);
+		}
+
+		.jv-tabla tr:last-child {
+			border-bottom: 0;
+		}
+
+		.jv-tabla td {
+			padding: 2px 0;
+			border-bottom: 0;
+		}
+
+		.jv-tabla td:first-child {
+			padding-bottom: 6px;
+		}
+
+		.jv-tabla .jv-celda-enlaces {
+			padding-top: 10px;
+			text-align: left;
+		}
+
+		.jv-tabla td[data-etiqueta] {
+			position: relative;
+			padding-left: 120px;
+			white-space: normal;
+		}
+
+		.jv-tabla td[data-etiqueta]::before {
+			content: attr(data-etiqueta);
+			position: absolute;
+			left: 0;
+			color: var(--color-texto-secundario);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.jv[data-modo='movil'] .jv-pantalla {
+			animation: none;
+		}
+
+		.aguja,
+		.giratorio,
+		.jv-mando,
+		.punto,
+		.centro {
+			transition: none;
+		}
+
+		/* Sin subir ni hundirse: queda el cambio de color y el halo. */
+		.parado .centro:not([aria-disabled='true']),
+		.parado .centro:not([aria-disabled='true']):active {
+			transform: translate(-50%, -50%);
+		}
+	}
+</style>
+
+<script>
+	import { montarJarvisDemo } from '../../scripts/jarvis-demo';
+	import { alCargarPagina } from '../../scripts/al-cargar-pagina';
+
+	alCargarPagina('__ggdJarvisDemo', montarJarvisDemo);
+</script>
