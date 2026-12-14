@@ -7,7 +7,7 @@ interface Props {
 const { number, title } = Astro.props;
 ---
 
-<section class="seccion">
+<section class="seccion" id={`seccion-${number}`} data-indice={title}>
 	<div class="seccion-texto col-text">
 		<h2 class="h5 seccion-heading">
 			<span class="seccion-num">{number}.</span>
@@ -29,6 +29,8 @@ const { number, title } = Astro.props;
 <style>
 	/* Del último párrafo del bloque de texto a su artefacto: 24px. */
 	.seccion {
+		/* Al llegar desde el índice, el título no queda pegado al borde. */
+		scroll-margin-top: 48px;
 		display: flex;
 		flex-direction: column;
 		gap: 24px;

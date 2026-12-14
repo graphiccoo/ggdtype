@@ -58,6 +58,7 @@ export const ui = {
 	caso: {
 		volver: 'Volver a la portada',
 		volverArriba: 'Volver arriba',
+		indice: 'Índice del caso',
 		confidencialidad:
 			'Los nombres, marcas y datos de las capturas son ficticios y los materiales están anonimizados; las decisiones que se cuentan son las reales.',
 	},

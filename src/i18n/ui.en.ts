@@ -50,6 +50,7 @@ export const ui: Deep<Ui> = {
 	caso: {
 		volver: 'Back to the work',
 		volverArriba: 'Back to top',
+		indice: 'Case contents',
 		confidencialidad:
 			'Names, brands and data in the screens are fictional and the material is anonymised; the decisions described are the real ones.',
 	},

@@ -4,6 +4,7 @@ import BaseLayout from './BaseLayout.astro';
 import ExpandOverlay from '../components/ExpandOverlay.astro';
 import PieSitio from '../components/PieSitio.astro';
 import VisorPdf from '../components/VisorPdf.astro';
+import IndiceCaso from '../components/IndiceCaso.astro';
 import { idiomaDe } from '../i18n/idiomas';
 import { equivalente } from '../i18n/rutas';
 import { textos } from '../i18n/t';
@@ -112,6 +113,8 @@ const portada = equivalente('/', idioma).href;
 			</a>
 		</div>
 	</article>
+
+	<IndiceCaso />
 
 	<PieSitio />
 

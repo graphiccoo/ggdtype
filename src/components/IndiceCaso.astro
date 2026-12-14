@@ -1,0 +1,235 @@
+---
+/*
+ * Índice del caso, fijo a la derecha. En reposo es una columna de marcas,
+ * una por sección; al pasar el ratón o entrar con el teclado se abre un
+ * panel con los títulos. La marca de la sección que se está leyendo va
+ * más larga y en tinta.
+ *
+ * La lista la monta el script a partir de las secciones de la página: las
+ * secciones llegan por el slot del layout y en el servidor no se pueden
+ * contar. Mientras no hay lista, el `nav` sigue `hidden`.
+ */
+import { idiomaDe } from '../i18n/idiomas';
+import { textos } from '../i18n/t';
+
+const t = textos(idiomaDe(Astro.url));
+---
+
+<nav class="indice" aria-label={t.caso.indice} hidden>
+	<ol class="indice-lista"></ol>
+</nav>
+
+<style>
+	/*
+	 * Solo donde sobra margen a la derecha de la columna de artefactos:
+	 * 710 de columna más el panel abierto a cada lado. Por debajo, el
+	 * índice taparía el contenido.
+	 */
+	.indice {
+		display: none;
+	}
+
+	@media (min-width: 1180px) {
+		.indice:not([hidden]) {
+			display: block;
+			position: fixed;
+			top: 50%;
+			right: 24px;
+			z-index: 5;
+			transform: translateY(-50%);
+		}
+	}
+
+	/*
+	 * Cada fila es un enlace con el título y su marca. En reposo el título
+	 * no ocupa sitio ni se ve: queda solo la columna de marcas, a 8px
+	 * entre sí. Al abrir, las filas crecen a la altura de una línea y el
+	 * título aparece a la izquierda de su marca, que no se mueve de eje.
+	 */
+	.indice-lista {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		padding: 8px;
+		border-radius: 12px;
+		background: transparent;
+		box-shadow: 0 0 0 transparent;
+		transition:
+			background-color 160ms ease,
+			box-shadow 160ms ease,
+			padding 160ms ease;
+	}
+
+	.indice-lista :global(a) {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 12px;
+		height: 8px;
+		color: var(--neutral-500);
+		text-decoration: none;
+		transition:
+			height 160ms ease,
+			color 120ms ease;
+	}
+
+	.indice-lista :global(.indice-titulo) {
+		max-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		opacity: 0;
+		transition:
+			max-width 160ms ease,
+			opacity 120ms ease;
+	}
+
+	.indice-lista :global(.indice-marca) {
+		/* Ancho fijo y escala desde la derecha: si cambiara el ancho, el
+		   título de la activa se correría a la izquierda de los demás. */
+		flex: none;
+		width: 16px;
+		height: 1.5px;
+		border-radius: 1px;
+		background: var(--neutral-300);
+		transform: scaleX(0.625);
+		transform-origin: right;
+		transition:
+			transform 160ms ease,
+			background-color 120ms ease;
+	}
+
+	/* La que se está leyendo. */
+	.indice-lista :global([aria-current] .indice-marca) {
+		transform: none;
+		background: var(--color-ink);
+	}
+
+	/* Abierto */
+
+	.indice:is(:hover, :focus-within) .indice-lista {
+		padding: 12px 8px 12px 16px;
+		background: var(--color-white);
+		box-shadow:
+			0 0 0 1px var(--color-tarjeta-borde),
+			0 8px 24px rgba(0, 0, 0, 0.08);
+	}
+
+	.indice:is(:hover, :focus-within) .indice-lista :global(a) {
+		height: 28px;
+	}
+
+	.indice:is(:hover, :focus-within) .indice-lista :global(.indice-titulo) {
+		max-width: 240px;
+		opacity: 1;
+	}
+
+	.indice-lista :global(a:hover),
+	.indice-lista :global(a[aria-current]) {
+		color: var(--color-ink);
+	}
+
+	.indice-lista :global(a:hover .indice-marca) {
+		background: var(--color-ink);
+	}
+
+	.indice-lista :global(a:focus-visible) {
+		outline: var(--anillo-foco);
+		outline-offset: var(--anillo-foco-separacion);
+		border-radius: 4px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.indice-lista,
+		.indice-lista :global(*) {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	import { alCargarPagina } from '../scripts/al-cargar-pagina';
+	import { prefersReducedMotion } from '../scripts/scroll';
+
+	/* Lo que se lleva el scroll al irse de la página, para no acumular un
+	   oyente por visita con el router. */
+	let soltar: (() => void) | undefined;
+
+	alCargarPagina('indiceCasoMontado', () => {
+		soltar?.();
+		soltar = undefined;
+
+		const nav = document.querySelector<HTMLElement>('.indice');
+		const lista = nav?.querySelector('.indice-lista');
+		const secciones = [...document.querySelectorAll<HTMLElement>('section.seccion[id]')];
+		if (!nav || !lista || secciones.length < 2) return;
+
+		const enlaces = secciones.map((seccion) => {
+			const titulo = seccion.dataset.indice ?? '';
+			const li = document.createElement('li');
+			const a = document.createElement('a');
+			a.href = `#${seccion.id}`;
+			a.className = 'body-ui';
+			const texto = document.createElement('span');
+			texto.className = 'indice-titulo';
+			texto.textContent = titulo;
+			const marca = document.createElement('span');
+			marca.className = 'indice-marca';
+			marca.setAttribute('aria-hidden', 'true');
+			a.append(texto, marca);
+
+			a.addEventListener('click', (event) => {
+				/* El router resolvería el ancla con un salto seco. */
+				event.preventDefault();
+				seccion.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+				/* El foco, al título de la sección: es donde se llega. */
+				const h2 = seccion.querySelector<HTMLElement>('h2');
+				if (h2) {
+					h2.tabIndex = -1;
+					h2.focus({ preventScroll: true });
+				}
+				a.blur();
+			});
+
+			li.append(a);
+			lista.append(li);
+			return a;
+		});
+
+		nav.hidden = false;
+
+		/* Activa: la última sección cuyo arranque ya ha pasado el tercio
+		   superior de la ventana. Antes de la primera, ninguna. */
+		let pendiente = false;
+		const marcar = () => {
+			pendiente = false;
+			const linea = window.innerHeight / 3;
+			let activa = -1;
+			secciones.forEach((s, i) => {
+				if (s.getBoundingClientRect().top <= linea) activa = i;
+			});
+			/* Al tocar fondo, la última: puede que nunca llegue a la línea. */
+			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+				activa = secciones.length - 1;
+			}
+			enlaces.forEach((a, i) => {
+				if (i === activa) a.setAttribute('aria-current', 'location');
+				else a.removeAttribute('aria-current');
+			});
+		};
+		const alMover = () => {
+			if (pendiente) return;
+			pendiente = true;
+			requestAnimationFrame(marcar);
+		};
+
+		window.addEventListener('scroll', alMover, { passive: true });
+		window.addEventListener('resize', alMover);
+		marcar();
+
+		soltar = () => {
+			window.removeEventListener('scroll', alMover);
+			window.removeEventListener('resize', alMover);
+		};
+	});
+</script>
