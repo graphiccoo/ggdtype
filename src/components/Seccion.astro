@@ -7,7 +7,7 @@ interface Props {
 const { number, title } = Astro.props;
 ---
 
-<section class="seccion" id={`seccion-${number}`} data-indice={title}>
+<section class="seccion" id={`seccion-${number}`} data-indice={title} data-numero={number}>
 	<div class="seccion-texto col-text">
 		<h2 class="h5 seccion-heading">
 			<span class="seccion-num">{number}.</span>

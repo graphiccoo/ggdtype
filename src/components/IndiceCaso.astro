@@ -39,7 +39,11 @@ const t = textos(idiomaDe(Astro.url));
 		--fila: 26px;
 		--rotulo: 14px; /* interlineado de `caption` */
 		--rotulo-separacion: 8px;
-		--panel-ancho: 200px;
+		/* Todo el hueco hasta la columna de artefactos, menos el margen
+		   de 24 y 8 de aire, con un tope de 260 en pantallas anchas. */
+		--panel-ancho: min(260px, calc((100vw - var(--width-artifact)) / 2 - 32px));
+		/* Ancho del número: el de los encabezados, y algo más con dos cifras. */
+		--num-ancho: 21px;
 		--fundido: 200ms;
 
 		display: none;
@@ -113,15 +117,31 @@ const t = textos(idiomaDe(Astro.url));
 		letter-spacing: 0.08em;
 	}
 
+	/* Número y título, como en el encabezado de la sección: el número en
+	   una columna fija para que los títulos queden alineados. */
 	.indice-lista :global(a) {
-		display: block;
-		overflow: hidden;
+		display: flex;
 		line-height: var(--fila);
 		white-space: nowrap;
-		text-overflow: ellipsis;
 		color: var(--neutral-400);
 		text-decoration: none;
 		transition: color 120ms ease;
+	}
+
+	.indice-lista :global(.indice-num) {
+		flex: none;
+		width: var(--num-ancho);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.indice-lista.dos-cifras {
+		--num-ancho: 28px;
+	}
+
+	.indice-lista :global(.indice-titulo) {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.indice-lista :global(a[aria-current]),
@@ -181,9 +201,15 @@ const t = textos(idiomaDe(Astro.url));
 			const a = document.createElement('a');
 			a.href = `#${seccion.id}`;
 			a.className = 'body-ui';
-			a.textContent = seccion.dataset.indice ?? '';
+			const numero = document.createElement('span');
+			numero.className = 'indice-num';
+			numero.textContent = `${seccion.dataset.numero ?? ''}.`;
+			const titulo = document.createElement('span');
+			titulo.className = 'indice-titulo';
+			titulo.textContent = seccion.dataset.indice ?? '';
 			/* El título entero, por si la fila lo corta con puntos suspensivos. */
-			a.title = a.textContent;
+			a.title = titulo.textContent;
+			a.append(numero, titulo);
 
 			a.addEventListener('click', (event) => {
 				/* El router resolvería el ancla con un salto seco. */
@@ -202,6 +228,7 @@ const t = textos(idiomaDe(Astro.url));
 			return { a, marca };
 		});
 
+		lista.classList.toggle('dos-cifras', secciones.length >= 10);
 		nav.hidden = false;
 
 		/* Centrado en vertical a píxel entero. Con `top: 50%` y
