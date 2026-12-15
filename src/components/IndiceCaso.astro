@@ -33,7 +33,9 @@ const t = textos(idiomaDe(Astro.url));
 	.indice {
 		--marcas-relleno: 12px;
 		--marcas-separacion: 7px;
-		--marca-grosor: 1.5px;
+		/* Enteros, grosor y separación: con 1,5px cada raya caía en una
+		   fracción de píxel distinta y unas se veían más gruesas que otras. */
+		--marca-grosor: 2px;
 		--fila: 26px;
 		--rotulo: 14px; /* interlineado de `caption` */
 		--rotulo-separacion: 8px;
@@ -202,6 +204,15 @@ const t = textos(idiomaDe(Astro.url));
 
 		nav.hidden = false;
 
+		/* Centrado en vertical a píxel entero. Con `top: 50%` y
+		   `translateY(-50%)` el bloque puede caer en medio píxel, y las
+		   rayas se emborronan. */
+		const centrar = () => {
+			nav.style.transform = 'none';
+			nav.style.top = `${Math.round((window.innerHeight - nav.offsetHeight) / 2)}px`;
+		};
+		centrar();
+
 		/* Activa: la última sección cuyo arranque ya ha pasado el tercio
 		   superior de la ventana. Antes de la primera, ninguna. */
 		let pendiente = false;
@@ -230,11 +241,13 @@ const t = textos(idiomaDe(Astro.url));
 
 		window.addEventListener('scroll', alMover, { passive: true });
 		window.addEventListener('resize', alMover);
+		window.addEventListener('resize', centrar);
 		marcar();
 
 		soltar = () => {
 			window.removeEventListener('scroll', alMover);
 			window.removeEventListener('resize', alMover);
+			window.removeEventListener('resize', centrar);
 		};
 	});
 </script>
