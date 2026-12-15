@@ -44,7 +44,16 @@ const t = textos(idiomaDe(Astro.url));
 		--panel-ancho: min(260px, calc((100vw - var(--width-artifact)) / 2 - 32px));
 		/* Ancho del número: el de los encabezados, y algo más con dos cifras. */
 		--num-ancho: 21px;
-		--fundido: 200ms;
+		/* Movimiento. Entra con un respiro, para que no salte cuando el
+		   ratón solo pasa por encima, y sale con margen, para que un
+		   movimiento torpe no lo cierre. Al entrar, las filas bajan en
+		   cascada; al salir, se van todas a la vez y luego vuelven las
+		   marcas. */
+		--curva-entrada: cubic-bezier(0.22, 1, 0.36, 1);
+		--curva-salida: cubic-bezier(0.4, 0, 0.2, 1);
+		--espera-entrada: 60ms;
+		--espera-salida: 180ms;
+		--escalon: 15ms;
 
 		display: none;
 	}
@@ -73,7 +82,8 @@ const t = textos(idiomaDe(Astro.url));
 		gap: var(--marcas-separacion);
 		width: 48px;
 		padding-block: var(--marcas-relleno);
-		transition: opacity var(--fundido) ease;
+		/* Cerrando: vuelven cuando la lista ya se ha ido. */
+		transition: opacity 240ms var(--curva-salida) calc(var(--espera-salida) + 120ms);
 	}
 
 	.indice-marcas :global(span) {
@@ -107,7 +117,21 @@ const t = textos(idiomaDe(Astro.url));
 		width: var(--panel-ancho);
 		opacity: 0;
 		pointer-events: none;
-		transition: opacity var(--fundido) ease;
+		/* Cerrando. `pointer-events` espera con el fundido: si se soltara
+		   al instante, el panel dejaría de retener el ratón antes de irse. */
+		transition:
+			opacity 220ms var(--curva-salida) var(--espera-salida),
+			pointer-events 0s linear calc(var(--espera-salida) + 220ms);
+		transition-behavior: allow-discrete;
+	}
+
+	/* Cada fila entra desde 6px a la izquierda, con su escalón. */
+	.indice-lista :global(li) {
+		opacity: 0;
+		transform: translateX(-6px);
+		transition:
+			opacity 220ms var(--curva-salida) var(--espera-salida),
+			transform 220ms var(--curva-salida) var(--espera-salida);
 	}
 
 	.indice-rotulo {
@@ -159,18 +183,30 @@ const t = textos(idiomaDe(Astro.url));
 
 	.indice:is(:hover, :focus-within) .indice-marcas {
 		opacity: 0;
+		transition: opacity 140ms var(--curva-entrada) var(--espera-entrada);
 	}
 
 	.indice:is(:hover, :focus-within) .indice-panel {
 		opacity: 1;
 		pointer-events: auto;
+		transition:
+			opacity 280ms var(--curva-entrada) var(--espera-entrada),
+			pointer-events 0s;
+	}
+
+	.indice:is(:hover, :focus-within) .indice-lista :global(li) {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity 320ms var(--curva-entrada) calc(var(--espera-entrada) + var(--i) * var(--escalon)),
+			transform 320ms var(--curva-entrada) calc(var(--espera-entrada) + var(--i) * var(--escalon));
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.indice-marcas,
-		.indice-panel,
+		.indice .indice-marcas,
+		.indice .indice-panel,
 		.indice :global(*) {
-			transition: none;
+			transition: none !important;
 		}
 	}
 </style>
@@ -193,11 +229,13 @@ const t = textos(idiomaDe(Astro.url));
 		const secciones = [...document.querySelectorAll<HTMLElement>('section.seccion[id]')];
 		if (!nav || !marcas || !lista || secciones.length < 2) return;
 
-		const filas = secciones.map((seccion) => {
+		const filas = secciones.map((seccion, i) => {
 			const marca = document.createElement('span');
 			marcas.append(marca);
 
 			const li = document.createElement('li');
+			/* Su escalón en la cascada de entrada. */
+			li.style.setProperty('--i', String(i));
 			const a = document.createElement('a');
 			a.href = `#${seccion.id}`;
 			a.className = 'body-ui';
