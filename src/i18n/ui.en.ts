@@ -51,6 +51,7 @@ export const ui: Deep<Ui> = {
 		volver: 'Back to the work',
 		volverArriba: 'Back to top',
 		indice: 'Case contents',
+		indiceRotulo: 'Contents',
 		confidencialidad:
 			'Names, brands and data in the screens are fictional and the material is anonymised; the decisions described are the real ones.',
 	},
