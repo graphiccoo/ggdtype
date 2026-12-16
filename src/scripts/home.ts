@@ -35,7 +35,7 @@ export function montarHome() {
 	const mobile = window.matchMedia('(max-width: 760px)');
 
 	/* Fuera de la home no hay nada que montar. */
-	if (!work || !list || !highlight || !panel || !name || !card) return;
+	if (!work || !list || !highlight || !panel || !card) return;
 
 	vigente = new AbortController();
 	const { signal } = vigente;
@@ -83,7 +83,7 @@ export function montarHome() {
 	const portadas = Array.from(panel.querySelectorAll<HTMLElement>('.home-preview-caso'));
 
 	const fill = (row: HTMLElement) => {
-		name.textContent = row.dataset.title ?? '';
+		if (name) name.textContent = row.dataset.title ?? '';
 		const href = row.getAttribute('href') ?? '#';
 		card.href = href;
 		portadas.forEach((caso) => {

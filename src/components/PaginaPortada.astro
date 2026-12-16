@@ -104,11 +104,6 @@ const portadas: {
 
 			<aside class="home-preview reveal-skip" aria-label={t.home.vistaPrevia} hidden>
 				<div class="home-preview-content">
-					<div class="home-preview-bar">
-						<div class="home-preview-id">
-							<span class="body-ui home-preview-name"></span>
-						</div>
-					</div>
 						{/*
 						Una portada por proyecto, todas montadas y solo una visible:
 						el panel es único y cambia de contenido al pasar de fila. Las
@@ -282,15 +277,31 @@ const portadas: {
 		left: calc(100% + 11px);
 		width: 466px;
 		height: 489px;
-		padding: 8px;
-		border-radius: 16px;
-		background: var(--color-white);
-		box-shadow: 8px 8px 12px 0 rgba(30, 30, 30, 0.16);
+		/* Sin tarjeta: la ilustración va sola sobre el papel. */
+		isolation: isolate;
 		opacity: 0;
 		transform: translateY(calc(var(--preview-y) + 4px));
 		transition:
 			opacity 180ms ease-out,
 			transform 180ms ease-out;
+	}
+
+	/*
+	 * El papel limpio. Por detrás de la ilustración, una mancha del color
+	 * de la página algo más grande que ella y con el borde difuminado:
+	 * borra los puntos que tapa y los que la rodean, con un margen de un
+	 * paso de la retícula. Va con el panel, así que aparece, se mueve y
+	 * se va con él sin script. A la izquierda el margen es menor: ahí está
+	 * la lista, a 11px.
+	 */
+	.home-preview::before {
+		content: '';
+		position: absolute;
+		inset: -24px -24px -24px -8px;
+		z-index: -1;
+		border-radius: 24px;
+		background: var(--color-fondo-pagina);
+		filter: blur(6px);
 	}
 
 	.home-preview.is-open {
@@ -306,27 +317,11 @@ const portadas: {
 	.home-preview-content {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
 		height: 100%;
 	}
 
-	.home-preview-bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: 24px;
-	}
 
-	.home-preview-id {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding-left: 4px;
-	}
 
-	.home-preview-name {
-		color: #000000;
-	}
 
 	/* Mismo gris y misma etiqueta centrada que un artefacto sin exportar. */
 	.home-preview-pendiente {
