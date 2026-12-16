@@ -67,6 +67,10 @@ const portadas: {
 ---
 
 <BaseLayout title={t.portada.metaTitulo} description={t.portada.metaDescripcion}>
+	<!-- El papel de cuaderno: fuera del main, que es una columna estrecha,
+	     y fijo a la ventana. -->
+	<div class="home-papel" aria-hidden="true"></div>
+
 	<main class="home col-text">
 		<CabeceraSitio />
 
@@ -150,8 +154,34 @@ const portadas: {
 </BaseLayout>
 
 <style>
+	/* Sin fondo propio en la portada: el del body se pintaría encima del
+	   papel de puntos, que va por detrás con z-index negativo. El color de
+	   página lo sigue poniendo el html, con el mismo token. */
 	:global(body) {
-		background: var(--color-fondo-pagina);
+		background: transparent;
+	}
+
+	/*
+	 * Papel de cuaderno de puntos, solo en la portada. Un punto cada 16px
+	 * con uno en el centro de la página: la columna mide 608, 19 pasos a
+	 * cada lado, así que sus dos bordes caen sobre una fila de puntos.
+	 * Fijo a la ventana y por detrás de todo.
+	 */
+	.home-papel {
+		--papel-paso: 16px;
+		--papel-punto: var(--neutral-300);
+
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background-image: radial-gradient(
+			circle at center,
+			var(--papel-punto) 0.9px,
+			transparent 1.3px
+		);
+		background-size: var(--papel-paso) var(--papel-paso);
+		background-position: 50% 0;
+		pointer-events: none;
 	}
 
 	.home {
