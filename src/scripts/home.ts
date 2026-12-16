@@ -8,9 +8,11 @@ import { createGracePeriod } from './hover';
  * `astro:page-load`.
  */
 
-const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
-const FADE = 180; /* entrada/salida del panel */
+const GRACE = 250; /* margen para cruzar los 48px hasta el panel */
+const FADE = 280; /* salida del panel: mismo valor que en el CSS */
+const RELEVO = 140; /* salida de la portada al cambiar de fila: ídem */
 const PANEL_HEIGHT = 489; /* mismo valor que en el CSS */
+const FICHA_SEPARACION = 32; /* de la ilustración a la ficha de debajo: ídem */
 const EDGE = 24; /* aire mínimo hasta el borde inferior del viewport */
 
 /*
@@ -35,7 +37,7 @@ export function montarHome() {
 	const mobile = window.matchMedia('(max-width: 760px)');
 
 	/* Fuera de la home no hay nada que montar. */
-	if (!work || !list || !highlight || !panel || !name || !card) return;
+	if (!work || !list || !highlight || !panel || !card) return;
 
 	vigente = new AbortController();
 	const { signal } = vigente;
@@ -46,6 +48,7 @@ export function montarHome() {
 	let visible = false;
 	let panelOpen = false;
 	let hideTimer = 0;
+	let relevoTimer = 0;
 
 	/* Geometría real de la fila, medida en el momento. Sigue a la
 	   tipografía —incluido el cambio de métricas al cargar la fuente— y
@@ -83,7 +86,7 @@ export function montarHome() {
 	const portadas = Array.from(panel.querySelectorAll<HTMLElement>('.home-preview-caso'));
 
 	const fill = (row: HTMLElement) => {
-		name.textContent = row.dataset.title ?? '';
+		if (name) name.textContent = row.dataset.title ?? '';
 		const href = row.getAttribute('href') ?? '#';
 		card.href = href;
 		portadas.forEach((caso) => {
@@ -97,13 +100,32 @@ export function montarHome() {
 	   prioriza que se vea la cabecera. */
 	const clampY = (desired: number) => {
 		const top = work.getBoundingClientRect().top;
-		const height = panel.offsetHeight || PANEL_HEIGHT;
+		const height = altoConFicha();
 		const lowest = window.innerHeight - EDGE - height - top;
 		return Math.min(desired, Math.max(lowest, EDGE - top));
 	};
 
-	const setPanelY = (index: number, animate: boolean) => {
-		const y = `${clampY(rowBox(index).y)}px`;
+	/* Cuando la ficha va debajo de la ilustración (sin sitio a su
+	   derecha, mismo corte que en el CSS), cuenta para centrar: si no, se
+	   saldría por abajo. Se mide la del caso visible. */
+	const fichaAbajo = window.matchMedia('(max-width: 1423px)');
+	const altoConFicha = () => {
+		const alto = panel.offsetHeight || PANEL_HEIGHT;
+		if (!fichaAbajo.matches) return alto;
+		const ficha = panel.querySelector<HTMLElement>('.home-preview-caso:not([hidden]) .home-ficha');
+		return alto + (ficha ? FICHA_SEPARACION + ficha.offsetHeight : 0);
+	};
+
+	/* Siempre en el mismo sitio, centrado en la ventana: el panel no
+	   sigue a la fila. Pero nunca más arriba que el saludo de la
+	   cabecera: con ventanas bajas o con la ficha debajo, el centrado lo
+	   subiría por encima de todo lo demás. */
+	const saludo = document.querySelector<HTMLElement>('.home-saludo');
+	const setPanelY = (animate: boolean) => {
+		const workTop = work.getBoundingClientRect().top;
+		const centrado = (window.innerHeight - altoConFicha()) / 2 - workTop;
+		const tope = saludo ? saludo.getBoundingClientRect().top - workTop : -Infinity;
+		const y = `${Math.round(clampY(Math.max(centrado, tope)))}px`;
 		if (animate) {
 			panel.style.setProperty('--preview-y', y);
 			return;
@@ -134,24 +156,55 @@ export function montarHome() {
 		{ signal },
 	);
 
-	const openPanel = (index: number) => {
-		window.clearTimeout(hideTimer);
+	/* Muestra la portada de la fila y arranca su entrada. Quitar y poner
+	   la clase reinicia la animación, así que se repite en cada apertura y
+	   en cada cambio de fila. */
+	const mostrarPortada = (index: number) => {
+		portadaActiva()?.classList.remove('is-visible');
 		fill(rows[index]);
-
-		/* Ya abierto: solo se traslada a la fila nueva, con la misma
-		   transición que el resaltado. La opacidad no se toca. */
-		setPanelY(index, true);
-		if (panelOpen) return;
-
-		/* Primera apertura: se coloca antes de mostrarse, así que
-		   aparece ya alineado en vez de viajar desde otra fila. */
-		panel.hidden = false;
-		panelOpen = true;
 		const portada = portadaActiva();
 		portada
 			?.querySelectorAll<HTMLElement>('.portada-abstraccion, .portada-titulo')
 			.forEach((capa) => (capa.style.willChange = ''));
+		void portada?.offsetHeight;
 		portada?.classList.add('is-visible');
+	};
+
+	/*
+	 * De una fila a otra con el panel abierto. El papel ya está limpio y
+	 * el panel no se mueve: la portada de antes se funde (`saliendo`) y la
+	 * nueva entra con su color y su dibujo, como en la primera apertura
+	 * pero sin la espera del borrado (`relevo`). Si se cruzan varias filas
+	 * seguidas, solo entra la última.
+	 */
+	const relevar = (index: number) => {
+		window.clearTimeout(relevoTimer);
+		panel.classList.add('saliendo');
+		relevoTimer = window.setTimeout(() => {
+			mostrarPortada(index);
+			panel.classList.add('relevo');
+			panel.classList.remove('saliendo');
+		}, RELEVO);
+	};
+
+	const openPanel = (index: number) => {
+		window.clearTimeout(hideTimer);
+
+		if (panelOpen) {
+			relevar(index);
+			return;
+		}
+
+		/* Primera apertura: se coloca antes de mostrarse, así que aparece
+		   ya en su sitio. */
+		window.clearTimeout(relevoTimer);
+		panel.classList.remove('saliendo', 'relevo');
+		panel.hidden = false;
+		panelOpen = true;
+		mostrarPortada(index);
+		/* Ya visible para poder medir la ficha, y aún sin `is-open`, así
+		   que no se ve el salto. */
+		setPanelY(false);
 		void panel.offsetHeight; /* fija el estado inicial antes de animar */
 		panel.classList.add('is-open');
 	};
@@ -159,7 +212,8 @@ export function montarHome() {
 	const closePanel = () => {
 		if (!panelOpen) return;
 		panelOpen = false;
-		panel.classList.remove('is-open');
+		window.clearTimeout(relevoTimer);
+		panel.classList.remove('is-open', 'saliendo');
 		portadaActiva()?.classList.remove('is-visible');
 		hideTimer = window.setTimeout(() => {
 			panel.hidden = true;
@@ -245,7 +299,7 @@ export function montarHome() {
 	window.addEventListener(
 		'resize',
 		() => {
-			if (panelOpen && activeIndex >= 0) setPanelY(activeIndex, false);
+			if (panelOpen && activeIndex >= 0) setPanelY(false);
 		},
 		{ signal },
 	);
@@ -254,6 +308,7 @@ export function montarHome() {
 	signal.addEventListener('abort', () => {
 		gracia.hold();
 		window.clearTimeout(hideTimer);
+		window.clearTimeout(relevoTimer);
 	});
 }
 

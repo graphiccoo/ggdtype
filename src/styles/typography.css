@@ -1,5 +1,13 @@
 /* Estilos de chrome/UI, tal como están definidos en Figma. */
 
+.h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1.625rem; /* 26px */
+  line-height: 1.875rem; /* 30px */
+  letter-spacing: -0.02em; /* tracking -2% */
+}
+
 .h3 {
   font-family: var(--font-sans);
   font-weight: 600;
@@ -91,4 +99,14 @@
   font-size: 0.9375rem; /* 15px */
   line-height: 1.25rem; /* 20px */
   letter-spacing: 0.02em;
+}
+
+/* Rótulos: Geist SemiBold 9/12 en mayúsculas, tracking 5% (overline en Figma). */
+.overline {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.5625rem; /* 9px */
+  line-height: 0.75rem; /* 12px */
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }

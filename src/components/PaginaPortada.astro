@@ -23,6 +23,22 @@ const portadas: {
 	aura?: 'calida' | 'fria' | 'verde' | 'pronto' | 'aluminio';
 	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
 	fondoCompleto?: boolean;
+	/*
+	 * La ficha. Por orden de lectura: el gancho (qué problema había y qué
+	 * se hizo, con lo propio del caso), el resultado, el rol y unas
+	 * etiquetas de ámbito y herramientas. El resultado es una cifra con
+	 * su descriptor o, si el caso no tiene ninguna publicable, una frase
+	 * corta. Las cifras salen de los casos, salvo el uso del plugin, que
+	 * es el de su página en Figma Community (diciembre de 2026).
+	 */
+	ficha: {
+		gancho: Record<'es' | 'en', string>;
+		resultado:
+			| { cifra: string; descriptor: Record<'es' | 'en', string> }
+			| { frase: Record<'es' | 'en', string> };
+		rol: Record<'es' | 'en', string>;
+		etiquetas: Record<'es' | 'en', string[]>;
+	};
 }[] = [
 	{
 		href: '/casos/informes-automaticos',
@@ -31,6 +47,18 @@ const portadas: {
 			en: 'Report system for a talent platform',
 		},
 		imagen: portadaInformes,
+		ficha: {
+			gancho: {
+				es: 'Un solo sistema de informes para empresas que evalúan con modelos distintos.',
+				en: 'One report system for companies that assess with different models.',
+			},
+			resultado: {
+				cifra: '75 k',
+				descriptor: { es: 'evaluaciones en la plataforma', en: 'assessments on the platform' },
+			},
+			rol: { es: 'Product designer junto a la design lead', en: 'Product designer alongside the design lead' },
+			etiquetas: { es: ['SaaS B2B', 'Datos', 'Sistemas'], en: ['B2B SaaS', 'Data', 'Systems'] },
+		},
 	},
 	{
 		href: '/casos/perfiles',
@@ -40,6 +68,18 @@ const portadas: {
 		},
 		imagen: portadaPerfiles,
 		aura: 'fria',
+		ficha: {
+			gancho: {
+				es: 'Que el cliente configure sus perfiles de evaluación sin un consultor al lado.',
+				en: 'Letting clients set up their assessment profiles without a consultant beside them.',
+			},
+			resultado: { frase: { es: 'Casi todo en producción', en: 'Nearly all of it shipped' } },
+			rol: {
+				es: 'Product designer, único diseñador del proyecto',
+				en: 'Product designer, the only designer on the project',
+			},
+			etiquetas: { es: ['Wizard', 'Modelo de datos'], en: ['Wizard', 'Data model'] },
+		},
 	},
 	{
 		href: '/casos/pronto',
@@ -49,24 +89,64 @@ const portadas: {
 		},
 		imagen: portadaPronto,
 		aura: 'pronto',
+		ficha: {
+			gancho: {
+				es: 'De una carpeta personal de componentes al sistema de diseño de la plataforma.',
+				en: "From a personal folder of components to the platform's design system.",
+			},
+			resultado: {
+				cifra: '2 años',
+				descriptor: { es: 'de despliegue por partes', en: 'of phased roll-out' },
+			},
+			rol: { es: 'Product designer', en: 'Product designer' },
+			etiquetas: { es: ['Figma', 'Storybook', 'Tokens'], en: ['Figma', 'Storybook', 'Tokens'] },
+		},
 	},
 	{
 		href: '/casos/jarvis',
 		titulo: { es: 'Jarvis, mi panel para buscar trabajo', en: 'Jarvis, my job hunting dashboard' },
 		imagen: portadaJarvis,
 		aura: 'aluminio',
+		ficha: {
+			gancho: {
+				es: 'Un panel para buscar trabajo que construyen agentes de IA dirigidos por mí.',
+				en: 'A job hunting dashboard built by AI agents that I direct.',
+			},
+			resultado: {
+				cifra: '97 %',
+				descriptor: { es: 'del código, escrito por agentes', en: 'of the code, written by agents' },
+			},
+			rol: { es: 'Diseño y dirección', en: 'Design and direction' },
+			etiquetas: { es: ['IA', 'Claude Code', 'Agentes'], en: ['AI', 'Claude Code', 'Agents'] },
+		},
 	},
 	{
 		href: '/casos/type-specimen-generator',
 		titulo: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
 		imagen: portadaTsg,
 		aura: 'verde',
+		ficha: {
+			gancho: {
+				es: 'Un plugin de Figma que monta especímenes tipográficos sin teclear los glifos.',
+				en: 'A Figma plugin that builds type specimens without typing the glyphs.',
+			},
+			resultado: {
+				cifra: '622',
+				descriptor: { es: 'personas lo usan en Figma', en: 'people use it in Figma' },
+			},
+			rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
+			etiquetas: { es: ['API de Figma', 'Svelte'], en: ['Figma API', 'Svelte'] },
+		},
 	},
 ];
 
 ---
 
 <BaseLayout title={t.portada.metaTitulo} description={t.portada.metaDescripcion}>
+	<!-- El papel de cuaderno: fuera del main, que es una columna estrecha,
+	     y fijo a la ventana. -->
+	<div class="home-papel" aria-hidden="true"></div>
+
 	<main class="home col-text">
 		<CabeceraSitio />
 
@@ -100,11 +180,6 @@ const portadas: {
 
 			<aside class="home-preview reveal-skip" aria-label={t.home.vistaPrevia} hidden>
 				<div class="home-preview-content">
-					<div class="home-preview-bar">
-						<div class="home-preview-id">
-							<span class="body-ui home-preview-name"></span>
-						</div>
-					</div>
 						{/*
 						Una portada por proyecto, todas montadas y solo una visible:
 						el panel es único y cambia de contenido al pasar de fila. Las
@@ -138,6 +213,34 @@ const portadas: {
 											<span class="body-ui home-preview-pendiente-label">{entrada.titulo[idioma]}</span>
 										</div>
 									)}
+									<div class="home-ficha">
+										<div class="home-ficha-bloque home-ficha-tldr">
+											<p class="overline home-ficha-rotulo">{t.home.fichaRotulo}</p>
+											<p class="body-ui home-ficha-gancho">{entrada.ficha.gancho[idioma]}</p>
+										</div>
+										<div class="home-ficha-bloque home-ficha-resultado">
+											<p class="overline home-ficha-rotulo">{t.home.fichaResultado}</p>
+											{'cifra' in entrada.ficha.resultado ? (
+												<p class="home-ficha-cifra-y-descriptor">
+													<span class="h2 home-ficha-cifra">{entrada.ficha.resultado.cifra}</span>
+													<span class="body-ui home-ficha-descriptor">
+														{entrada.ficha.resultado.descriptor[idioma]}
+													</span>
+												</p>
+											) : (
+												<p class="h3 home-ficha-frase">{entrada.ficha.resultado.frase[idioma]}</p>
+											)}
+										</div>
+										<div class="home-ficha-bloque home-ficha-dato">
+											<p class="overline home-ficha-rotulo">{t.home.fichaRol}</p>
+											<p class="body-ui">{entrada.ficha.rol[idioma]}</p>
+										</div>
+										<ul class="home-ficha-etiquetas">
+											{entrada.ficha.etiquetas[idioma].map((etiqueta) => (
+												<li class="caption">{etiqueta}</li>
+											))}
+										</ul>
+									</div>
 								</div>
 							))
 						}
@@ -150,8 +253,35 @@ const portadas: {
 </BaseLayout>
 
 <style>
+	/* Sin fondo propio en la portada: el del body se pintaría encima del
+	   papel de puntos, que va por detrás con z-index negativo. El color de
+	   página lo sigue poniendo el html, con el mismo token. */
 	:global(body) {
-		background: var(--color-fondo-pagina);
+		background: transparent;
+	}
+
+	/*
+	 * Papel de cuaderno de puntos, solo en la portada. Un punto cada 24px,
+	 * con uno en el centro de la página. A 16 se comían el protagonismo
+	 * de la lista. Fijo a la ventana y por detrás de todo.
+	 */
+	.home-papel {
+		--papel-paso: 24px;
+		/* Un tono por debajo del 300: sobre el 50 de la página queda en
+		   torno a #E2E2E2. */
+		--papel-punto: color-mix(in srgb, var(--neutral-300) 65%, transparent);
+
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		background-image: radial-gradient(
+			circle at center,
+			var(--papel-punto) 0.9px,
+			transparent 1.3px
+		);
+		background-size: var(--papel-paso) var(--papel-paso);
+		background-position: 50% 0;
+		pointer-events: none;
 	}
 
 	.home {
@@ -240,31 +370,100 @@ const portadas: {
 	   activa, medida por el script. Los 4px extra son solo la entrada. */
 	.home-preview {
 		--preview-y: 0px;
-		/* La entrada de la portada espera al fundido del panel: si arranca
-		   antes, su primer tercio transcurre con el panel casi invisible.
-		   El fundido son 180ms —la transición de abajo y FADE en el
-		   script—, y estos 60 de más dejan que el panel se asiente. */
-		--portada-retardo: 240ms;
+		/*
+		 * La entrada va en tres tiempos, para que se lea como que la
+		 * ilustración sale del papel: primero se borran los puntos (el
+		 * `::before`, 450ms), luego aparece el color de la portada (desde
+		 * los 180ms) y al final su dibujo y su título (desde los 380).
+		 * La salida es de una vez: 280ms, el FADE del script.
+		 */
+		--retardo-dibujo: 380ms;
+		--curva-entrada: cubic-bezier(0.22, 1, 0.36, 1);
 
 		position: absolute;
 		top: 0;
-		left: calc(100% + 11px);
+		/* Dos pasos de la retícula de la lista. */
+		left: calc(100% + 48px);
 		width: 466px;
 		height: 489px;
-		padding: 8px;
-		border-radius: 16px;
-		background: var(--color-white);
-		box-shadow: 8px 8px 12px 0 rgba(30, 30, 30, 0.16);
+		/* Sin tarjeta: la ilustración va sola sobre el papel. */
+		isolation: isolate;
 		opacity: 0;
 		transform: translateY(calc(var(--preview-y) + 4px));
 		transition:
-			opacity 180ms ease-out,
-			transform 180ms ease-out;
+			opacity 280ms ease-in,
+			transform 280ms ease-in;
 	}
 
+	/*
+	 * El papel limpio. Por detrás de la ilustración, una mancha del color
+	 * de la página algo más grande que ella y con el borde difuminado:
+	 * borra los puntos que tapa y los que la rodean, con un margen de un
+	 * paso de la retícula. Va con el panel, así que aparece, se mueve y
+	 * se va con él sin script.
+	 */
+	.home-preview::before {
+		content: '';
+		position: absolute;
+		inset: -24px;
+		z-index: -1;
+		border-radius: 24px;
+		background: var(--color-fondo-pagina);
+		filter: blur(6px);
+		/* Cerrando, se queda puesto hasta que el panel se ha ido. */
+		opacity: 0;
+		transition: opacity 0s linear 280ms;
+	}
+
+	.home-preview.is-open::before {
+		opacity: 1;
+		transition: opacity 450ms ease-out;
+	}
+
+	/* El color de la portada, después del borrado. */
+	.home-preview-portada {
+		opacity: 0;
+		transition: opacity 0s linear 280ms;
+	}
+
+	.home-preview.is-open .home-preview-portada {
+		opacity: 1;
+		transition: opacity 500ms ease-out 180ms;
+	}
+
+	/*
+	 * Cambio de fila con el panel abierto (lo gobierna el script): la
+	 * portada de antes se funde en 140ms (`saliendo`, RELEVO en el
+	 * script) y la nueva entra sin esperar al borrado, que ya está hecho
+	 * (`relevo`).
+	 */
+	.home-preview.is-open.saliendo .home-preview-portada {
+		opacity: 0;
+		transition: opacity 140ms ease-in;
+	}
+
+	.home-preview.is-open.relevo .home-preview-portada {
+		transition: opacity 400ms ease-out;
+	}
+
+	.home-preview.relevo {
+		--retardo-dibujo: 120ms;
+	}
+
+	/* La portada declara su propio retardo a 0: hay que dárselo a ella,
+	   no basta con heredarlo. */
+	.home-preview :global(.portada) {
+		--portada-retardo: var(--retardo-dibujo);
+	}
+
+	/* Abriendo, el panel está entero al instante: los que se funden son
+	   sus capas, cada una a su tiempo. */
 	.home-preview.is-open {
 		opacity: 1;
 		transform: translateY(var(--preview-y));
+		transition:
+			opacity 0s,
+			transform 600ms var(--curva-entrada);
 	}
 
 	.home-preview[hidden] {
@@ -275,27 +474,11 @@ const portadas: {
 	.home-preview-content {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
 		height: 100%;
 	}
 
-	.home-preview-bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		height: 24px;
-	}
 
-	.home-preview-id {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding-left: 4px;
-	}
 
-	.home-preview-name {
-		color: #000000;
-	}
 
 	/* Mismo gris y misma etiqueta centrada que un artefacto sin exportar. */
 	.home-preview-pendiente {
@@ -317,8 +500,10 @@ const portadas: {
 		display: none;
 	}
 
+	/* La portada llena el panel; la ficha, que también es hija del caso,
+	   va por libre. */
 	.home-preview-caso,
-	.home-preview-caso > :global(*) {
+	.home-preview-caso > :global(:not(.home-ficha)) {
 		height: 100%;
 	}
 
@@ -331,14 +516,158 @@ const portadas: {
 		text-decoration: none;
 	}
 
+	/*
+	 * Ficha TL;DR, a la derecha de la ilustración: la información baja en
+	 * cascada de izquierda a derecha, lista, portada y ficha. Va dentro de
+	 * cada caso, así que aparece, cambia y se va con su portada; y se
+	 * coloca respecto al panel, que es el primer antecesor posicionado.
+	 */
+	/* Anclada abajo: la vista acaba en el título de la portada, que está
+	   en su mitad baja, y sigue con la ficha sin tener que subir. */
+	.home-ficha {
+		position: absolute;
+		bottom: 0;
+		left: calc(100% + 40px);
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		width: 184px;
+		color: var(--neutral-700);
+	}
+
+	/* Su propio trozo de papel limpio, como el de la portada. */
+	.home-ficha::before {
+		content: '';
+		position: absolute;
+		inset: -24px;
+		z-index: -1;
+		border-radius: 24px;
+		background: var(--color-fondo-pagina);
+		filter: blur(6px);
+	}
+
+	/*
+	 * Tipografía de la ficha: cuatro estilos del sistema y nada más,
+	 * igual que en el componente «Ficha caso» de Figma. Rótulos en
+	 * overline; todo el contenido en body-ui (el descriptor se distingue
+	 * por color, no por tamaño); la cifra en h2; las etiquetas en caption.
+	 * Cada bloque es rótulo + valor, con el mismo ritmo: 6px dentro, 20px
+	 * entre bloques.
+	 */
+	.home-ficha-bloque {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.home-ficha-rotulo {
+		color: var(--neutral-400);
+	}
+
+	.home-ficha-gancho,
+	.home-ficha-dato,
+	.home-ficha-cifra,
+	.home-ficha-frase {
+		color: var(--color-ink);
+	}
+
+	/* La cifra y lo que mide van pegados: son una sola lectura. */
+	.home-ficha-cifra-y-descriptor {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.home-ficha-cifra {
+		white-space: nowrap;
+	}
+
+	.home-ficha-descriptor {
+		color: var(--neutral-600);
+	}
+
+	.home-ficha-etiquetas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.home-ficha-etiquetas li {
+		padding: 2px 8px;
+		border: 1px solid var(--neutral-300);
+		border-radius: 999px;
+		color: var(--neutral-600);
+	}
+
+	/* Entra con el dibujo de la portada, un poco después. Al mostrarse el
+	   caso (sale de `display: none`) la animación vuelve a empezar. */
+	@media (prefers-reduced-motion: no-preference) {
+		.home-ficha {
+			animation: ficha-entra 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+			animation-delay: calc(var(--retardo-dibujo) + 160ms);
+		}
+	}
+
+	@keyframes ficha-entra {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+
+	/*
+	 * Sin sitio a la derecha (hace falta la lista, 48, la portada, 40, la
+	 * ficha y aire hasta el borde: unos 1424px), la ficha pasa debajo de
+	 * la ilustración, a todo su ancho.
+	 */
+	@media (max-width: 1423px) {
+		/* Debajo, en dos columnas para no crecer hacia abajo: a la
+		   izquierda gancho y rol; a la derecha el resultado y las
+		   etiquetas. */
+		.home-ficha {
+			top: calc(100% + 32px);
+			bottom: auto;
+			left: 0;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			align-items: start;
+			column-gap: 32px;
+			row-gap: 20px;
+			width: 100%;
+		}
+
+		/* Cada columna arranca con su propio rótulo, a la misma altura. */
+		.home-ficha-tldr {
+			grid-column: 1;
+			grid-row: 1;
+		}
+
+		.home-ficha-resultado {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.home-ficha-dato {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.home-ficha-etiquetas {
+			grid-column: 2;
+			grid-row: 2;
+		}
+	}
+
 	.home-preview-portada > :global(*) {
 		width: 100%;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.home-highlight,
-		.home-preview {
-			transition: none;
+		.home-preview,
+		.home-preview::before,
+		.home-preview-portada {
+			transition: none !important;
 		}
 	}
 
