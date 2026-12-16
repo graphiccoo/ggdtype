@@ -46,6 +46,9 @@ export const ui: Deep<Ui> = {
 	home: {
 		vistaPrevia: 'Project preview',
 		rol: 'Digital product designer',
+		/* La ficha junto a la vista previa. */
+		fichaRotulo: 'TL;DR',
+		fichaRol: 'Role',
 	},
 	caso: {
 		volver: 'Back to the work',

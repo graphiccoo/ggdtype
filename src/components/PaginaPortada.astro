@@ -23,6 +23,10 @@ const portadas: {
 	aura?: 'calida' | 'fria' | 'verde' | 'pronto' | 'aluminio';
 	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
 	fondoCompleto?: boolean;
+	/* La ficha: el caso en una frase y el rol. Salen de la descripción y
+	   de la cabecera de cada caso, recortadas. */
+	tldr: Record<'es' | 'en', string>;
+	rol: Record<'es' | 'en', string>;
 }[] = [
 	{
 		href: '/casos/informes-automaticos',
@@ -31,6 +35,11 @@ const portadas: {
 			en: 'Report system for a talent platform',
 		},
 		imagen: portadaInformes,
+		tldr: {
+			es: 'Rediseño del sistema que genera los informes de una plataforma de evaluación de talento usada por más de 150 empresas.',
+			en: 'Redesign of the system that generates the reports of a talent assessment platform used by more than 150 companies.',
+		},
+		rol: { es: 'Product designer junto a la design lead', en: 'Product designer alongside the design lead' },
 	},
 	{
 		href: '/casos/perfiles',
@@ -40,6 +49,11 @@ const portadas: {
 		},
 		imagen: portadaPerfiles,
 		aura: 'fria',
+		tldr: {
+			es: 'La configuración de perfiles de Panorama, convertida en algo que el cliente podía usar sin acompañamiento.',
+			en: 'Profile setup in Panorama, turned into something a client could use without being walked through it.',
+		},
+		rol: { es: 'Product designer, único diseñador del proyecto', en: 'Product designer, the only designer on the project' },
 	},
 	{
 		href: '/casos/pronto',
@@ -49,18 +63,33 @@ const portadas: {
 		},
 		imagen: portadaPronto,
 		aura: 'pronto',
+		tldr: {
+			es: 'Empezó como un ejercicio personal de recopilación de datos y acabó siendo el sistema de diseño de la plataforma.',
+			en: "It started as a personal exercise in gathering data and ended up as the platform's design system.",
+		},
+		rol: { es: 'Product designer', en: 'Product designer' },
 	},
 	{
 		href: '/casos/jarvis',
 		titulo: { es: 'Jarvis, mi panel para buscar trabajo', en: 'Jarvis, my job hunting dashboard' },
 		imagen: portadaJarvis,
 		aura: 'aluminio',
+		tldr: {
+			es: 'Un panel personal para buscar trabajo: ordena las candidaturas y encuentra ofertas que encajan de verdad.',
+			en: 'A personal job hunting dashboard: it keeps applications in order and finds offers that really fit.',
+		},
+		rol: { es: 'Diseño y dirección', en: 'Design and direction' },
 	},
 	{
 		href: '/casos/type-specimen-generator',
 		titulo: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
 		imagen: portadaTsg,
 		aura: 'verde',
+		tldr: {
+			es: 'Un plugin de Figma que genera especímenes tipográficos sin teclear los glifos uno a uno.',
+			en: 'A Figma plugin that generates type specimens without typing the glyphs one by one.',
+		},
+		rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
 	},
 ];
 
@@ -137,6 +166,14 @@ const portadas: {
 											<span class="body-ui home-preview-pendiente-label">{entrada.titulo[idioma]}</span>
 										</div>
 									)}
+									<div class="home-ficha">
+										<p class="caption home-ficha-rotulo">{t.home.fichaRotulo}</p>
+										<p class="body-ui home-ficha-texto">{entrada.tldr[idioma]}</p>
+										<p class="home-ficha-dato">
+											<span class="caption home-ficha-rotulo">{t.home.fichaRol}</span>
+											<span class="body-ui">{entrada.rol[idioma]}</span>
+										</p>
+									</div>
 								</div>
 							))
 						}
@@ -396,8 +433,10 @@ const portadas: {
 		display: none;
 	}
 
+	/* La portada llena el panel; la ficha, que también es hija del caso,
+	   va por libre. */
 	.home-preview-caso,
-	.home-preview-caso > :global(*) {
+	.home-preview-caso > :global(:not(.home-ficha)) {
 		height: 100%;
 	}
 
@@ -408,6 +447,78 @@ const portadas: {
 		flex: 1;
 		min-height: 0;
 		text-decoration: none;
+	}
+
+	/*
+	 * Ficha TL;DR, a la derecha de la ilustración: la información baja en
+	 * cascada de izquierda a derecha, lista, portada y ficha. Va dentro de
+	 * cada caso, así que aparece, cambia y se va con su portada; y se
+	 * coloca respecto al panel, que es el primer antecesor posicionado.
+	 */
+	.home-ficha {
+		position: absolute;
+		top: 0;
+		left: calc(100% + 40px);
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		width: 184px;
+		color: var(--neutral-700);
+	}
+
+	/* Su propio trozo de papel limpio, como el de la portada. */
+	.home-ficha::before {
+		content: '';
+		position: absolute;
+		inset: -24px;
+		z-index: -1;
+		border-radius: 24px;
+		background: var(--color-fondo-pagina);
+		filter: blur(6px);
+	}
+
+	.home-ficha-rotulo {
+		color: var(--neutral-400);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.home-ficha-dato {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding-top: 12px;
+		border-top: 1px solid var(--neutral-300);
+		color: var(--neutral-500);
+	}
+
+	/* Entra con el dibujo de la portada, un poco después. Al mostrarse el
+	   caso (sale de `display: none`) la animación vuelve a empezar. */
+	@media (prefers-reduced-motion: no-preference) {
+		.home-ficha {
+			animation: ficha-entra 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+			animation-delay: calc(var(--retardo-dibujo) + 160ms);
+		}
+	}
+
+	@keyframes ficha-entra {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+
+	/*
+	 * Sin sitio a la derecha (hace falta la lista, 48, la portada, 40, la
+	 * ficha y aire hasta el borde: unos 1424px), la ficha pasa debajo de
+	 * la ilustración, a todo su ancho.
+	 */
+	@media (max-width: 1423px) {
+		.home-ficha {
+			top: calc(100% + 32px);
+			left: 0;
+			width: 100%;
+		}
 	}
 
 	.home-preview-portada > :global(*) {

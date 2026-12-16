@@ -12,6 +12,7 @@ const GRACE = 250; /* margen para cruzar los 48px hasta el panel */
 const FADE = 280; /* salida del panel: mismo valor que en el CSS */
 const RELEVO = 140; /* salida de la portada al cambiar de fila: ídem */
 const PANEL_HEIGHT = 489; /* mismo valor que en el CSS */
+const FICHA_SEPARACION = 32; /* de la ilustración a la ficha de debajo: ídem */
 const EDGE = 24; /* aire mínimo hasta el borde inferior del viewport */
 
 /*
@@ -99,15 +100,26 @@ export function montarHome() {
 	   prioriza que se vea la cabecera. */
 	const clampY = (desired: number) => {
 		const top = work.getBoundingClientRect().top;
-		const height = panel.offsetHeight || PANEL_HEIGHT;
+		const height = altoConFicha();
 		const lowest = window.innerHeight - EDGE - height - top;
 		return Math.min(desired, Math.max(lowest, EDGE - top));
+	};
+
+	/* Cuando la ficha va debajo de la ilustración (sin sitio a su
+	   derecha, mismo corte que en el CSS), cuenta para centrar: si no, se
+	   saldría por abajo. Se mide la del caso visible. */
+	const fichaAbajo = window.matchMedia('(max-width: 1423px)');
+	const altoConFicha = () => {
+		const alto = panel.offsetHeight || PANEL_HEIGHT;
+		if (!fichaAbajo.matches) return alto;
+		const ficha = panel.querySelector<HTMLElement>('.home-preview-caso:not([hidden]) .home-ficha');
+		return alto + (ficha ? FICHA_SEPARACION + ficha.offsetHeight : 0);
 	};
 
 	/* Siempre en el mismo sitio, centrado en la ventana: el panel no
 	   sigue a la fila. */
 	const setPanelY = (animate: boolean) => {
-		const height = panel.offsetHeight || PANEL_HEIGHT;
+		const height = altoConFicha();
 		const centrado = (window.innerHeight - height) / 2 - work.getBoundingClientRect().top;
 		const y = `${Math.round(clampY(centrado))}px`;
 		if (animate) {
@@ -183,10 +195,12 @@ export function montarHome() {
 		   ya en su sitio. */
 		window.clearTimeout(relevoTimer);
 		panel.classList.remove('saliendo', 'relevo');
-		setPanelY(true);
 		panel.hidden = false;
 		panelOpen = true;
 		mostrarPortada(index);
+		/* Ya visible para poder medir la ficha, y aún sin `is-open`, así
+		   que no se ve el salto. */
+		setPanelY(false);
 		void panel.offsetHeight; /* fija el estado inicial antes de animar */
 		panel.classList.add('is-open');
 	};

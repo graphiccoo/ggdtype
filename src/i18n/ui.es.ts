@@ -54,6 +54,9 @@ export const ui = {
 	home: {
 		vistaPrevia: 'Vista previa del proyecto',
 		rol: 'Digital product designer',
+		/* La ficha junto a la vista previa. */
+		fichaRotulo: 'TL;DR',
+		fichaRol: 'Rol',
 	},
 	caso: {
 		volver: 'Volver a la portada',
