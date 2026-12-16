@@ -23,10 +23,22 @@ const portadas: {
 	aura?: 'calida' | 'fria' | 'verde' | 'pronto' | 'aluminio';
 	/* Cuando el SVG ya trae su propia tarjeta de fondo. */
 	fondoCompleto?: boolean;
-	/* La ficha: el caso en una frase y el rol. Salen de la descripción y
-	   de la cabecera de cada caso, recortadas. */
-	tldr: Record<'es' | 'en', string>;
-	rol: Record<'es' | 'en', string>;
+	/*
+	 * La ficha. Por orden de lectura: el gancho (qué problema había y qué
+	 * se hizo, con lo propio del caso), el resultado, el rol y unas
+	 * etiquetas de ámbito y herramientas. El resultado es una cifra con
+	 * su descriptor o, si el caso no tiene ninguna publicable, una frase
+	 * corta. Las cifras salen de los casos, salvo el uso del plugin, que
+	 * es el de su página en Figma Community (diciembre de 2026).
+	 */
+	ficha: {
+		gancho: Record<'es' | 'en', string>;
+		resultado:
+			| { cifra: string; descriptor: Record<'es' | 'en', string> }
+			| { frase: Record<'es' | 'en', string> };
+		rol: Record<'es' | 'en', string>;
+		etiquetas: Record<'es' | 'en', string[]>;
+	};
 }[] = [
 	{
 		href: '/casos/informes-automaticos',
@@ -35,11 +47,18 @@ const portadas: {
 			en: 'Report system for a talent platform',
 		},
 		imagen: portadaInformes,
-		tldr: {
-			es: 'Rediseño del sistema que genera los informes de una plataforma de evaluación de talento usada por más de 150 empresas.',
-			en: 'Redesign of the system that generates the reports of a talent assessment platform used by more than 150 companies.',
+		ficha: {
+			gancho: {
+				es: 'Un solo sistema de informes para empresas que evalúan con modelos distintos.',
+				en: 'One report system for companies that assess with different models.',
+			},
+			resultado: {
+				cifra: '75 k',
+				descriptor: { es: 'evaluaciones en la plataforma', en: 'assessments on the platform' },
+			},
+			rol: { es: 'Product designer junto a la design lead', en: 'Product designer alongside the design lead' },
+			etiquetas: { es: ['SaaS B2B', 'Datos', 'Sistemas'], en: ['B2B SaaS', 'Data', 'Systems'] },
 		},
-		rol: { es: 'Product designer junto a la design lead', en: 'Product designer alongside the design lead' },
 	},
 	{
 		href: '/casos/perfiles',
@@ -49,11 +68,18 @@ const portadas: {
 		},
 		imagen: portadaPerfiles,
 		aura: 'fria',
-		tldr: {
-			es: 'La configuración de perfiles de Panorama, convertida en algo que el cliente podía usar sin acompañamiento.',
-			en: 'Profile setup in Panorama, turned into something a client could use without being walked through it.',
+		ficha: {
+			gancho: {
+				es: 'Que el cliente configure sus perfiles de evaluación sin un consultor al lado.',
+				en: 'Letting clients set up their assessment profiles without a consultant beside them.',
+			},
+			resultado: { frase: { es: 'Casi todo en producción', en: 'Nearly all of it shipped' } },
+			rol: {
+				es: 'Product designer, único diseñador del proyecto',
+				en: 'Product designer, the only designer on the project',
+			},
+			etiquetas: { es: ['Wizard', 'Modelo de datos'], en: ['Wizard', 'Data model'] },
 		},
-		rol: { es: 'Product designer, único diseñador del proyecto', en: 'Product designer, the only designer on the project' },
 	},
 	{
 		href: '/casos/pronto',
@@ -63,33 +89,54 @@ const portadas: {
 		},
 		imagen: portadaPronto,
 		aura: 'pronto',
-		tldr: {
-			es: 'Empezó como un ejercicio personal de recopilación de datos y acabó siendo el sistema de diseño de la plataforma.',
-			en: "It started as a personal exercise in gathering data and ended up as the platform's design system.",
+		ficha: {
+			gancho: {
+				es: 'De una carpeta personal de componentes al sistema de diseño de la plataforma.',
+				en: "From a personal folder of components to the platform's design system.",
+			},
+			resultado: {
+				cifra: '2 años',
+				descriptor: { es: 'de despliegue por partes', en: 'of phased roll-out' },
+			},
+			rol: { es: 'Product designer', en: 'Product designer' },
+			etiquetas: { es: ['Figma', 'Storybook', 'Tokens'], en: ['Figma', 'Storybook', 'Tokens'] },
 		},
-		rol: { es: 'Product designer', en: 'Product designer' },
 	},
 	{
 		href: '/casos/jarvis',
 		titulo: { es: 'Jarvis, mi panel para buscar trabajo', en: 'Jarvis, my job hunting dashboard' },
 		imagen: portadaJarvis,
 		aura: 'aluminio',
-		tldr: {
-			es: 'Un panel personal para buscar trabajo: ordena las candidaturas y encuentra ofertas que encajan de verdad.',
-			en: 'A personal job hunting dashboard: it keeps applications in order and finds offers that really fit.',
+		ficha: {
+			gancho: {
+				es: 'Un panel para buscar trabajo que construyen agentes de IA dirigidos por mí.',
+				en: 'A job hunting dashboard built by AI agents that I direct.',
+			},
+			resultado: {
+				cifra: '97 %',
+				descriptor: { es: 'del código, escrito por agentes', en: 'of the code, written by agents' },
+			},
+			rol: { es: 'Diseño y dirección', en: 'Design and direction' },
+			etiquetas: { es: ['IA', 'Claude Code', 'Agentes'], en: ['AI', 'Claude Code', 'Agents'] },
 		},
-		rol: { es: 'Diseño y dirección', en: 'Design and direction' },
 	},
 	{
 		href: '/casos/type-specimen-generator',
 		titulo: { es: 'Type Specimen Generator', en: 'Type Specimen Generator' },
 		imagen: portadaTsg,
 		aura: 'verde',
-		tldr: {
-			es: 'Un plugin de Figma que genera especímenes tipográficos sin teclear los glifos uno a uno.',
-			en: 'A Figma plugin that generates type specimens without typing the glyphs one by one.',
+		ficha: {
+			gancho: {
+				es: 'Un plugin de Figma que monta especímenes tipográficos sin teclear los glifos.',
+				en: 'A Figma plugin that builds type specimens without typing the glyphs.',
+			},
+			resultado: {
+				cifra: '622',
+				descriptor: { es: 'personas lo usan en Figma', en: 'people use it in Figma' },
+			},
+			rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
+			etiquetas: { es: ['API de Figma', 'Svelte'], en: ['Figma API', 'Svelte'] },
 		},
-		rol: { es: 'Diseño y desarrollo', en: 'Design and development' },
 	},
 ];
 
@@ -168,11 +215,28 @@ const portadas: {
 									)}
 									<div class="home-ficha">
 										<p class="caption home-ficha-rotulo">{t.home.fichaRotulo}</p>
-										<p class="body-ui home-ficha-texto">{entrada.tldr[idioma]}</p>
+										<p class="body-ui home-ficha-gancho">{entrada.ficha.gancho[idioma]}</p>
+										{'cifra' in entrada.ficha.resultado ? (
+											<p class="home-ficha-resultado">
+												<span class="home-ficha-cifra">{entrada.ficha.resultado.cifra}</span>
+												<span class="caption home-ficha-descriptor">
+													{entrada.ficha.resultado.descriptor[idioma]}
+												</span>
+											</p>
+										) : (
+											<p class="home-ficha-resultado">
+												<span class="home-ficha-frase">{entrada.ficha.resultado.frase[idioma]}</span>
+											</p>
+										)}
 										<p class="home-ficha-dato">
 											<span class="caption home-ficha-rotulo">{t.home.fichaRol}</span>
-											<span class="body-ui">{entrada.rol[idioma]}</span>
+											<span class="body-ui">{entrada.ficha.rol[idioma]}</span>
 										</p>
+										<ul class="home-ficha-etiquetas">
+											{entrada.ficha.etiquetas[idioma].map((etiqueta) => (
+												<li class="caption">{etiqueta}</li>
+											))}
+										</ul>
 									</div>
 								</div>
 							))
@@ -461,7 +525,7 @@ const portadas: {
 		left: calc(100% + 40px);
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 16px;
 		width: 184px;
 		color: var(--neutral-700);
 	}
@@ -481,6 +545,53 @@ const portadas: {
 		color: var(--neutral-400);
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
+	}
+
+	.home-ficha-gancho {
+		color: var(--color-ink);
+	}
+
+	/* El resultado, con el peso de las cifras de la cabecera de los
+	   casos: Source Serif Light. Es lo primero que pilla el ojo. */
+	.home-ficha-resultado {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.home-ficha-cifra {
+		font-family: var(--font-serif);
+		font-weight: 300;
+		font-size: 2.5rem; /* 40px */
+		line-height: 3rem; /* 48px */
+		color: var(--neutral-800);
+		white-space: nowrap;
+	}
+
+	/* Sin cifra publicable: la misma voz, más pequeña. */
+	.home-ficha-frase {
+		font-family: var(--font-serif);
+		font-weight: 300;
+		font-size: 1.5rem; /* 24px */
+		line-height: 1.875rem; /* 30px */
+		color: var(--neutral-800);
+	}
+
+	.home-ficha-descriptor {
+		color: var(--neutral-600);
+	}
+
+	.home-ficha-etiquetas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.home-ficha-etiquetas li {
+		padding: 2px 8px;
+		border: 1px solid var(--neutral-300);
+		border-radius: 999px;
+		color: var(--neutral-600);
 	}
 
 	.home-ficha-dato {
@@ -514,10 +625,41 @@ const portadas: {
 	 * la ilustración, a todo su ancho.
 	 */
 	@media (max-width: 1423px) {
+		/* Debajo, en dos columnas para no crecer hacia abajo: a la
+		   izquierda gancho y rol; a la derecha el resultado y las
+		   etiquetas. */
 		.home-ficha {
 			top: calc(100% + 32px);
 			left: 0;
+			display: grid;
+			grid-template-columns: 1fr auto;
+			column-gap: 32px;
+			row-gap: 12px;
 			width: 100%;
+		}
+
+		.home-ficha-rotulo:first-child {
+			grid-column: 1 / -1;
+		}
+
+		.home-ficha-gancho {
+			grid-column: 1;
+		}
+
+		.home-ficha-resultado {
+			grid-column: 2;
+			grid-row: 2;
+		}
+
+		.home-ficha-dato {
+			grid-column: 1;
+		}
+
+		.home-ficha-etiquetas {
+			grid-column: 2;
+			align-self: end;
+			justify-content: flex-end;
+			max-width: 200px;
 		}
 	}
 
