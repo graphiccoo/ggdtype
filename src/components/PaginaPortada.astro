@@ -273,12 +273,13 @@ const portadas: {
 		 * los 180ms) y al final su dibujo y su título (desde los 380).
 		 * La salida es de una vez: 280ms, el FADE del script.
 		 */
-		--portada-retardo: 380ms;
+		--retardo-dibujo: 380ms;
 		--curva-entrada: cubic-bezier(0.22, 1, 0.36, 1);
 
 		position: absolute;
 		top: 0;
-		left: calc(100% + 11px);
+		/* Dos pasos de la retícula de la lista. */
+		left: calc(100% + 48px);
 		width: 466px;
 		height: 489px;
 		/* Sin tarjeta: la ilustración va sola sobre el papel. */
@@ -295,13 +296,12 @@ const portadas: {
 	 * de la página algo más grande que ella y con el borde difuminado:
 	 * borra los puntos que tapa y los que la rodean, con un margen de un
 	 * paso de la retícula. Va con el panel, así que aparece, se mueve y
-	 * se va con él sin script. A la izquierda el margen es menor: ahí está
-	 * la lista, a 11px.
+	 * se va con él sin script.
 	 */
 	.home-preview::before {
 		content: '';
 		position: absolute;
-		inset: -24px -24px -24px -8px;
+		inset: -24px;
 		z-index: -1;
 		border-radius: 24px;
 		background: var(--color-fondo-pagina);
@@ -325,6 +325,31 @@ const portadas: {
 	.home-preview.is-open .home-preview-portada {
 		opacity: 1;
 		transition: opacity 500ms ease-out 180ms;
+	}
+
+	/*
+	 * Cambio de fila con el panel abierto (lo gobierna el script): la
+	 * portada de antes se funde en 140ms (`saliendo`, RELEVO en el
+	 * script) y la nueva entra sin esperar al borrado, que ya está hecho
+	 * (`relevo`).
+	 */
+	.home-preview.is-open.saliendo .home-preview-portada {
+		opacity: 0;
+		transition: opacity 140ms ease-in;
+	}
+
+	.home-preview.is-open.relevo .home-preview-portada {
+		transition: opacity 400ms ease-out;
+	}
+
+	.home-preview.relevo {
+		--retardo-dibujo: 120ms;
+	}
+
+	/* La portada declara su propio retardo a 0: hay que dárselo a ella,
+	   no basta con heredarlo. */
+	.home-preview :global(.portada) {
+		--portada-retardo: var(--retardo-dibujo);
 	}
 
 	/* Abriendo, el panel está entero al instante: los que se funden son

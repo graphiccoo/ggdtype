@@ -8,8 +8,9 @@ import { createGracePeriod } from './hover';
  * `astro:page-load`.
  */
 
-const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
+const GRACE = 250; /* margen para cruzar los 48px hasta el panel */
 const FADE = 280; /* salida del panel: mismo valor que en el CSS */
+const RELEVO = 140; /* salida de la portada al cambiar de fila: ídem */
 const PANEL_HEIGHT = 489; /* mismo valor que en el CSS */
 const EDGE = 24; /* aire mínimo hasta el borde inferior del viewport */
 
@@ -46,6 +47,7 @@ export function montarHome() {
 	let visible = false;
 	let panelOpen = false;
 	let hideTimer = 0;
+	let relevoTimer = 0;
 
 	/* Geometría real de la fila, medida en el momento. Sigue a la
 	   tipografía —incluido el cambio de métricas al cargar la fuente— y
@@ -138,24 +140,53 @@ export function montarHome() {
 		{ signal },
 	);
 
-	const openPanel = (index: number) => {
-		window.clearTimeout(hideTimer);
+	/* Muestra la portada de la fila y arranca su entrada. Quitar y poner
+	   la clase reinicia la animación, así que se repite en cada apertura y
+	   en cada cambio de fila. */
+	const mostrarPortada = (index: number) => {
+		portadaActiva()?.classList.remove('is-visible');
 		fill(rows[index]);
-
-		/* Ya abierto: solo se traslada a la fila nueva, con la misma
-		   transición que el resaltado. La opacidad no se toca. */
-		setPanelY(true);
-		if (panelOpen) return;
-
-		/* Primera apertura: se coloca antes de mostrarse, así que
-		   aparece ya alineado en vez de viajar desde otra fila. */
-		panel.hidden = false;
-		panelOpen = true;
 		const portada = portadaActiva();
 		portada
 			?.querySelectorAll<HTMLElement>('.portada-abstraccion, .portada-titulo')
 			.forEach((capa) => (capa.style.willChange = ''));
+		void portada?.offsetHeight;
 		portada?.classList.add('is-visible');
+	};
+
+	/*
+	 * De una fila a otra con el panel abierto. El papel ya está limpio y
+	 * el panel no se mueve: la portada de antes se funde (`saliendo`) y la
+	 * nueva entra con su color y su dibujo, como en la primera apertura
+	 * pero sin la espera del borrado (`relevo`). Si se cruzan varias filas
+	 * seguidas, solo entra la última.
+	 */
+	const relevar = (index: number) => {
+		window.clearTimeout(relevoTimer);
+		panel.classList.add('saliendo');
+		relevoTimer = window.setTimeout(() => {
+			mostrarPortada(index);
+			panel.classList.add('relevo');
+			panel.classList.remove('saliendo');
+		}, RELEVO);
+	};
+
+	const openPanel = (index: number) => {
+		window.clearTimeout(hideTimer);
+
+		if (panelOpen) {
+			relevar(index);
+			return;
+		}
+
+		/* Primera apertura: se coloca antes de mostrarse, así que aparece
+		   ya en su sitio. */
+		window.clearTimeout(relevoTimer);
+		panel.classList.remove('saliendo', 'relevo');
+		setPanelY(true);
+		panel.hidden = false;
+		panelOpen = true;
+		mostrarPortada(index);
 		void panel.offsetHeight; /* fija el estado inicial antes de animar */
 		panel.classList.add('is-open');
 	};
@@ -163,7 +194,8 @@ export function montarHome() {
 	const closePanel = () => {
 		if (!panelOpen) return;
 		panelOpen = false;
-		panel.classList.remove('is-open');
+		window.clearTimeout(relevoTimer);
+		panel.classList.remove('is-open', 'saliendo');
 		portadaActiva()?.classList.remove('is-visible');
 		hideTimer = window.setTimeout(() => {
 			panel.hidden = true;
@@ -258,6 +290,7 @@ export function montarHome() {
 	signal.addEventListener('abort', () => {
 		gracia.hold();
 		window.clearTimeout(hideTimer);
+		window.clearTimeout(relevoTimer);
 	});
 }
 
