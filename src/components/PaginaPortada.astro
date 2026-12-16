@@ -162,13 +162,12 @@ const portadas: {
 	}
 
 	/*
-	 * Papel de cuaderno de puntos, solo en la portada. Un punto cada 16px
-	 * con uno en el centro de la página: la columna mide 608, 19 pasos a
-	 * cada lado, así que sus dos bordes caen sobre una fila de puntos.
-	 * Fijo a la ventana y por detrás de todo.
+	 * Papel de cuaderno de puntos, solo en la portada. Un punto cada 24px,
+	 * con uno en el centro de la página. A 16 se comían el protagonismo
+	 * de la lista. Fijo a la ventana y por detrás de todo.
 	 */
 	.home-papel {
-		--papel-paso: 16px;
+		--papel-paso: 24px;
 		--papel-punto: var(--neutral-300);
 
 		position: fixed;
