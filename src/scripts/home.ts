@@ -117,11 +117,15 @@ export function montarHome() {
 	};
 
 	/* Siempre en el mismo sitio, centrado en la ventana: el panel no
-	   sigue a la fila. */
+	   sigue a la fila. Pero nunca más arriba que el saludo de la
+	   cabecera: con ventanas bajas o con la ficha debajo, el centrado lo
+	   subiría por encima de todo lo demás. */
+	const saludo = document.querySelector<HTMLElement>('.home-saludo');
 	const setPanelY = (animate: boolean) => {
-		const height = altoConFicha();
-		const centrado = (window.innerHeight - height) / 2 - work.getBoundingClientRect().top;
-		const y = `${Math.round(clampY(centrado))}px`;
+		const workTop = work.getBoundingClientRect().top;
+		const centrado = (window.innerHeight - altoConFicha()) / 2 - workTop;
+		const tope = saludo ? saludo.getBoundingClientRect().top - workTop : -Infinity;
+		const y = `${Math.round(clampY(Math.max(centrado, tope)))}px`;
 		if (animate) {
 			panel.style.setProperty('--preview-y', y);
 			return;

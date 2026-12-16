@@ -49,6 +49,7 @@ export const ui: Deep<Ui> = {
 		/* La ficha junto a la vista previa. */
 		fichaRotulo: 'TL;DR',
 		fichaRol: 'Role',
+		fichaResultado: 'Result',
 	},
 	caso: {
 		volver: 'Back to the work',

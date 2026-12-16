@@ -57,6 +57,7 @@ export const ui = {
 		/* La ficha junto a la vista previa. */
 		fichaRotulo: 'TL;DR',
 		fichaRol: 'Rol',
+		fichaResultado: 'Resultado',
 	},
 	caso: {
 		volver: 'Volver a la portada',

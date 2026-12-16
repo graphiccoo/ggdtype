@@ -214,24 +214,27 @@ const portadas: {
 										</div>
 									)}
 									<div class="home-ficha">
-										<p class="caption home-ficha-rotulo">{t.home.fichaRotulo}</p>
-										<p class="body-ui home-ficha-gancho">{entrada.ficha.gancho[idioma]}</p>
-										{'cifra' in entrada.ficha.resultado ? (
-											<p class="home-ficha-resultado">
-												<span class="home-ficha-cifra">{entrada.ficha.resultado.cifra}</span>
-												<span class="caption home-ficha-descriptor">
-													{entrada.ficha.resultado.descriptor[idioma]}
-												</span>
-											</p>
-										) : (
-											<p class="home-ficha-resultado">
-												<span class="home-ficha-frase">{entrada.ficha.resultado.frase[idioma]}</span>
-											</p>
-										)}
-										<p class="home-ficha-dato">
-											<span class="caption home-ficha-rotulo">{t.home.fichaRol}</span>
-											<span class="body-ui">{entrada.ficha.rol[idioma]}</span>
-										</p>
+										<div class="home-ficha-bloque home-ficha-tldr">
+											<p class="overline home-ficha-rotulo">{t.home.fichaRotulo}</p>
+											<p class="body-ui home-ficha-gancho">{entrada.ficha.gancho[idioma]}</p>
+										</div>
+										<div class="home-ficha-bloque home-ficha-resultado">
+											<p class="overline home-ficha-rotulo">{t.home.fichaResultado}</p>
+											{'cifra' in entrada.ficha.resultado ? (
+												<p class="home-ficha-cifra-y-descriptor">
+													<span class="h2 home-ficha-cifra">{entrada.ficha.resultado.cifra}</span>
+													<span class="body-ui home-ficha-descriptor">
+														{entrada.ficha.resultado.descriptor[idioma]}
+													</span>
+												</p>
+											) : (
+												<p class="h3 home-ficha-frase">{entrada.ficha.resultado.frase[idioma]}</p>
+											)}
+										</div>
+										<div class="home-ficha-bloque home-ficha-dato">
+											<p class="overline home-ficha-rotulo">{t.home.fichaRol}</p>
+											<p class="body-ui">{entrada.ficha.rol[idioma]}</p>
+										</div>
 										<ul class="home-ficha-etiquetas">
 											{entrada.ficha.etiquetas[idioma].map((etiqueta) => (
 												<li class="caption">{etiqueta}</li>
@@ -519,13 +522,15 @@ const portadas: {
 	 * cada caso, así que aparece, cambia y se va con su portada; y se
 	 * coloca respecto al panel, que es el primer antecesor posicionado.
 	 */
+	/* Anclada abajo: la vista acaba en el título de la portada, que está
+	   en su mitad baja, y sigue con la ficha sin tener que subir. */
 	.home-ficha {
 		position: absolute;
-		top: 0;
+		bottom: 0;
 		left: calc(100% + 40px);
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
+		gap: 20px;
 		width: 184px;
 		color: var(--neutral-700);
 	}
@@ -541,40 +546,40 @@ const portadas: {
 		filter: blur(6px);
 	}
 
-	.home-ficha-rotulo {
-		color: var(--neutral-400);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
+	/*
+	 * Tipografía de la ficha: cuatro estilos del sistema y nada más,
+	 * igual que en el componente «Ficha caso» de Figma. Rótulos en
+	 * overline; todo el contenido en body-ui (el descriptor se distingue
+	 * por color, no por tamaño); la cifra en h2; las etiquetas en caption.
+	 * Cada bloque es rótulo + valor, con el mismo ritmo: 6px dentro, 20px
+	 * entre bloques.
+	 */
+	.home-ficha-bloque {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
 	}
 
-	.home-ficha-gancho {
+	.home-ficha-rotulo {
+		color: var(--neutral-400);
+	}
+
+	.home-ficha-gancho,
+	.home-ficha-dato,
+	.home-ficha-cifra,
+	.home-ficha-frase {
 		color: var(--color-ink);
 	}
 
-	/* El resultado, con el peso de las cifras de la cabecera de los
-	   casos: Source Serif Light. Es lo primero que pilla el ojo. */
-	.home-ficha-resultado {
+	/* La cifra y lo que mide van pegados: son una sola lectura. */
+	.home-ficha-cifra-y-descriptor {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
 	}
 
 	.home-ficha-cifra {
-		font-family: var(--font-serif);
-		font-weight: 300;
-		font-size: 2.5rem; /* 40px */
-		line-height: 3rem; /* 48px */
-		color: var(--neutral-800);
 		white-space: nowrap;
-	}
-
-	/* Sin cifra publicable: la misma voz, más pequeña. */
-	.home-ficha-frase {
-		font-family: var(--font-serif);
-		font-weight: 300;
-		font-size: 1.5rem; /* 24px */
-		line-height: 1.875rem; /* 30px */
-		color: var(--neutral-800);
 	}
 
 	.home-ficha-descriptor {
@@ -592,15 +597,6 @@ const portadas: {
 		border: 1px solid var(--neutral-300);
 		border-radius: 999px;
 		color: var(--neutral-600);
-	}
-
-	.home-ficha-dato {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		padding-top: 12px;
-		border-top: 1px solid var(--neutral-300);
-		color: var(--neutral-500);
 	}
 
 	/* Entra con el dibujo de la portada, un poco después. Al mostrarse el
@@ -630,36 +626,35 @@ const portadas: {
 		   etiquetas. */
 		.home-ficha {
 			top: calc(100% + 32px);
+			bottom: auto;
 			left: 0;
 			display: grid;
-			grid-template-columns: 1fr auto;
+			grid-template-columns: 1fr 1fr;
+			align-items: start;
 			column-gap: 32px;
-			row-gap: 12px;
+			row-gap: 20px;
 			width: 100%;
 		}
 
-		.home-ficha-rotulo:first-child {
-			grid-column: 1 / -1;
-		}
-
-		.home-ficha-gancho {
+		/* Cada columna arranca con su propio rótulo, a la misma altura. */
+		.home-ficha-tldr {
 			grid-column: 1;
+			grid-row: 1;
 		}
 
 		.home-ficha-resultado {
 			grid-column: 2;
-			grid-row: 2;
+			grid-row: 1;
 		}
 
 		.home-ficha-dato {
 			grid-column: 1;
+			grid-row: 2;
 		}
 
 		.home-ficha-etiquetas {
 			grid-column: 2;
-			align-self: end;
-			justify-content: flex-end;
-			max-width: 200px;
+			grid-row: 2;
 		}
 	}
 
