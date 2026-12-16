@@ -168,7 +168,9 @@ const portadas: {
 	 */
 	.home-papel {
 		--papel-paso: 24px;
-		--papel-punto: var(--neutral-300);
+		/* Un tono por debajo del 300: sobre el 50 de la página queda en
+		   torno a #E2E2E2. */
+		--papel-punto: color-mix(in srgb, var(--neutral-300) 65%, transparent);
 
 		position: fixed;
 		inset: 0;
