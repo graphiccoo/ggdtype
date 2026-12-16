@@ -9,7 +9,7 @@ import { createGracePeriod } from './hover';
  */
 
 const GRACE = 200; /* margen para cruzar el hueco de 11px hasta el panel */
-const FADE = 180; /* entrada/salida del panel */
+const FADE = 280; /* salida del panel: mismo valor que en el CSS */
 const PANEL_HEIGHT = 489; /* mismo valor que en el CSS */
 const EDGE = 24; /* aire mínimo hasta el borde inferior del viewport */
 
@@ -102,8 +102,12 @@ export function montarHome() {
 		return Math.min(desired, Math.max(lowest, EDGE - top));
 	};
 
-	const setPanelY = (index: number, animate: boolean) => {
-		const y = `${clampY(rowBox(index).y)}px`;
+	/* Siempre en el mismo sitio, centrado en la ventana: el panel no
+	   sigue a la fila. */
+	const setPanelY = (animate: boolean) => {
+		const height = panel.offsetHeight || PANEL_HEIGHT;
+		const centrado = (window.innerHeight - height) / 2 - work.getBoundingClientRect().top;
+		const y = `${Math.round(clampY(centrado))}px`;
 		if (animate) {
 			panel.style.setProperty('--preview-y', y);
 			return;
@@ -140,7 +144,7 @@ export function montarHome() {
 
 		/* Ya abierto: solo se traslada a la fila nueva, con la misma
 		   transición que el resaltado. La opacidad no se toca. */
-		setPanelY(index, true);
+		setPanelY(true);
 		if (panelOpen) return;
 
 		/* Primera apertura: se coloca antes de mostrarse, así que
@@ -245,7 +249,7 @@ export function montarHome() {
 	window.addEventListener(
 		'resize',
 		() => {
-			if (panelOpen && activeIndex >= 0) setPanelY(activeIndex, false);
+			if (panelOpen && activeIndex >= 0) setPanelY(false);
 		},
 		{ signal },
 	);

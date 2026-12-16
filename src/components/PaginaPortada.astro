@@ -266,11 +266,15 @@ const portadas: {
 	   activa, medida por el script. Los 4px extra son solo la entrada. */
 	.home-preview {
 		--preview-y: 0px;
-		/* La entrada de la portada espera al fundido del panel: si arranca
-		   antes, su primer tercio transcurre con el panel casi invisible.
-		   El fundido son 180ms —la transición de abajo y FADE en el
-		   script—, y estos 60 de más dejan que el panel se asiente. */
-		--portada-retardo: 240ms;
+		/*
+		 * La entrada va en tres tiempos, para que se lea como que la
+		 * ilustración sale del papel: primero se borran los puntos (el
+		 * `::before`, 450ms), luego aparece el color de la portada (desde
+		 * los 180ms) y al final su dibujo y su título (desde los 380).
+		 * La salida es de una vez: 280ms, el FADE del script.
+		 */
+		--portada-retardo: 380ms;
+		--curva-entrada: cubic-bezier(0.22, 1, 0.36, 1);
 
 		position: absolute;
 		top: 0;
@@ -282,8 +286,8 @@ const portadas: {
 		opacity: 0;
 		transform: translateY(calc(var(--preview-y) + 4px));
 		transition:
-			opacity 180ms ease-out,
-			transform 180ms ease-out;
+			opacity 280ms ease-in,
+			transform 280ms ease-in;
 	}
 
 	/*
@@ -302,11 +306,35 @@ const portadas: {
 		border-radius: 24px;
 		background: var(--color-fondo-pagina);
 		filter: blur(6px);
+		/* Cerrando, se queda puesto hasta que el panel se ha ido. */
+		opacity: 0;
+		transition: opacity 0s linear 280ms;
 	}
 
+	.home-preview.is-open::before {
+		opacity: 1;
+		transition: opacity 450ms ease-out;
+	}
+
+	/* El color de la portada, después del borrado. */
+	.home-preview-portada {
+		opacity: 0;
+		transition: opacity 0s linear 280ms;
+	}
+
+	.home-preview.is-open .home-preview-portada {
+		opacity: 1;
+		transition: opacity 500ms ease-out 180ms;
+	}
+
+	/* Abriendo, el panel está entero al instante: los que se funden son
+	   sus capas, cada una a su tiempo. */
 	.home-preview.is-open {
 		opacity: 1;
 		transform: translateY(var(--preview-y));
+		transition:
+			opacity 0s,
+			transform 600ms var(--curva-entrada);
 	}
 
 	.home-preview[hidden] {
@@ -363,8 +391,10 @@ const portadas: {
 
 	@media (prefers-reduced-motion: reduce) {
 		.home-highlight,
-		.home-preview {
-			transition: none;
+		.home-preview,
+		.home-preview::before,
+		.home-preview-portada {
+			transition: none !important;
 		}
 	}
 
